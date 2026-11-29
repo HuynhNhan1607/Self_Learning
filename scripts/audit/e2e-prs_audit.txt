@@ -1,0 +1,320 @@
+=== AUTOSAR_FO_PRS_E2EProtocol.pdf (DocID 849, R25-11, 314 pages) ===
+Unique Req IDs: 687 | Defined blocks: 601
+
+L1 p.13: 1 Introduction and functional overview
+L1 p.16: 2 Acronyms and Abbreviations
+L1 p.17: 3 Related documentation
+L2 p.17: 3.1 Input documents
+L2 p.17: 3.2 Standards and Norms
+L1 p.18: 4 Constraints and assumptions
+L2 p.18: 4.1 Limitations
+L3 p.18: 4.1.1 Limitations in general
+L3 p.18: 4.1.2 Limitations in signal based communication
+L3 p.19: 4.1.3 Limitations in service oriented communication with events
+L3 p.19: 4.1.4 Limitations in service oriented communication in Client/Server architecture
+L3 p.20: 4.1.5 Signal to Service Translation
+L2 p.20: 4.2 Applicability to car domains
+L1 p.21: 5 Requirements Tracing
+L1 p.27: 6 Functional specification
+L2 p.27: 6.1 Overview of communication protection
+L2 p.27: 6.2 Overview of E2E Profiles
+L3 p.29: 6.2.1 Error detection
+L3 p.29: 6.2.2 Common Types of E2E Profiles
+L4 p.29: 6.2.2.1 Profile Xm Message Type Enumeration
+L4 p.30: 6.2.2.2 Profile Xm Message Result Enumeration
+L3 p.30: 6.2.3 General Functionality of an E2E-Profile
+L4 p.31: 6.2.3.1 Functionality of the Counter
+L4 p.31: 6.2.3.2 Timeout detection
+L4 p.32: 6.2.3.3 Cyclic Redundancy Check
+L2 p.32: 6.3 Specification of E2E Profiles - Generalized Part
+L3 p.33: 6.3.1 Counter
+L3 p.33: 6.3.2 Data ID
+L3 p.34: 6.3.3 Length
+L3 p.34: 6.3.4 CRC
+L3 p.34: 6.3.5 Timeout detection
+L3 p.34: 6.3.6 Creation of E2E-Header
+L4 p.34: 6.3.6.1 E2E_PXXProtect()
+L4 p.39: 6.3.6.2 E2E_PXXForward()
+L3 p.42: 6.3.7 Evaluation of the E2E-Header
+L4 p.42: 6.3.7.1 E2E_PXXCheck()
+L3 p.47: 6.3.8 Get Header Info
+L3 p.48: 6.3.9 Profile Data Types
+L4 p.48: 6.3.9.1 Profile Protect State Type
+L4 p.49: 6.3.9.2 Profile Check Status Type
+L4 p.49: 6.3.9.3 Profile Check Status Enumeration
+L4 p.50: 6.3.9.4 GetHeaderInfo Data Types
+L2 p.50: 6.4 Specification of E2E Profiles for Methods - Generalized Part
+L3 p.51: 6.4.1 Counter
+L3 p.52: 6.4.2 Data ID
+L3 p.52: 6.4.3 Length
+L3 p.52: 6.4.4 CRC
+L3 p.53: 6.4.5 Message Type
+L3 p.53: 6.4.6 Message Result
+L3 p.54: 6.4.7 Source ID
+L3 p.54: 6.4.8 Timeout detection
+L3 p.55: 6.4.9 Creation of the E2E header
+L4 p.55: 6.4.9.1 E2E_PXXmProtect()
+L4 p.61: 6.4.9.2 E2E_PXXmForward()
+L3 p.66: 6.4.10 Evaluation of the E2E Header
+L4 p.66: 6.4.10.1 E2E_PXXmSourceCheck()
+L4 p.73: 6.4.10.2 E2E_PXXmSinkCheck()
+L3 p.78: 6.4.11 Get Header Info
+L3 p.79: 6.4.12 Profile Data Types
+L4 p.79: 6.4.12.1 Profile XXm Protect State Type
+L4 p.80: 6.4.12.2 Profile XXm Check State Type
+L4 p.80: 6.4.12.3 Profile XXm Check Status Enumeration
+L4 p.81: 6.4.12.4 GetHeaderInfo Data Types
+L2 p.82: 6.5 Specification of E2E Profile 1
+L3 p.83: 6.5.1 Header Layout
+L4 p.83: 6.5.1.1 Counter
+L4 p.84: 6.5.1.2 Data ID
+L4 p.86: 6.5.1.3 CRC calculation
+L3 p.88: 6.5.2 Creation of E2E-Header
+L4 p.88: 6.5.2.1 E2E_P01Protect
+L4 p.89: 6.5.2.2 Calculate CRC
+L4 p.92: 6.5.2.3 E2E_P01Forward
+L3 p.95: 6.5.3 Evaluation of E2E- Header
+L4 p.95: 6.5.3.1 E2E_P01Check
+L3 p.101: 6.5.4 Profile Data Types
+L4 p.101: 6.5.4.1 Profile 1 Protect State Type
+L4 p.101: 6.5.4.2 Profile 1 Check Status Type
+L4 p.102: 6.5.4.3 Profile 1 Check Status Enumeration
+L4 p.104: 6.5.4.4 Profile 1 Configuration Type
+L3 p.105: 6.5.5 E2E Profile 1 Protocol Examples
+L4 p.105: 6.5.5.1 DataIDMode set to E2E_P01_DATAID_ALT
+L4 p.106: 6.5.5.2 DataIDMode set to E2E_P01_DATAID_LOW
+L4 p.106: 6.5.5.3 DataIDMode set to E2E_P01_DATAID_NIBBLE
+L2 p.107: 6.6 Specification of E2E Profile 2
+L3 p.108: 6.6.1 Header Layout
+L4 p.108: 6.6.1.1 Counter
+L4 p.109: 6.6.1.2 DataID
+L4 p.109: 6.6.1.3 CRC
+L3 p.110: 6.6.2 Creation of E2E-Header
+L4 p.110: 6.6.2.1 E2E_P02Protect
+L4 p.112: 6.6.2.2 E2E_P02Forward
+L3 p.114: 6.6.3 Evaluation of the E2E-Check
+L4 p.114: 6.6.3.1 E2E_P02Check
+L3 p.125: 6.6.4 Profile Data Types
+L4 p.125: 6.6.4.1 Profile 2 Protect State Type
+L4 p.125: 6.6.4.2 Profile 2 Check Status Type
+L4 p.126: 6.6.4.3 Profile 2 Check Status Enumeration
+L4 p.127: 6.6.4.4 Profile 2 Configuration Type
+L3 p.128: 6.6.5 E2E Profile 2 Protocol Examples
+L2 p.129: 6.7 Specification of E2E Profile 4
+L3 p.130: 6.7.1 Header Layout
+L3 p.131: 6.7.2 Profile 4 Configuration Type
+L3 p.131: 6.7.3 E2E Profile 4 Protocol Examples
+L2 p.132: 6.8 Specification of E2E Profile 5
+L3 p.134: 6.8.1 Header layout
+L4 p.134: 6.8.1.1 Counter
+L4 p.134: 6.8.1.2 Data ID
+L4 p.135: 6.8.1.3 Length
+L4 p.135: 6.8.1.4 CRC
+L3 p.135: 6.8.2 Creation of the E2E-Header
+L4 p.135: 6.8.2.1 E2E_P05Protect
+L4 p.138: 6.8.2.2 E2E_P05Forward
+L3 p.140: 6.8.3 Evaluation of the E2E-Header
+L4 p.140: 6.8.3.1 E2E_P05Check
+L3 p.141: 6.8.4 Profile Data Types
+L4 p.141: 6.8.4.1 Profile 5 Protect State Type
+L4 p.141: 6.8.4.2 Profile 5 Check Status Type
+L4 p.142: 6.8.4.3 Profile 5 Check Status Enumeration
+L4 p.143: 6.8.4.4 Profile 5 Configuration Type
+L3 p.143: 6.8.5 E2E Profile 5 Protocol Examples
+L2 p.144: 6.9 Specification of E2E Profile 6
+L3 p.145: 6.9.1 Header layout
+L4 p.146: 6.9.1.1 Counter
+L4 p.146: 6.9.1.2 Data ID
+L4 p.147: 6.9.1.3 Length
+L4 p.147: 6.9.1.4 CRC
+L3 p.147: 6.9.2 Creation of E2E-Header
+L4 p.147: 6.9.2.1 E2E_P06Protect
+L4 p.149: 6.9.2.2 E2E_P06Forward
+L3 p.151: 6.9.3 Evaluation of E2E-Header
+L4 p.151: 6.9.3.1 E2E_P06Check
+L3 p.153: 6.9.4 Profile Data Types
+L4 p.153: 6.9.4.1 Profile 6 Protect State Type
+L4 p.153: 6.9.4.2 Profile 6 Check Status Type
+L4 p.154: 6.9.4.3 Profile 6 Check Status Enumeration
+L4 p.155: 6.9.4.4 Profile 6 Configuration Type
+L3 p.155: 6.9.5 E2E Profile 6 Protocol Examples
+L2 p.156: 6.10 Specification of E2E Profile 7
+L3 p.157: 6.10.1 Header layout
+L3 p.158: 6.10.2 Profile 7 Configuration Type
+L3 p.158: 6.10.3 E2E Profile 7 Protocol Examples
+L2 p.160: 6.11 Specification of E2E Profile 8
+L3 p.160: 6.11.1 Header layout
+L3 p.161: 6.11.2 Profile 8 Configuration Type
+L3 p.162: 6.11.3 E2E Profile 8 Protocol Examples
+L2 p.163: 6.12 Specification of E2E Profile 11
+L3 p.164: 6.12.1 Header Layout
+L4 p.165: 6.12.1.1 Counter
+L4 p.166: 6.12.1.2 Data ID
+L4 p.167: 6.12.1.3 Length
+L4 p.167: 6.12.1.4 CRC
+L3 p.167: 6.12.2 Creation of the E2E-Header
+L4 p.167: 6.12.2.1 E2E_P11Protect
+L4 p.171: 6.12.2.2 E2E_P11Forward
+L3 p.175: 6.12.3 E2E_P11Check
+L3 p.180: 6.12.4 Profile 11 Data Types
+L4 p.180: 6.12.4.1 Profile 11 Protect State Type
+L4 p.180: 6.12.4.2 Profile 11 Check Status Type
+L4 p.181: 6.12.4.3 Profile 11 Check Status Enumeration
+L4 p.181: 6.12.4.4 Profile 11 Configuration Type
+L3 p.182: 6.12.5 E2E Profile 11 Protocol Examples
+L4 p.183: 6.12.5.1 DataIDMode set to E2E_P11DATAID_NIBBLE
+L4 p.183: 6.12.5.2 DataIDMode set to E2E_P11DATAID_NIBBLE, Offset set to 64
+L2 p.184: 6.13 Specification of E2E Profile 22
+L3 p.185: 6.13.1 Header layout
+L4 p.186: 6.13.1.1 Counter
+L4 p.186: 6.13.1.2 Data ID
+L4 p.187: 6.13.1.3 Length
+L4 p.187: 6.13.1.4 CRC
+L3 p.187: 6.13.2 Creation of E2E-Header
+L4 p.187: 6.13.2.1 E2E_P22Protect
+L4 p.190: 6.13.2.2 E2E_P22Forward
+L3 p.192: 6.13.3 Evaluation of E2E-Header
+L4 p.192: 6.13.3.1 E2E_P22Check
+L3 p.194: 6.13.4 Profile 22 Data Types
+L4 p.194: 6.13.4.1 Profile 22 Configuration Type
+L3 p.195: 6.13.5 E2E Profile 22 Protocol Examples
+L4 p.196: 6.13.5.1 Offset set to 64
+L2 p.196: 6.14 Specification of E2E Profile 44
+L3 p.197: 6.14.1 Header Layout
+L3 p.198: 6.14.2 Profile 44 Configuration Type
+L3 p.198: 6.14.3 E2E Profile 44 Protocol Examples
+L2 p.199: 6.15 Specification of E2E Profile 76
+L3 p.200: 6.15.1 Header Layout
+L4 p.201: 6.15.1.1 Counter
+L4 p.201: 6.15.1.2 Length
+L4 p.201: 6.15.1.3 CRC
+L3 p.201: 6.15.2 Creation of the E2E-Header
+L4 p.201: 6.15.2.1 E2E_P76Protect
+L3 p.204: 6.15.3 Evaluation of the E2E-Header
+L4 p.204: 6.15.3.1 E2E_P76Check
+L3 p.207: 6.15.4 Profile Data Types
+L4 p.207: 6.15.4.1 Profile 76 Protect State Type
+L4 p.207: 6.15.4.2 Profile 76 Check State Type
+L4 p.208: 6.15.4.3 Profile 76 Check Status Enumeration
+L4 p.209: 6.15.4.4 Profile 76 Configuration Type
+L3 p.209: 6.15.5 E2E Profile 76 Protocol Examples
+L2 p.210: 6.16 Specification of E2E Profile 4m
+L3 p.211: 6.16.1 Header Layout
+L3 p.212: 6.16.2 Profile 4m Configuration Type
+L3 p.212: 6.16.3 E2E Profile 4m Protocol Examples
+L3 p.213: 6.16.4 Request Example
+L3 p.213: 6.16.5 Response Example
+L3 p.214: 6.16.6 Error Response Example
+L2 p.214: 6.17 Specification of E2E Profile 7m
+L3 p.215: 6.17.1 Header Layout
+L3 p.216: 6.17.2 Profile 7m Configuration Type
+L3 p.217: 6.17.3 E2E Profile 7m Protocol Examples
+L3 p.217: 6.17.4 Request Example
+L3 p.218: 6.17.5 Response Example
+L3 p.218: 6.17.6 Error Response Example
+L2 p.219: 6.18 Specification of E2E Profile 8m
+L3 p.220: 6.18.1 Header Layout
+L3 p.221: 6.18.2 Profile 8m Configuration Type
+L3 p.221: 6.18.3 E2E Profile 8m Protocol Examples
+L3 p.222: 6.18.4 Request Example
+L3 p.222: 6.18.5 Response Example
+L3 p.223: 6.18.6 Error Response Example
+L2 p.223: 6.19 Specification of E2E Profile 44m
+L3 p.224: 6.19.1 Header Layout
+L3 p.225: 6.19.2 Profile 44m Configuration Type
+L3 p.225: 6.19.3 E2E Profile 44m Protocol Examples
+L3 p.226: 6.19.4 Request Example
+L3 p.226: 6.19.5 Response Example
+L3 p.227: 6.19.6 Error Response Example
+L2 p.227: 6.20 Specification of E2E state machine
+L3 p.227: 6.20.1 Overview of the state machine
+L3 p.229: 6.20.2 State machine specification
+L4 p.233: 6.20.2.1 Transition from E2E_SM_NODATA
+L4 p.233: 6.20.2.2 Transition from E2E_SM_INIT
+L4 p.234: 6.20.2.3 Transition from E2E_SM_VALID
+L4 p.234: 6.20.2.4 Transition from E2E_SM_INVALID
+L3 p.238: 6.20.3 State Machine Types
+L4 p.238: 6.20.3.1 E2E State Machine Configuration Type
+L4 p.239: 6.20.3.2 E2E State Machine State Type
+L4 p.240: 6.20.3.3 E2E State Machine Status Enumeration
+L4 p.241: 6.20.3.4 Profile specific Check Status to State Machine Check Status Mappings
+L3 p.244: 6.20.4 FTTI and E2E Parameters
+L1 p.245: 7 E2E API specification
+L2 p.245: 7.1 API of middleware to applications
+L2 p.246: 7.2 API of E2E
+L1 p.249: 8 Configuration Parameters
+L2 p.251: 8.1 General Constraints
+L3 p.251: 8.1.1 E2E State Machine Settings
+L1 p.253: 9 Protocol usage and guidelines
+L2 p.253: 9.1 E2E and SOME/IP
+L2 p.254: 9.2 Client-Server Communication
+L2 p.255: 9.3 Periodic use of E2E check
+L2 p.255: 9.4 Error handling
+L2 p.255: 9.5 Maximal lengths of Data, communication buses
+L2 p.256: 9.6 Functional Safety Requirements
+L2 p.257: 9.7 Message Layout
+L3 p.257: 9.7.1 Alignment of signals to byte limits
+L3 p.258: 9.7.2 Unused bits
+L3 p.258: 9.7.3 Byte order (Endianness)
+L2 p.259: 9.8 Configuration constraints on Data IDs
+L3 p.259: 9.8.1 Data IDs
+L3 p.260: 9.8.2 Double Data ID configuration of E2E Profile 1 and 11
+L3 p.260: 9.8.3 Alternating Data ID configuration of E2E Profile 1 and 11
+L3 p.260: 9.8.4 Nibble configuration of E2E Profile 1 and 11
+L1 p.262: A Usage and generation of DataID Lists for E2E profile 2 and 22
+L2 p.262: A.1 Example A (persistent routing error)
+L3 p.262: A.1.1 Assumptions
+L3 p.263: A.1.2 Solution
+L3 p.264: A.1.3 Example B (forbidden configuration)
+L2 p.265: A.2 Conclusion
+L2 p.265: A.3 DataID List example
+L1 p.274: B Change history of AUTOSAR traceable items
+L2 p.274: B.1 Traceable item history of this document according to AUTOSAR Release R19-11
+L3 p.274: B.1.1 Added Constraints
+L3 p.274: B.1.2 Changed Constraints
+L3 p.274: B.1.3 Deleted Constraints
+L3 p.275: B.1.4 Added Specification Items
+L3 p.275: B.1.5 Changed Specification Items
+L3 p.275: B.1.6 Deleted Specification Items
+L2 p.275: B.2 Traceable item history of this document according to AUTOSAR Release R20-11
+L3 p.275: B.2.1 Added Constraints in R20-11
+L3 p.275: B.2.2 Changed Constraints in R20-11
+L3 p.275: B.2.3 Deleted Constraints in R20-11
+L3 p.275: B.2.4 Added Specification Items in R20-11
+L3 p.282: B.2.5 Changed Specification Items in R20-11
+L3 p.284: B.2.6 Deleted Specification Items in R20-11
+L2 p.285: B.3 Traceable item history of this document according to AUTOSAR Release R21-11
+L3 p.285: B.3.1 Added Constraints in R21-11
+L3 p.285: B.3.2 Changed Constraints in R21-11
+L3 p.285: B.3.3 Deleted Constraints in R21-11
+L3 p.286: B.3.4 Added Specification Items in R21-11
+L3 p.288: B.3.5 Changed Specification Items in R21-11
+L3 p.293: B.3.6 Deleted Specification Items in R21-11
+L2 p.293: B.4 Traceable item history of this document according to AUTOSAR Release R22-11
+L3 p.293: B.4.1 Added Constraints in R22-11
+L3 p.293: B.4.2 Changed Constraints in R22-11
+L3 p.294: B.4.3 Deleted Constraints in R22-11
+L3 p.294: B.4.4 Added Specification Items in R22-11
+L3 p.295: B.4.5 Changed Specification Items in R22-11
+L3 p.296: B.4.6 Deleted Specification Items in R22-11
+L2 p.302: B.5 Traceable item history of this document according to AUTOSAR Release R23-11
+L3 p.302: B.5.1 Added Constraints in R23-11
+L3 p.302: B.5.2 Changed Constraints in R23-11
+L3 p.303: B.5.3 Deleted Constraints in R23-11
+L3 p.303: B.5.4 Added Specification Items in R23-11
+L3 p.303: B.5.5 Changed Specification Items in R23-11
+L3 p.304: B.5.6 Deleted Specification Items in R23-11
+L2 p.304: B.6 Traceable item history of this document according to AUTOSAR Release R24-11
+L3 p.304: B.6.1 Added Constraints in R24-11
+L3 p.304: B.6.2 Changed Constraints in R24-11
+L3 p.304: B.6.3 Deleted Constraints in R24-11
+L3 p.304: B.6.4 Added Specification Items in R24-11
+L3 p.307: B.6.5 Changed Specification Items in R24-11
+L3 p.309: B.6.6 Deleted Specification Items in R24-11
+L2 p.310: B.7 Traceable item history of this document according to AUTOSAR Release R25-11
+L3 p.310: B.7.1 Added Constraints in R25-11
+L3 p.310: B.7.2 Changed Constraints in R25-11
+L3 p.310: B.7.3 Deleted Constraints in R25-11
+L3 p.311: B.7.4 Added Specification Items in R25-11
+L3 p.312: B.7.5 Changed Specification Items in R25-11
+L3 p.313: B.7.6 Deleted Specification Items in R25-11

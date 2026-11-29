@@ -1,0 +1,288 @@
+=== AUTOSAR_CP_SWS_E2ELibrary.pdf (DocID 428, R25-11, 206 pages) ===
+Unique Req IDs: 305 | Defined blocks: 300
+
+L1 p.14: 1 Introduction and functional overview
+L1 p.16: 2 Acronyms and Abbreviations
+L1 p.17: 3 Related documentation
+L2 p.17: 3.1 Input documents & related standards and norms
+L2 p.17: 3.2 Related specification
+L1 p.18: 4 Constraints and assumptions
+L2 p.18: 4.1 Limitations
+L2 p.18: 4.2 Implementation of the E2E Library
+L1 p.19: 5 Dependencies to other modules
+L2 p.19: 5.1 Required file structure
+L2 p.19: 5.2 Dependency on CRC library
+L1 p.21: 6 Requirements Tracing
+L1 p.26: 7 Functional specification
+L2 p.26: 7.1 Error classification
+L3 p.26: 7.1.1 Development Errors
+L3 p.27: 7.1.2 Runtime Errors
+L3 p.27: 7.1.3 Production Errors
+L3 p.27: 7.1.4 Extended Production Errors
+L1 p.28: 8 API specification
+L2 p.28: 8.1 Imported types
+L2 p.28: 8.2 Type definitions
+L3 p.29: 8.2.1 E2E Profile 1 types
+L4 p.29: 8.2.1.1 E2E_P01ConfigType
+L4 p.30: 8.2.1.2 E2E_P01DataIDMode
+L4 p.31: 8.2.1.3 E2E_P01ProtectStateType
+L4 p.32: 8.2.1.4 E2E_P01CheckStateType
+L4 p.33: 8.2.1.5 E2E_P01CheckStatusType
+L3 p.34: 8.2.2 E2E Profile 2 types
+L4 p.35: 8.2.2.1 E2E_P02ConfigType
+L4 p.36: 8.2.2.2 E2E_P02ProtectStateType
+L4 p.36: 8.2.2.3 E2E_P02CheckStateType
+L4 p.37: 8.2.2.4 E2E_P02CheckStatusType
+L3 p.39: 8.2.3 E2E Profile 4 types
+L4 p.39: 8.2.3.1 E2E_P04ConfigType
+L4 p.40: 8.2.3.2 E2E_P04ProtectStateType
+L4 p.40: 8.2.3.3 E2E_P04CheckStateType
+L4 p.41: 8.2.3.4 E2E_P04CheckStatusType
+L4 p.42: 8.2.3.5 E2E_P04HeaderInformationType
+L3 p.42: 8.2.4 E2E Profile 4m types
+L4 p.42: 8.2.4.1 E2E_P04mConfigType
+L4 p.43: 8.2.4.2 E2E_P04mProtectStateType
+L4 p.44: 8.2.4.3 E2E_P04mCheckStateType
+L4 p.45: 8.2.4.4 E2E_P04mCheckStatusType
+L4 p.45: 8.2.4.5 E2E_P04mHeaderInformationType
+L3 p.46: 8.2.5 E2E Profile 5 types
+L4 p.46: 8.2.5.1 E2E_P05ConfigType
+L4 p.47: 8.2.5.2 E2E_P05ProtectStateType
+L4 p.47: 8.2.5.3 E2E_P05CheckStateType
+L4 p.48: 8.2.5.4 E2E_P05CheckStatusType
+L4 p.49: 8.2.5.5 E2E_P05HeaderInformationType
+L3 p.50: 8.2.6 E2E Profile 6 types
+L4 p.50: 8.2.6.1 E2E_P06ConfigType
+L4 p.51: 8.2.6.2 E2E_P06ProtectStateType
+L4 p.51: 8.2.6.3 E2E_P06CheckStateType
+L4 p.52: 8.2.6.4 E2E_P06CheckStatusType
+L4 p.53: 8.2.6.5 E2E_P06HeaderInformationType
+L3 p.53: 8.2.7 E2E Profile 7 types
+L4 p.53: 8.2.7.1 E2E_P07ConfigType
+L4 p.54: 8.2.7.2 E2E_P07ProtectStateType
+L4 p.55: 8.2.7.3 E2E_P07CheckStateType
+L4 p.56: 8.2.7.4 E2E_P07CheckStatusType
+L4 p.56: 8.2.7.5 E2E_P07HeaderInformationType
+L3 p.57: 8.2.8 E2E Profile 7m types
+L4 p.57: 8.2.8.1 E2E_P07mConfigType
+L4 p.58: 8.2.8.2 E2E_P07mProtectStateType
+L4 p.59: 8.2.8.3 E2E_P07mCheckStateType
+L4 p.59: 8.2.8.4 E2E_P07mCheckStatusType
+L4 p.60: 8.2.8.5 E2E_P07mHeaderInformationType
+L3 p.61: 8.2.9 E2E Profile 8 types
+L4 p.61: 8.2.9.1 E2E_P08ConfigType
+L4 p.62: 8.2.9.2 E2E_P08ProtectStateType
+L4 p.62: 8.2.9.3 E2E_P08CheckStateType
+L4 p.63: 8.2.9.4 E2E_P08CheckStatusType
+L4 p.64: 8.2.9.5 E2E_P08HeaderInformationType
+L3 p.64: 8.2.10 E2E Profile 8m types
+L4 p.64: 8.2.10.1 E2E_P08mConfigType
+L4 p.65: 8.2.10.2 E2E_P08mProtectStateType
+L4 p.66: 8.2.10.3 E2E_P08mCheckStateType
+L4 p.67: 8.2.10.4 E2E_P08mCheckStatusType
+L4 p.67: 8.2.10.5 E2E_P08mHeaderInformationType
+L3 p.68: 8.2.11 E2E Profile 11 types
+L4 p.68: 8.2.11.1 E2E_P11ConfigType
+L4 p.69: 8.2.11.2 E2E_P11DataIDMode
+L4 p.70: 8.2.11.3 E2E_P11ProtectStateType
+L4 p.70: 8.2.11.4 E2E_P11CheckStateType
+L4 p.71: 8.2.11.5 E2E_P11CheckStatusType
+L3 p.72: 8.2.12 E2E Profile 22 types
+L4 p.72: 8.2.12.1 E2E_P22ConfigType
+L4 p.73: 8.2.12.2 E2E_P22ProtectStateType
+L4 p.73: 8.2.12.3 E2E_P22CheckStateType
+L4 p.74: 8.2.12.4 E2E_P22CheckStatusType
+L3 p.75: 8.2.13 E2E Profile 44 types
+L4 p.75: 8.2.13.1 E2E_P44ConfigType
+L4 p.76: 8.2.13.2 E2E_P44ProtectStateType
+L4 p.76: 8.2.13.3 E2E_P44CheckStateType
+L4 p.77: 8.2.13.4 E2E_P44CheckStatusType
+L4 p.78: 8.2.13.5 E2E_P44HeaderInformationType
+L3 p.78: 8.2.14 E2E Profile 44m types
+L4 p.78: 8.2.14.1 E2E_P44mConfigType
+L4 p.79: 8.2.14.2 E2E_ P44mProtectStateType
+L4 p.80: 8.2.14.3 E2E_P44mCheckStateType
+L4 p.81: 8.2.14.4 E2E_P44mCheckStatusType
+L4 p.81: 8.2.14.5 E2E_P44mHeaderInformationType
+L3 p.82: 8.2.15 E2E Profile 76 Types
+L4 p.82: 8.2.15.1 E2E_P76ConfigType
+L4 p.83: 8.2.15.2 E2E_P76ProtectStateType
+L4 p.83: 8.2.15.3 E2E_P76CheckStateType
+L4 p.84: 8.2.15.4 E2E_P76CheckStatusType
+L3 p.85: 8.2.16 E2E state machine types
+L4 p.85: 8.2.16.1 E2E_PCheckStatusType
+L4 p.86: 8.2.16.2 E2E_SMConfigType
+L4 p.87: 8.2.16.3 E2E_SMCheckStateType
+L4 p.88: 8.2.16.4 E2E_SMStateType
+L2 p.89: 8.3 Routine definitions
+L3 p.89: 8.3.1 E2E Profile 1 routines
+L4 p.89: 8.3.1.1 E2E_P01Protect
+L4 p.90: 8.3.1.2 E2E_P01ProtectInit
+L4 p.90: 8.3.1.3 E2E_P01Forward
+L4 p.91: 8.3.1.4 E2E_P01Check
+L4 p.92: 8.3.1.5 E2E_P01CheckInit
+L4 p.93: 8.3.1.6 E2E_P01MapStatusToSM
+L3 p.95: 8.3.2 E2E Profile 2 routines
+L4 p.95: 8.3.2.1 E2E_P02Protect
+L4 p.95: 8.3.2.2 E2E_P02ProtectInit
+L4 p.96: 8.3.2.3 E2E_P02Forward
+L4 p.97: 8.3.2.4 E2E_P02Check
+L4 p.97: 8.3.2.5 E2E_P02CheckInit
+L4 p.98: 8.3.2.6 E2E_P02MapStatusToSM
+L3 p.100: 8.3.3 E2E Profile 4 routines
+L4 p.100: 8.3.3.1 E2E_P04Protect
+L4 p.101: 8.3.3.2 E2E_P04ProtectInit
+L4 p.102: 8.3.3.3 E2E_P04Forward
+L4 p.102: 8.3.3.4 E2E_P04Check
+L4 p.103: 8.3.3.5 E2E_P04CheckInit
+L4 p.104: 8.3.3.6 E2E_P04MapStatusToSM
+L4 p.105: 8.3.3.7 E2E_P04GetHeaderInfo
+L3 p.106: 8.3.4 E2E Profile 4m routines
+L4 p.106: 8.3.4.1 E2E_P04mProtect
+L4 p.106: 8.3.4.2 E2E_P04mProtectInit
+L4 p.107: 8.3.4.3 E2E_P04mForward
+L4 p.108: 8.3.4.4 E2E_P04mSourceCheck
+L4 p.109: 8.3.4.5 E2E_P04mSinkCheck
+L4 p.110: 8.3.4.6 E2E_P04mCheckInit
+L4 p.110: 8.3.4.7 E2E_P04mMapStatusToSM
+L4 p.112: 8.3.4.8 E2E_P04mGetHeaderInfo
+L3 p.112: 8.3.5 E2E Profile 5 routines
+L4 p.112: 8.3.5.1 E2E_P05Protect
+L4 p.113: 8.3.5.2 E2E_P05ProtectInit
+L4 p.114: 8.3.5.3 E2E_P05Forward
+L4 p.114: 8.3.5.4 E2E_P05Check
+L4 p.115: 8.3.5.5 E2E_P05CheckInit
+L4 p.116: 8.3.5.6 E2E_P05MapStatusToSM
+L4 p.117: 8.3.5.7 E2E_P05GetHeaderInfo
+L3 p.118: 8.3.6 E2E Profile 6 routines
+L4 p.118: 8.3.6.1 E2E_P06Protect
+L4 p.118: 8.3.6.2 E2E_P06ProtectInit
+L4 p.119: 8.3.6.3 E2E_P06Forward
+L4 p.120: 8.3.6.4 E2E_P06Check
+L4 p.120: 8.3.6.5 E2E_P06CheckInit
+L4 p.121: 8.3.6.6 E2E_P06MapStatusToSM
+L4 p.122: 8.3.6.7 E2E_P06GetHeaderInfo
+L3 p.123: 8.3.7 E2E Profile 7 routines
+L4 p.123: 8.3.7.1 E2E_P07Protect
+L4 p.123: 8.3.7.2 E2E_P07ProtectInit
+L4 p.124: 8.3.7.3 E2E_P07Forward
+L4 p.125: 8.3.7.4 E2E_P07Check
+L4 p.126: 8.3.7.5 E2E_P07CheckInit
+L4 p.126: 8.3.7.6 E2E_P07MapStatusToSM
+L4 p.128: 8.3.7.7 E2E_P07GetHeaderInfo
+L3 p.128: 8.3.8 E2E Profile 7m routines
+L4 p.128: 8.3.8.1 E2E_P07mProtect
+L4 p.129: 8.3.8.2 E2E_P07mProtectInit
+L4 p.130: 8.3.8.3 E2E_P07mForward
+L4 p.131: 8.3.8.4 E2E_P07mSourceCheck
+L4 p.132: 8.3.8.5 E2E_P07mSinkCheck
+L4 p.132: 8.3.8.6 E2E_P07mCheckInit
+L4 p.133: 8.3.8.7 E2E_P07mMapStatusToSM
+L4 p.134: 8.3.8.8 E2E_P07mGetHeaderInfo
+L3 p.135: 8.3.9 E2E Profile 8 routines
+L4 p.135: 8.3.9.1 E2E_P08Protect
+L4 p.136: 8.3.9.2 E2E_P08ProtectInit
+L4 p.137: 8.3.9.3 E2E_P08Forward
+L4 p.137: 8.3.9.4 E2E_P08Check
+L4 p.138: 8.3.9.5 E2E_P08CheckInit
+L4 p.139: 8.3.9.6 E2E_P08MapStatusToSM
+L4 p.140: 8.3.9.7 E2E_P08GetHeaderInfo
+L3 p.141: 8.3.10 E2E Profile 8m routines
+L4 p.141: 8.3.10.1 E2E_P08mProtect
+L4 p.141: 8.3.10.2 E2E_P08mProtectInit
+L4 p.142: 8.3.10.3 E2E_P08mForward
+L4 p.143: 8.3.10.4 E2E_P08mSourceCheck
+L4 p.144: 8.3.10.5 E2E_P08mSinkCheck
+L4 p.145: 8.3.10.6 E2E_P08mCheckInit
+L4 p.145: 8.3.10.7 E2E_P08mMapStatusToSM
+L4 p.147: 8.3.10.8 E2E_P08mGetHeaderInfo
+L3 p.147: 8.3.11 E2E Profile 11 routines
+L4 p.147: 8.3.11.1 E2E_P11Protect
+L4 p.148: 8.3.11.2 E2E_P11ProtectInit
+L4 p.149: 8.3.11.3 E2E_P11Forward
+L4 p.149: 8.3.11.4 E2E_P11Check
+L4 p.150: 8.3.11.5 E2E_P11CheckInit
+L4 p.151: 8.3.11.6 E2E_P11MapStatusToSM
+L3 p.152: 8.3.12 E2E Profile 22 routines
+L4 p.152: 8.3.12.1 E2E_P22Protect
+L4 p.152: 8.3.12.2 E2E_P22ProtectInit
+L4 p.153: 8.3.12.3 E2E_P22Forward
+L4 p.154: 8.3.12.4 E2E_P22Check
+L4 p.154: 8.3.12.5 E2E_P22CheckInit
+L4 p.155: 8.3.12.6 E2E_P22MapStatusToSM
+L3 p.156: 8.3.13 E2E Profile 44 routines
+L4 p.156: 8.3.13.1 E2E_P44Protect
+L4 p.157: 8.3.13.2 E2E_P44ProtectInit
+L4 p.158: 8.3.13.3 E2E_P44Forward
+L4 p.158: 8.3.13.4 E2E_P44Check
+L4 p.159: 8.3.13.5 E2E_P44CheckInit
+L4 p.160: 8.3.13.6 E2E_P44MapStatusToSM
+L4 p.161: 8.3.13.7 E2E_P44GetHeaderInfo
+L3 p.161: 8.3.14 E2E Profile 44m routines
+L4 p.161: 8.3.14.1 E2E_P44mProtect
+L4 p.162: 8.3.14.2 E2E_P44mProtectInit
+L4 p.163: 8.3.14.3 E2E_P44mForward
+L4 p.164: 8.3.14.4 E2E_P44mSourceCheck
+L4 p.165: 8.3.14.5 E2E_P44mSinkCheck
+L4 p.165: 8.3.14.6 E2E_P44mCheckInit
+L4 p.166: 8.3.14.7 E2E_P44mMapStatusToSM
+L4 p.167: 8.3.14.8 E2E_P44mGetHeaderInfo
+L3 p.168: 8.3.15 E2E Profile 76 routines
+L4 p.168: 8.3.15.1 E2E_P76Protect
+L4 p.169: 8.3.15.2 E2E_P76ProtectInit
+L4 p.170: 8.3.15.3 E2E_P76Check
+L4 p.170: 8.3.15.4 E2E_P76CheckInit
+L4 p.171: 8.3.15.5 E2E_P76MapStatusToSM
+L3 p.173: 8.3.16 E2E State machine routines
+L4 p.173: 8.3.16.1 E2E_SMCheck
+L4 p.174: 8.3.16.2 E2E_SMCheckInit
+L3 p.175: 8.3.17 Auxiliary Functions
+L4 p.175: 8.3.17.1 E2E_GetVersionInfo
+L2 p.175: 8.4 Callback notifications
+L2 p.175: 8.5 Scheduled functions
+L2 p.176: 8.6 Expected interfaces
+L3 p.176: 8.6.1 Mandatory Interfaces
+L1 p.177: 9 Sequence diagrams
+L2 p.177: 9.1 Sender
+L3 p.177: 9.1.1 Sender of data elements
+L3 p.179: 9.1.2 Sender at signal group level
+L2 p.180: 9.2 Receiver
+L3 p.183: 9.2.1 Receiver at data element level
+L3 p.185: 9.2.2 Receiver at signal group level
+L1 p.187: 10 Configuration specification
+L2 p.187: 10.1 Published Information
+L1 p.188: A Annex A: Safety Manual for usage of E2E Library
+L2 p.188: A.1 E2E profiles and their standard variants
+L2 p.188: A.2 E2E error handling
+L2 p.188: A.3 Methodology of usage of E2E Library
+L2 p.189: A.4 RTE configuration constraints for SW-C level protection
+L3 p.189: A.4.1 Communication model for SW-C level protection
+L3 p.189: A.4.2 Multiplicities for SW-C level protection
+L3 p.190: A.4.3 Explicit access
+L2 p.190: A.5 Restrictions on the use of COM features
+L1 p.193: B Annex B: Application hints on usage of E2E Library
+L2 p.194: B.1 COM E2E Callouts
+L3 p.194: B.1.1 Functional overview
+L4 p.196: B.1.1.1 Sending/Calling
+L4 p.197: B.1.1.2 Reception
+L3 p.198: B.1.2 Methodology
+L3 p.199: B.1.3 Code Example
+L2 p.200: B.2 Protection at RTE level through E2E Transformer
+L1 p.201: C Not applicable requirements
+L1 p.202: D Change history of AUTOSAR traceable items
+L2 p.202: D.1 Traceable item history of this document according to AUTOSAR Release R22-11
+L3 p.202: D.1.1 Added Specification Items in R22-11
+L3 p.203: D.1.2 Changed Specification Items in R22-11
+L3 p.203: D.1.3 Deleted Specification Items in R22-11
+L2 p.204: D.2 Traceable item history of this document according to AUTOSAR Release R23-11
+L3 p.204: D.2.1 Added Specification Items in R23-11
+L3 p.204: D.2.2 Changed Specification Items in R23-11
+L3 p.204: D.2.3 Deleted Specification Items in R23-11
+L2 p.204: D.3 Traceable item history of this document according to AUTOSAR Release R24-11
+L3 p.204: D.3.1 Added Specification Items in R24-11
+L3 p.204: D.3.2 Changed Specification Items in R24-11
+L3 p.205: D.3.3 Deleted Specification Items in R24-11
+L2 p.205: D.4 Traceable item history of this document according to AUTOSAR Release R25-11
+L3 p.205: D.4.1 Added Specification Items in R25-11
+L3 p.205: D.4.2 Changed Specification Items in R25-11
+L3 p.206: D.4.3 Deleted Specification Items in R25-11

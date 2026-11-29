@@ -1,0 +1,4134 @@
+
+============================================================
+E2E-RS | AUTOSAR_FO_RS_E2E.pdf | DocID 847 | R25-11 | 28 pages | 23 Reqs
+============================================================
+  L1 p.5: 1 Scope of this document
+  L1 p.6: 2 How to read this document
+  L1 p.7: 3 Acronyms and Abbreviations
+  L1 p.8: 4 Functional Overview
+  L2 p.8: 4.1 Functional safety and communication
+  L2 p.9: 4.2 Sources of faults in E2E communication
+  L3 p.9: 4.2.1 Software faults
+  L3 p.9: 4.2.2 Random hardware faults
+  L3 p.9: 4.2.3 Transient faults
+  L2 p.10: 4.3 Safe End-to-End communication in AUTOSAR
+  L3 p.10: 4.3.1 E2E protection concepts
+  L3 p.12: 4.3.2 Integrity of a communication channel
+  L1 p.14: 5 Requirements tracing
+  L1 p.15: 6 Requirements Specification
+  L2 p.15: 6.1 Functional Requirements
+  L3 p.15: 6.1.1 Supported communication models and features
+  L3 p.16: 6.1.2 E2E detected faults
+  L3 p.19: 6.1.3 E2E Algorithms and Profiles
+  L2 p.23: 6.2 Safety applicability and overall safety assumptions
+  L2 p.23: 6.3 E2E Transformer
+  L2 p.24: 6.4 E2E Library
+  L1 p.26: 7 Moved Requirements
+  L1 p.27: 8 References
+  L1 p.28: A Changehistory of AUTOSAR traceable items
+  L2 p.28: A.1 Traceable item history of this document according to AUTOSAR Release R25-11
+  L3 p.28: A.1.1 Added Requirements in R25-11
+  L3 p.28: A.1.2 Changed Requirements in R25-11
+  L3 p.28: A.1.3 Deleted Requirements in R25-11
+  L2 p.28: A.2 Traceable item history of this document according to AUTOSAR Release R24-11
+  L3 p.28: A.2.1 Added Requirements in R24-11
+  L3 p.28: A.2.2 Changed Requirements in R24-11
+  L3 p.28: A.2.3 Deleted Requirements in R24-11
+
+============================================================
+E2E-PRS | AUTOSAR_FO_PRS_E2EProtocol.pdf | DocID 849 | R25-11 | 314 pages | 687 Reqs
+============================================================
+  L1 p.13: 1 Introduction and functional overview
+  L1 p.16: 2 Acronyms and Abbreviations
+  L1 p.17: 3 Related documentation
+  L2 p.17: 3.1 Input documents
+  L2 p.17: 3.2 Standards and Norms
+  L1 p.18: 4 Constraints and assumptions
+  L2 p.18: 4.1 Limitations
+  L3 p.18: 4.1.1 Limitations in general
+  L3 p.18: 4.1.2 Limitations in signal based communication
+  L3 p.19: 4.1.3 Limitations in service oriented communication with events
+  L3 p.19: 4.1.4 Limitations in service oriented communication in Client/Server architecture
+  L3 p.20: 4.1.5 Signal to Service Translation
+  L2 p.20: 4.2 Applicability to car domains
+  L1 p.21: 5 Requirements Tracing
+  L1 p.27: 6 Functional specification
+  L2 p.27: 6.1 Overview of communication protection
+  L2 p.27: 6.2 Overview of E2E Profiles
+  L3 p.29: 6.2.1 Error detection
+  L3 p.29: 6.2.2 Common Types of E2E Profiles
+  L3 p.30: 6.2.3 General Functionality of an E2E-Profile
+  L2 p.32: 6.3 Specification of E2E Profiles - Generalized Part
+  L3 p.33: 6.3.1 Counter
+  L3 p.33: 6.3.2 Data ID
+  L3 p.34: 6.3.3 Length
+  L3 p.34: 6.3.4 CRC
+  L3 p.34: 6.3.5 Timeout detection
+  L3 p.34: 6.3.6 Creation of E2E-Header
+  L3 p.42: 6.3.7 Evaluation of the E2E-Header
+  L3 p.47: 6.3.8 Get Header Info
+  L3 p.48: 6.3.9 Profile Data Types
+  L2 p.50: 6.4 Specification of E2E Profiles for Methods - Generalized Part
+  L3 p.51: 6.4.1 Counter
+  L3 p.52: 6.4.2 Data ID
+  L3 p.52: 6.4.3 Length
+  L3 p.52: 6.4.4 CRC
+  L3 p.53: 6.4.5 Message Type
+  L3 p.53: 6.4.6 Message Result
+  L3 p.54: 6.4.7 Source ID
+  L3 p.54: 6.4.8 Timeout detection
+  L3 p.55: 6.4.9 Creation of the E2E header
+  L3 p.66: 6.4.10 Evaluation of the E2E Header
+  L3 p.78: 6.4.11 Get Header Info
+  L3 p.79: 6.4.12 Profile Data Types
+  L2 p.82: 6.5 Specification of E2E Profile 1
+  L3 p.83: 6.5.1 Header Layout
+  L3 p.88: 6.5.2 Creation of E2E-Header
+  L3 p.95: 6.5.3 Evaluation of E2E- Header
+  L3 p.101: 6.5.4 Profile Data Types
+  L3 p.105: 6.5.5 E2E Profile 1 Protocol Examples
+  L2 p.107: 6.6 Specification of E2E Profile 2
+  L3 p.108: 6.6.1 Header Layout
+  L3 p.110: 6.6.2 Creation of E2E-Header
+  L3 p.114: 6.6.3 Evaluation of the E2E-Check
+  L3 p.125: 6.6.4 Profile Data Types
+  L3 p.128: 6.6.5 E2E Profile 2 Protocol Examples
+  L2 p.129: 6.7 Specification of E2E Profile 4
+  L3 p.130: 6.7.1 Header Layout
+  L3 p.131: 6.7.2 Profile 4 Configuration Type
+  L3 p.131: 6.7.3 E2E Profile 4 Protocol Examples
+  L2 p.132: 6.8 Specification of E2E Profile 5
+  L3 p.134: 6.8.1 Header layout
+  L3 p.135: 6.8.2 Creation of the E2E-Header
+  L3 p.140: 6.8.3 Evaluation of the E2E-Header
+  L3 p.141: 6.8.4 Profile Data Types
+  L3 p.143: 6.8.5 E2E Profile 5 Protocol Examples
+  L2 p.144: 6.9 Specification of E2E Profile 6
+  L3 p.145: 6.9.1 Header layout
+  L3 p.147: 6.9.2 Creation of E2E-Header
+  L3 p.151: 6.9.3 Evaluation of E2E-Header
+  L3 p.153: 6.9.4 Profile Data Types
+  L3 p.155: 6.9.5 E2E Profile 6 Protocol Examples
+  L2 p.156: 6.10 Specification of E2E Profile 7
+  L3 p.157: 6.10.1 Header layout
+  L3 p.158: 6.10.2 Profile 7 Configuration Type
+  L3 p.158: 6.10.3 E2E Profile 7 Protocol Examples
+  L2 p.160: 6.11 Specification of E2E Profile 8
+  L3 p.160: 6.11.1 Header layout
+  L3 p.161: 6.11.2 Profile 8 Configuration Type
+  L3 p.162: 6.11.3 E2E Profile 8 Protocol Examples
+  L2 p.163: 6.12 Specification of E2E Profile 11
+  L3 p.164: 6.12.1 Header Layout
+  L3 p.167: 6.12.2 Creation of the E2E-Header
+  L3 p.175: 6.12.3 E2E_P11Check
+  L3 p.180: 6.12.4 Profile 11 Data Types
+  L3 p.182: 6.12.5 E2E Profile 11 Protocol Examples
+  L2 p.184: 6.13 Specification of E2E Profile 22
+  L3 p.185: 6.13.1 Header layout
+  L3 p.187: 6.13.2 Creation of E2E-Header
+  L3 p.192: 6.13.3 Evaluation of E2E-Header
+  L3 p.194: 6.13.4 Profile 22 Data Types
+  L3 p.195: 6.13.5 E2E Profile 22 Protocol Examples
+  L2 p.196: 6.14 Specification of E2E Profile 44
+  L3 p.197: 6.14.1 Header Layout
+  L3 p.198: 6.14.2 Profile 44 Configuration Type
+  L3 p.198: 6.14.3 E2E Profile 44 Protocol Examples
+  L2 p.199: 6.15 Specification of E2E Profile 76
+  L3 p.200: 6.15.1 Header Layout
+  L3 p.201: 6.15.2 Creation of the E2E-Header
+  L3 p.204: 6.15.3 Evaluation of the E2E-Header
+  L3 p.207: 6.15.4 Profile Data Types
+  L3 p.209: 6.15.5 E2E Profile 76 Protocol Examples
+  L2 p.210: 6.16 Specification of E2E Profile 4m
+  L3 p.211: 6.16.1 Header Layout
+  L3 p.212: 6.16.2 Profile 4m Configuration Type
+  L3 p.212: 6.16.3 E2E Profile 4m Protocol Examples
+  L3 p.213: 6.16.4 Request Example
+  L3 p.213: 6.16.5 Response Example
+  L3 p.214: 6.16.6 Error Response Example
+  L2 p.214: 6.17 Specification of E2E Profile 7m
+  L3 p.215: 6.17.1 Header Layout
+  L3 p.216: 6.17.2 Profile 7m Configuration Type
+  L3 p.217: 6.17.3 E2E Profile 7m Protocol Examples
+  L3 p.217: 6.17.4 Request Example
+  L3 p.218: 6.17.5 Response Example
+  L3 p.218: 6.17.6 Error Response Example
+  L2 p.219: 6.18 Specification of E2E Profile 8m
+  L3 p.220: 6.18.1 Header Layout
+  L3 p.221: 6.18.2 Profile 8m Configuration Type
+  L3 p.221: 6.18.3 E2E Profile 8m Protocol Examples
+  L3 p.222: 6.18.4 Request Example
+  L3 p.222: 6.18.5 Response Example
+  L3 p.223: 6.18.6 Error Response Example
+  L2 p.223: 6.19 Specification of E2E Profile 44m
+  L3 p.224: 6.19.1 Header Layout
+  L3 p.225: 6.19.2 Profile 44m Configuration Type
+  L3 p.225: 6.19.3 E2E Profile 44m Protocol Examples
+  L3 p.226: 6.19.4 Request Example
+  L3 p.226: 6.19.5 Response Example
+  L3 p.227: 6.19.6 Error Response Example
+  L2 p.227: 6.20 Specification of E2E state machine
+  L3 p.227: 6.20.1 Overview of the state machine
+  L3 p.229: 6.20.2 State machine specification
+  L3 p.238: 6.20.3 State Machine Types
+  L3 p.244: 6.20.4 FTTI and E2E Parameters
+  L1 p.245: 7 E2E API specification
+  L2 p.245: 7.1 API of middleware to applications
+  L2 p.246: 7.2 API of E2E
+  L1 p.249: 8 Configuration Parameters
+  L2 p.251: 8.1 General Constraints
+  L3 p.251: 8.1.1 E2E State Machine Settings
+  L1 p.253: 9 Protocol usage and guidelines
+  L2 p.253: 9.1 E2E and SOME/IP
+  L2 p.254: 9.2 Client-Server Communication
+  L2 p.255: 9.3 Periodic use of E2E check
+  L2 p.255: 9.4 Error handling
+  L2 p.255: 9.5 Maximal lengths of Data, communication buses
+  L2 p.256: 9.6 Functional Safety Requirements
+  L2 p.257: 9.7 Message Layout
+  L3 p.257: 9.7.1 Alignment of signals to byte limits
+  L3 p.258: 9.7.2 Unused bits
+  L3 p.258: 9.7.3 Byte order (Endianness)
+  L2 p.259: 9.8 Configuration constraints on Data IDs
+  L3 p.259: 9.8.1 Data IDs
+  L3 p.260: 9.8.2 Double Data ID configuration of E2E Profile 1 and 11
+  L3 p.260: 9.8.3 Alternating Data ID configuration of E2E Profile 1 and 11
+  L3 p.260: 9.8.4 Nibble configuration of E2E Profile 1 and 11
+  L1 p.262: A Usage and generation of DataID Lists for E2E profile 2 and 22
+  L2 p.262: A.1 Example A (persistent routing error)
+  L3 p.262: A.1.1 Assumptions
+  L3 p.263: A.1.2 Solution
+  L3 p.264: A.1.3 Example B (forbidden configuration)
+  L2 p.265: A.2 Conclusion
+  L2 p.265: A.3 DataID List example
+  L1 p.274: B Change history of AUTOSAR traceable items
+  L2 p.274: B.1 Traceable item history of this document according to AUTOSAR Release R19-11
+  L3 p.274: B.1.1 Added Constraints
+  L3 p.274: B.1.2 Changed Constraints
+  L3 p.274: B.1.3 Deleted Constraints
+  L3 p.275: B.1.4 Added Specification Items
+  L3 p.275: B.1.5 Changed Specification Items
+  L3 p.275: B.1.6 Deleted Specification Items
+  L2 p.275: B.2 Traceable item history of this document according to AUTOSAR Release R20-11
+  L3 p.275: B.2.1 Added Constraints in R20-11
+  L3 p.275: B.2.2 Changed Constraints in R20-11
+  L3 p.275: B.2.3 Deleted Constraints in R20-11
+  L3 p.275: B.2.4 Added Specification Items in R20-11
+  L3 p.282: B.2.5 Changed Specification Items in R20-11
+  L3 p.284: B.2.6 Deleted Specification Items in R20-11
+  L2 p.285: B.3 Traceable item history of this document according to AUTOSAR Release R21-11
+  L3 p.285: B.3.1 Added Constraints in R21-11
+  L3 p.285: B.3.2 Changed Constraints in R21-11
+  L3 p.285: B.3.3 Deleted Constraints in R21-11
+  L3 p.286: B.3.4 Added Specification Items in R21-11
+  L3 p.288: B.3.5 Changed Specification Items in R21-11
+  L3 p.293: B.3.6 Deleted Specification Items in R21-11
+  L2 p.293: B.4 Traceable item history of this document according to AUTOSAR Release R22-11
+  L3 p.293: B.4.1 Added Constraints in R22-11
+  L3 p.293: B.4.2 Changed Constraints in R22-11
+  L3 p.294: B.4.3 Deleted Constraints in R22-11
+  L3 p.294: B.4.4 Added Specification Items in R22-11
+  L3 p.295: B.4.5 Changed Specification Items in R22-11
+  L3 p.296: B.4.6 Deleted Specification Items in R22-11
+  L2 p.302: B.5 Traceable item history of this document according to AUTOSAR Release R23-11
+  L3 p.302: B.5.1 Added Constraints in R23-11
+  L3 p.302: B.5.2 Changed Constraints in R23-11
+  L3 p.303: B.5.3 Deleted Constraints in R23-11
+  L3 p.303: B.5.4 Added Specification Items in R23-11
+  L3 p.303: B.5.5 Changed Specification Items in R23-11
+  L3 p.304: B.5.6 Deleted Specification Items in R23-11
+  L2 p.304: B.6 Traceable item history of this document according to AUTOSAR Release R24-11
+  L3 p.304: B.6.1 Added Constraints in R24-11
+  L3 p.304: B.6.2 Changed Constraints in R24-11
+  L3 p.304: B.6.3 Deleted Constraints in R24-11
+  L3 p.304: B.6.4 Added Specification Items in R24-11
+  L3 p.307: B.6.5 Changed Specification Items in R24-11
+  L3 p.309: B.6.6 Deleted Specification Items in R24-11
+  L2 p.310: B.7 Traceable item history of this document according to AUTOSAR Release R25-11
+  L3 p.310: B.7.1 Added Constraints in R25-11
+  L3 p.310: B.7.2 Changed Constraints in R25-11
+  L3 p.310: B.7.3 Deleted Constraints in R25-11
+  L3 p.311: B.7.4 Added Specification Items in R25-11
+  L3 p.312: B.7.5 Changed Specification Items in R25-11
+  L3 p.313: B.7.6 Deleted Specification Items in R25-11
+
+============================================================
+E2E-LIB | AUTOSAR_CP_SWS_E2ELibrary.pdf | DocID 428 | R25-11 | 206 pages | 305 Reqs
+============================================================
+  L1 p.14: 1 Introduction and functional overview
+  L1 p.16: 2 Acronyms and Abbreviations
+  L1 p.17: 3 Related documentation
+  L2 p.17: 3.1 Input documents & related standards and norms
+  L2 p.17: 3.2 Related specification
+  L1 p.18: 4 Constraints and assumptions
+  L2 p.18: 4.1 Limitations
+  L2 p.18: 4.2 Implementation of the E2E Library
+  L1 p.19: 5 Dependencies to other modules
+  L2 p.19: 5.1 Required file structure
+  L2 p.19: 5.2 Dependency on CRC library
+  L1 p.21: 6 Requirements Tracing
+  L1 p.26: 7 Functional specification
+  L2 p.26: 7.1 Error classification
+  L3 p.26: 7.1.1 Development Errors
+  L3 p.27: 7.1.2 Runtime Errors
+  L3 p.27: 7.1.3 Production Errors
+  L3 p.27: 7.1.4 Extended Production Errors
+  L1 p.28: 8 API specification
+  L2 p.28: 8.1 Imported types
+  L2 p.28: 8.2 Type definitions
+  L3 p.29: 8.2.1 E2E Profile 1 types
+  L3 p.34: 8.2.2 E2E Profile 2 types
+  L3 p.39: 8.2.3 E2E Profile 4 types
+  L3 p.42: 8.2.4 E2E Profile 4m types
+  L3 p.46: 8.2.5 E2E Profile 5 types
+  L3 p.50: 8.2.6 E2E Profile 6 types
+  L3 p.53: 8.2.7 E2E Profile 7 types
+  L3 p.57: 8.2.8 E2E Profile 7m types
+  L3 p.61: 8.2.9 E2E Profile 8 types
+  L3 p.64: 8.2.10 E2E Profile 8m types
+  L3 p.68: 8.2.11 E2E Profile 11 types
+  L3 p.72: 8.2.12 E2E Profile 22 types
+  L3 p.75: 8.2.13 E2E Profile 44 types
+  L3 p.78: 8.2.14 E2E Profile 44m types
+  L3 p.82: 8.2.15 E2E Profile 76 Types
+  L3 p.85: 8.2.16 E2E state machine types
+  L2 p.89: 8.3 Routine definitions
+  L3 p.89: 8.3.1 E2E Profile 1 routines
+  L3 p.95: 8.3.2 E2E Profile 2 routines
+  L3 p.100: 8.3.3 E2E Profile 4 routines
+  L3 p.106: 8.3.4 E2E Profile 4m routines
+  L3 p.112: 8.3.5 E2E Profile 5 routines
+  L3 p.118: 8.3.6 E2E Profile 6 routines
+  L3 p.123: 8.3.7 E2E Profile 7 routines
+  L3 p.128: 8.3.8 E2E Profile 7m routines
+  L3 p.135: 8.3.9 E2E Profile 8 routines
+  L3 p.141: 8.3.10 E2E Profile 8m routines
+  L3 p.147: 8.3.11 E2E Profile 11 routines
+  L3 p.152: 8.3.12 E2E Profile 22 routines
+  L3 p.156: 8.3.13 E2E Profile 44 routines
+  L3 p.161: 8.3.14 E2E Profile 44m routines
+  L3 p.168: 8.3.15 E2E Profile 76 routines
+  L3 p.173: 8.3.16 E2E State machine routines
+  L3 p.175: 8.3.17 Auxiliary Functions
+  L2 p.175: 8.4 Callback notifications
+  L2 p.175: 8.5 Scheduled functions
+  L2 p.176: 8.6 Expected interfaces
+  L3 p.176: 8.6.1 Mandatory Interfaces
+  L1 p.177: 9 Sequence diagrams
+  L2 p.177: 9.1 Sender
+  L3 p.177: 9.1.1 Sender of data elements
+  L3 p.179: 9.1.2 Sender at signal group level
+  L2 p.180: 9.2 Receiver
+  L3 p.183: 9.2.1 Receiver at data element level
+  L3 p.185: 9.2.2 Receiver at signal group level
+  L1 p.187: 10 Configuration specification
+  L2 p.187: 10.1 Published Information
+  L1 p.188: A Annex A: Safety Manual for usage of E2E Library
+  L2 p.188: A.1 E2E profiles and their standard variants
+  L2 p.188: A.2 E2E error handling
+  L2 p.188: A.3 Methodology of usage of E2E Library
+  L2 p.189: A.4 RTE configuration constraints for SW-C level protection
+  L3 p.189: A.4.1 Communication model for SW-C level protection
+  L3 p.189: A.4.2 Multiplicities for SW-C level protection
+  L3 p.190: A.4.3 Explicit access
+  L2 p.190: A.5 Restrictions on the use of COM features
+  L1 p.193: B Annex B: Application hints on usage of E2E Library
+  L2 p.194: B.1 COM E2E Callouts
+  L3 p.194: B.1.1 Functional overview
+  L3 p.198: B.1.2 Methodology
+  L3 p.199: B.1.3 Code Example
+  L2 p.200: B.2 Protection at RTE level through E2E Transformer
+  L1 p.201: C Not applicable requirements
+  L1 p.202: D Change history of AUTOSAR traceable items
+  L2 p.202: D.1 Traceable item history of this document according to AUTOSAR Release R22-11
+  L3 p.202: D.1.1 Added Specification Items in R22-11
+  L3 p.203: D.1.2 Changed Specification Items in R22-11
+  L3 p.203: D.1.3 Deleted Specification Items in R22-11
+  L2 p.204: D.2 Traceable item history of this document according to AUTOSAR Release R23-11
+  L3 p.204: D.2.1 Added Specification Items in R23-11
+  L3 p.204: D.2.2 Changed Specification Items in R23-11
+  L3 p.204: D.2.3 Deleted Specification Items in R23-11
+  L2 p.204: D.3 Traceable item history of this document according to AUTOSAR Release R24-11
+  L3 p.204: D.3.1 Added Specification Items in R24-11
+  L3 p.204: D.3.2 Changed Specification Items in R24-11
+  L3 p.205: D.3.3 Deleted Specification Items in R24-11
+  L2 p.205: D.4 Traceable item history of this document according to AUTOSAR Release R25-11
+  L3 p.205: D.4.1 Added Specification Items in R25-11
+  L3 p.205: D.4.2 Changed Specification Items in R25-11
+  L3 p.206: D.4.3 Deleted Specification Items in R25-11
+
+============================================================
+E2E-XF | AUTOSAR_CP_SWS_E2ETransformer.pdf | DocID 650 | R25-11 | 95 pages | 132 Reqs
+============================================================
+  L1 p.8: 1 Introduction and functional overview
+  L1 p.9: 2 Acronyms and Abbreviations
+  L1 p.10: 3 Related documentation
+  L2 p.10: 3.1 Input documents & related standards and norms
+  L2 p.10: 3.2 Related specification
+  L1 p.11: 4 Constraints and assumptions
+  L2 p.11: 4.1 Limitations
+  L2 p.11: 4.2 Applicability to car domains
+  L1 p.12: 5 Dependencies to other modules
+  L2 p.12: 5.1 Supported configuration variants
+  L1 p.13: 6 Requirements Tracing
+  L1 p.15: 7 Functional specification
+  L2 p.17: 7.1 Supported RTE functions
+  L2 p.17: 7.2 Naming for functions and data to be protected by E2E
+  L2 p.17: 7.3 Configuration
+  L3 p.17: 7.3.1 Precedence of configuration attributes
+  L3 p.18: 7.3.2 Disable E2E check
+  L3 p.18: 7.3.3 Configuration variants
+  L2 p.19: 7.4 Generated structure types
+  L3 p.19: 7.4.1 Overall configuration and state of E2E transformer
+  L3 p.20: 7.4.2 Configuration and state of each E2E-protected data
+  L2 p.20: 7.5 Static initialization
+  L3 p.20: 7.5.1 Static initialization of config
+  L3 p.24: 7.5.2 Static Initialization of state
+  L2 p.24: 7.6 Runtime initialization by E2EXf_Init() function
+  L3 p.24: 7.6.1 Runtime selection of configuration (post-build variant only)
+  L3 p.24: 7.6.2 Runtime initialization of State
+  L2 p.25: 7.7 Normal operation
+  L3 p.26: 7.7.1 In-place processing and out-of-place processing
+  L3 p.26: 7.7.2 Transformer pairing and data exchange
+  L3 p.27: 7.7.3 Transformer and E2E protection
+  L3 p.42: 7.7.4 Transformer and E2E check
+  L3 p.62: 7.7.5 De-Initialization
+  L2 p.62: 7.8 Error classification
+  L3 p.62: 7.8.1 Development Errors
+  L3 p.64: 7.8.2 Runtime Errors
+  L3 p.64: 7.8.3 Production Errors
+  L3 p.66: 7.8.4 Extended Production Errors
+  L1 p.67: 8 API specification
+  L2 p.67: 8.1 Imported types
+  L2 p.69: 8.2 Type definitions
+  L3 p.69: 8.2.1 E2EXf_ConfigType
+  L2 p.69: 8.3 Function definitions
+  L3 p.69: 8.3.1 E2EXf_<transformerId>
+  L3 p.70: 8.3.2 E2EXf_Inv_<transformerId>
+  L3 p.72: 8.3.3 E2EXf_Init
+  L3 p.73: 8.3.4 E2EXf_DeInit
+  L3 p.73: 8.3.5 E2EXf_GetVersionInfo
+  L2 p.73: 8.4 Callback notifications
+  L2 p.74: 8.5 Scheduled functions
+  L2 p.74: 8.6 Expected interfaces
+  L3 p.74: 8.6.1 Mandatory Interfaces
+  L3 p.80: 8.6.2 Optional Interfaces
+  L3 p.81: 8.6.3 Configurable interfaces
+  L1 p.82: 9 Sequence diagrams
+  L2 p.82: 9.1 E2E for Sender/Receiver
+  L3 p.82: 9.1.1 Send E2E protected signals
+  L3 p.82: 9.1.2 Receive E2E protected signals (Activation mode)
+  L3 p.83: 9.1.3 Receive E2E protected signals (Polling mode)
+  L2 p.84: 9.2 E2E for Events
+  L3 p.85: 9.2.1 Send an E2E Protected Event
+  L3 p.85: 9.2.2 Receive an E2E Protected Event(Activation Mode)
+  L3 p.86: 9.2.3 Receive an E2E Protected Event(Polling Mode)
+  L2 p.87: 9.3 E2E for Method Call/Method Response
+  L3 p.88: 9.3.1 Call an E2E Protected Method
+  L3 p.89: 9.3.2 Receive and respond to an E2E Protected Method Call
+  L3 p.90: 9.3.3 Receive a E2E Protected Response to a Method Call
+  L2 p.90: 9.4 E2E in Signal to Service Translation
+  L1 p.92: 10 Configuration specification
+  L1 p.93: A Not applicable requirements
+  L1 p.94: B Change history of AUTOSAR traceable items
+  L2 p.94: B.1 Traceable item history of this document according to AUTOSAR Release R22-11
+  L2 p.94: B.2 Traceable item history of this document according to AUTOSAR Release R23-11
+  L3 p.94: B.2.1 Added Specification Items in R23-11
+  L3 p.94: B.2.2 Changed Specification Items in R23-11
+  L3 p.94: B.2.3 Deleted Specification Items in R23-11
+  L2 p.94: B.3 Traceable item history of this document according to AUTOSAR Release R24-11
+  L3 p.94: B.3.1 Added Specification Items in R24-11
+  L3 p.94: B.3.2 Changed Specification Items in R24-11
+  L3 p.94: B.3.3 Deleted Specification Items in R24-11
+  L2 p.95: B.4 Traceable item history of this document according to AUTOSAR Release R25-11
+  L3 p.95: B.4.1 Added Specification Items in R25-11
+  L3 p.95: B.4.2 Changed Specification Items in R25-11
+  L3 p.95: B.4.3 Deleted Specification Items in R25-11
+
+============================================================
+CRC-LIB | AUTOSAR_CP_SWS_CRCLibrary.pdf | DocID 16 | R25-11 | 59 pages | 66 Reqs
+============================================================
+  L1 p.8: 1 Introduction and functional overview
+  L1 p.9: 2 Acronyms and Abbreviations
+  L1 p.10: 3 Related documentation
+  L2 p.10: 3.1 Input documents & related standards and norms
+  L2 p.10: 3.2 Related specification
+  L1 p.11: 4 Constraints and assumptions
+  L2 p.11: 4.1 Limitations
+  L2 p.11: 4.2 Applicability to car domains
+  L1 p.12: 5 Dependencies to other modules
+  L1 p.13: 6 Requirements Tracing
+  L1 p.14: 7 Functional specification
+  L2 p.14: 7.1 Basic Concepts of CRC Codes
+  L3 p.14: 7.1.1 Mathematical Description
+  L3 p.16: 7.1.2 Euclidian Algorithm for Binary Polynomials and Bit-Sequences
+  L3 p.17: 7.1.3 CRC calculation, Variations and Parameter
+  L3 p.18: 7.1.4 Encoding of CRC polynomials
+  L2 p.18: 7.2 Standard parameters
+  L3 p.19: 7.2.1 8-bit CRC calculation
+  L3 p.21: 7.2.2 16-bit CRC calculation
+  L3 p.23: 7.2.3 32-bit CRC calculation
+  L3 p.26: 7.2.4 64-bit CRC calculation
+  L2 p.28: 7.3 General behavior
+  L2 p.28: 7.4 Version check
+  L2 p.28: 7.5 Debugging concept
+  L2 p.28: 7.6 Error Classification
+  L3 p.28: 7.6.1 Development Errors
+  L3 p.28: 7.6.2 Runtime Errors
+  L3 p.28: 7.6.3 Production Errors
+  L3 p.28: 7.6.4 Extended Production Errors
+  L1 p.29: 8 API specification
+  L2 p.29: 8.1 Imported types
+  L2 p.29: 8.2 Type definitions
+  L2 p.29: 8.3 Function definitions
+  L3 p.33: 8.3.1 8-bit CRC Calculation
+  L3 p.35: 8.3.2 16-bit CRC Calculation
+  L3 p.37: 8.3.3 32-bit CRC Calculation
+  L3 p.40: 8.3.4 64-bit CRC Calculation
+  L3 p.41: 8.3.5 Crc_GetVersionInfo
+  L2 p.41: 8.4 Callback notifications
+  L2 p.42: 8.5 Scheduled functions
+  L2 p.42: 8.6 Expected interfaces
+  L3 p.42: 8.6.1 Mandatory interfaces
+  L3 p.42: 8.6.2 Optional interfaces
+  L3 p.42: 8.6.3 Configurable interfaces
+  L2 p.42: 8.7 Service Interfaces
+  L1 p.43: 9 Sequence diagrams
+  L2 p.43: 9.1 Crc_CalculateCRC8()
+  L2 p.43: 9.2 Crc_CalculateCRC8H2F()
+  L2 p.44: 9.3 Crc_CalculateCRC16()
+  L2 p.44: 9.4 Crc_CalculateCRC16ARC()
+  L2 p.45: 9.5 Crc_CalculateCRC32()
+  L2 p.45: 9.6 Crc_CalculateCRC32P4()
+  L2 p.46: 9.7 Crc_CalculateCRC32P76()
+  L2 p.47: 9.8 Crc_CalculateCRC64()
+  L1 p.48: 10 Configuration specification
+  L2 p.48: 10.1 How to read this chapter
+  L3 p.48: 10.1.1 Configuration and configuration parameters
+  L3 p.48: 10.1.2 Containers
+  L2 p.50: 10.2 Containers and configuration parameters
+  L3 p.50: 10.2.1 Crc
+  L2 p.55: 10.3 Published Information
+  L1 p.57: A Not applicable requirements
+  L1 p.58: B Change History
+  L2 p.58: B.1 Change History of this document according to AUTOSAR Release R22-11
+  L3 p.58: B.1.1 Added Specification Items in R22-11
+  L3 p.58: B.1.2 Changed Specification Items in R22-11
+  L3 p.58: B.1.3 Deleted Specification Items in R22-11
+  L2 p.58: B.2 Change History of this document according to AUTOSAR Release R23-11
+  L3 p.58: B.2.1 Added Specification Items in R23-11
+  L3 p.58: B.2.2 Changed Specification Items in R23-11
+  L3 p.59: B.2.3 Deleted Specification Items in R23-11
+  L2 p.59: B.3 Change History of this document according to AUTOSAR Release R24-11
+  L3 p.59: B.3.1 Added Specification Items in R24-11
+  L3 p.59: B.3.2 Changed Specification Items in R24-11
+  L3 p.59: B.3.3 Deleted Specification Items in R24-11
+  L2 p.59: B.4 Change History of this document according to AUTOSAR Release R25-11
+  L3 p.59: B.4.1 Added Specification Items in R25-11
+  L3 p.59: B.4.2 Changed Specification Items in R25-11
+  L3 p.59: B.4.3 Deleted Specification Items in R25-11
+
+*** E2E-LIB SYNTAX & ERRORS ***
+  SWS_E2E_00050 | E2E_P01ConfigType | Std_ReturnType E2E_P01Protect ( const E2E_P01ConfigType* ConfigPtr, E2E_P01ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00385 | E2E_P01ProtectInit | Std_ReturnType E2E_P01ProtectInit ( E2E_P01ProtectStateType* StatePtr )
+  SWS_E2E_00386 | E2E_P01Forward (draft) | Std_ReturnType E2E_P01Forward ( const E2E_P01ConfigType* ConfigPtr, E2E_PCheckStatusType ForwardStatus, E2E_P01ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00158 | E2E_P01Check | Std_ReturnType E2E_P01Check ( const E2E_P01ConfigType* Config, E2E_P01CheckStateType* State, const uint8* Data )
+  SWS_E2E_00390 | E2E_P01CheckInit | Std_ReturnType E2E_P01CheckInit ( E2E_P01CheckStateType* StatePtr )
+  SWS_E2E_00389 | E2E_P01MapStatusToSM | E2E_PCheckStatusType E2E_P01MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P01CheckStatusType Status, boolean profileBehavior )
+  SWS_E2E_00383 | E2E_P02Protect | Std_ReturnType E2E_P02Protect ( const E2E_P02ConfigType* ConfigPtr, E2E_P02ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00387 | E2E_P02ProtectInit | Std_ReturnType E2E_P02ProtectInit ( E2E_P02ProtectStateType* StatePtr )
+  SWS_E2E_00388 | E2E_P02Forward (draft) | Std_ReturnType E2E_P02Forward ( const E2E_P02ConfigType* ConfigPtr, E2E_PCheckStatusType ForwardStatus, E2E_P02ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00161 | E2E_P02Check | Std_ReturnType E2E_P02Check ( const E2E_P02ConfigType* ConfigPtr, E2E_P02CheckStateType* StatePtr, const uint8* DataPtr )
+  SWS_E2E_00391 | E2E_P02CheckInit | Std_ReturnType E2E_P02CheckInit ( E2E_P02CheckStateType* StatePtr )
+  SWS_E2E_00392 | E2E_P02MapStatusToSM | E2E_PCheckStatusType E2E_P02MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P02CheckStatusType Status, boolean profileBehavior )
+  SWS_E2E_00380 | E2E_P04Protect | Std_ReturnType E2E_P04Protect ( const E2E_P04ConfigType* ConfigPtr, E2E_P04ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_00373 | E2E_P04ProtectInit | Std_ReturnType E2E_P04ProtectInit ( E2E_P04ProtectStateType* StatePtr )
+  SWS_E2E_00377 | E2E_P04Forward (draft) | Std_ReturnType E2E_P04Forward ( const E2E_P04ConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P04ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00339 | E2E_P04Check | Std_ReturnType E2E_P04Check ( const E2E_P04ConfigType* ConfigPtr, E2E_P04CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_00350 | E2E_P04CheckInit | Std_ReturnType E2E_P04CheckInit ( E2E_P04CheckStateType* StatePtr )
+  SWS_E2E_00378 | E2E_P04MapStatusToSM | E2E_PCheckStatusType E2E_P04MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P04CheckStatusType Status )
+  SWS_E2E_00351 | E2E_P04GetHeaderInfo | Std_ReturnType E2E_P04GetHeaderInfo ( const E2E_P04ConfigType* ConfigPtr, const uint8* DataPtr, uint16 Length, E2E_P04HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91005 | E2E_P04mProtect | Std_ReturnType E2E_P04mProtect ( const E2E_P04mConfigType* ConfigPtr, E2E_P04mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, uint8* DataPtr, uint16 Length )
+  SWS_E2E_91006 | E2E_P04mProtectInit | Std_ReturnType E2E_P04mProtectInit ( E2E_P04mProtectStateType* StatePtr ) ▽ 106 of 206 Document ID 428: AUTOSAR_CP_SWS_E2ELibrary Specification of SW-C End-to-End Communication Protection Library AUTOSAR CP R25-11 △
+  SWS_E2E_00592 | E2E_P04mForward (draft) | Std_ReturnType E2E_P04mForward ( const E2E_P04mConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P04mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, uint8* DataPtr )
+  SWS_E2E_91002 | E2E_P04mSourceCheck | Std_ReturnType E2E_P04mSourceCheck ( const E2E_P04mConfigType* ConfigPtr, E2E_P04mCheckStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_91003 | E2E_P04mSinkCheck | Std_ReturnType E2E_P04mSinkCheck ( const E2E_P04mConfigType* ConfigPtr, E2E_P04mCheckStateType StatePtr, uint32* SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_91001 | E2E_P04mCheckInit | Std_ReturnType E2E_P04mCheckInit ( E2E_P04mCheckStateType* StatePtr )
+  SWS_E2E_00593 | E2E_P04mMapStatusToSM | E2E_PCheckStatusType E2E_P04mMapStatusToSM ( Std_ReturnType CheckReturn, E2E_P04mCheckStatusType Status )
+  SWS_E2E_00594 | E2E_P04mGetHeaderInfo | Std_ReturnType E2E_P04mGetHeaderInfo ( const E2E_P04mConfigType* ConfigPtr, const uint8* DataPtr, uint16 Length, E2E_P04mHeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_00446 | E2E_P05Protect | Std_ReturnType E2E_P05Protect ( const E2E_P05ConfigType* ConfigPtr, E2E_P05ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_00447 | E2E_P05ProtectInit | Std_ReturnType E2E_P05ProtectInit ( E2E_P05ProtectStateType* StatePtr )
+  SWS_E2E_00448 | E2E_P05Forward (draft) | Std_ReturnType E2E_P05Forward ( const E2E_P05ConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P05ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00449 | E2E_P05Check | Std_ReturnType E2E_P05Check ( const E2E_P05ConfigType* ConfigPtr, E2E_P05CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_00450 | E2E_P05CheckInit | Std_ReturnType E2E_P05CheckInit ( E2E_P05CheckStateType* StatePtr )
+  SWS_E2E_00451 | E2E_P05MapStatusToSM | E2E_PCheckStatusType E2E_P05MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P05CheckStatusType Status )
+  SWS_E2E_00453 | E2E_P05GetHeaderInfo | Std_ReturnType E2E_P05GetHeaderInfo ( const E2E_P05ConfigType* ConfigPtr, const uint8* DataPtr, uint8 Length, E2E_P05HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_00393 | E2E_P06Protect | Std_ReturnType E2E_P06Protect ( const E2E_P06ConfigType* ConfigPtr, E2E_P06ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_00455 | E2E_P06ProtectInit | Std_ReturnType E2E_P06ProtectInit ( E2E_P06ProtectStateType* StatePtr )
+  SWS_E2E_00456 | E2E_P06Forward (draft) | Std_ReturnType E2E_P06Forward ( const E2E_P06ConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P06ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00457 | E2E_P06Check | Std_ReturnType E2E_P06Check ( const E2E_P06ConfigType* ConfigPtr, E2E_P06CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_00458 | E2E_P06CheckInit | Std_ReturnType E2E_P06CheckInit ( E2E_P06CheckStateType* StatePtr )
+  SWS_E2E_00459 | E2E_P06MapStatusToSM | E2E_PCheckStatusType E2E_P06MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P06CheckStatusType Status )
+  SWS_E2E_00461 | E2E_P06GetHeaderInfo | Std_ReturnType E2E_P06GetHeaderInfo ( const E2E_P06ConfigType* ConfigPtr, const uint8* DataPtr, uint8 Length, E2E_P06HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_00546 | E2E_P07Protect | Std_ReturnType E2E_P07Protect ( const E2E_P07ConfigType* ConfigPtr, E2E_P07ProtectStateType* StatePtr, uint8* DataPtr, uint32 Length )
+  SWS_E2E_00547 | E2E_P07ProtectInit | Std_ReturnType E2E_P07ProtectInit ( E2E_P07ProtectStateType* StatePtr )
+  SWS_E2E_00551 | E2E_P07Forward (draft) | Std_ReturnType E2E_P07Forward ( E2E_P07ConfigType* ConfigPtr, uint32 Length, E2E_PCheckStatusType ForwardStatus, E2E_P07ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00548 | E2E_P07Check | Std_ReturnType E2E_P07Check ( const E2E_P07ConfigType* ConfigPtr, E2E_P07CheckStateType* StatePtr, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_00549 | E2E_P07CheckInit | Std_ReturnType E2E_P07CheckInit ( E2E_P07CheckStateType* StatePtr )
+  SWS_E2E_00552 | E2E_P07MapStatusToSM | E2E_PCheckStatusType E2E_P07MapStatusToSM ( E2E_PCheckStatusType return, E2E_P07CheckStatusType Status )
+  SWS_E2E_00553 | E2E_P07GetHeaderInfo | Std_ReturnType E2E_P07GetHeaderInfo ( const E2E_P07ConfigType* ConfigPtr, const uint8* DataPtr, uint32 Length, E2E_P07HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91014 | E2E_P07mProtect | Std_ReturnType E2E_P07mProtect ( const E2E_P07mConfigType* ConfigPtr, E2E_P07mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, uint8* DataPtr, uint32 Length )
+  SWS_E2E_91015 | E2E_P07mProtectInit | Std_ReturnType E2E_P07mProtectInit ( E2E_P07mProtectStateType* StatePtr )
+  SWS_E2E_00596 | E2E_P07mForward (draft) | Std_ReturnType E2E_P07mForward ( const E2E_P07mConfigType* ConfigPtr, uint32 Length, E2E_PCheckStatusType ForwardStatus, E2E_P07mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, uint8* DataPtr )
+  SWS_E2E_91018 | E2E_P07mSourceCheck | Std_ReturnType E2E_P07mSourceCheck ( const E2E_P07mConfigType* ConfigPtr, E2E_P07mCheckStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91017 | E2E_P07mSinkCheck | Std_ReturnType E2E_P07mSinkCheck ( const E2E_P07mConfigType* ConfigPtr, E2E_P07mCheckStateType* StatePtr, uint32* SourceID, Std_MessageTypeType MessageType, Std_MessageResultType MessageResult, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91012 | E2E_P07mCheckInit | Std_ReturnType E2E_P07mCheckInit ( E2E_P07mCheckStateType* StatePtr ) ▽ 132 of 206 Document ID 428: AUTOSAR_CP_SWS_E2ELibrary Specification of SW-C End-to-End Communication Protection Library AUTOSAR CP R25-11 △
+  SWS_E2E_00597 | E2E_P07mMapStatusToSM | E2E_PCheckStatusType E2E_P07mMapStatusToSM ( Std_ReturnType CheckReturn, E2E_P07mCheckStatusType Status )
+  SWS_E2E_00598 | E2E_P07mGetHeaderInfo | Std_ReturnType E2E_P07mGetHeaderInfo ( const E2E_P07mConfigType* ConfigPtr, const uint8* DataPtr, uint32 Length, E2E_P07mHeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91036 | E2E_P08Protect | Std_ReturnType E2E_P08Protect ( const E2E_P08ConfigType* ConfigPtr, E2E_P08ProtectStateType* StatePtr, uint8* DataPtr, uint32 Length )
+  SWS_E2E_91037 | E2E_P08ProtectInit | Std_ReturnType E2E_P08ProtectInit ( E2E_P08ProtectStateType* StatePtr )
+  SWS_E2E_10004 | E2E_P08Forward (draft) | Std_ReturnType E2E_P08Forward ( const E2E_P08ConfigType* ConfigPtr, uint32 Length, E2E_PCheckStatusType ForwardStatus, E2E_P08ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_91039 | E2E_P08Check | Std_ReturnType E2E_P08Check ( const E2E_P08ConfigType* ConfigPtr, E2E_P08CheckStateType* StatePtr, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91040 | E2E_P08CheckInit | Std_ReturnType E2E_P08CheckInit ( E2E_P08CheckStateType* StatePtr )
+  SWS_E2E_10005 | E2E_P08MapStatusToSM | E2E_PCheckStatusType E2E_P08MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P08CheckStatusType Status )
+  SWS_E2E_10006 | E2E_P08GetHeaderInfo | Std_ReturnType E2E_P08GetHeaderInfo ( const E2E_P08ConfigType* ConfigPtr, const uint8* DataPtr, uint32 Length, E2E_P08HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91081 | E2E_P08mProtect | Std_ReturnType E2E_P08mProtect ( const E2E_P08mConfigType* ConfigPtr, E2E_P08mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, uint8* DataPtr, uint32 Length )
+  SWS_E2E_91082 | E2E_P08mProtectInit | Std_ReturnType E2E_P08mProtectInit ( E2E_P08mProtectStateType* StatePtr ) ▽ 141 of 206 Document ID 428: AUTOSAR_CP_SWS_E2ELibrary Specification of SW-C End-to-End Communication Protection Library AUTOSAR CP R25-11 △
+  SWS_E2E_91053 | E2E_P08mForward (draft) | Std_ReturnType E2E_P08mForward ( const E2E_P08mConfigType* ConfigPtr, uint32 Length, E2E_PCheckStatusType ForwardStatus, E2E_P08mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, uint8* DataPtr )
+  SWS_E2E_91084 | E2E_P08mSourceCheck | Std_ReturnType E2E_P08mSourceCheck ( const E2E_P08mConfigType* ConfigPtr, E2E_P08mCheckStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91085 | E2E_P08mSinkCheck | Std_ReturnType E2E_P08mSinkCheck ( const E2E_P08mConfigType* ConfigPtr, E2E_P08mCheckStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91086 | E2E_P08mCheckInit | Std_ReturnType E2E_P08mCheckInit ( E2E_P08mCheckStateType* StatePtr )
+  SWS_E2E_91072 | E2E_P08mMapStatusToSM | E2E_PCheckStatusType E2E_P08mMapStatusToSM ( Std_ReturnType CheckReturn, E2E_P08mCheckStatusType Status )
+  SWS_E2E_91059 | E2E_P08mGetHeaderInfo | Std_ReturnType E2E_P08mGetHeaderInfo ( const E2E_P08mConfigType* ConfigPtr, const uint8* DataPtr, uint32 Length, E2E_P08mHeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_00575 | E2E_P11Protect | Std_ReturnType E2E_P11Protect ( const E2E_P11ConfigType* ConfigPtr, E2E_P11ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_00576 | E2E_P11ProtectInit | Std_ReturnType E2E_P11ProtectInit ( E2E_P11ProtectStateType* StatePtr )
+  SWS_E2E_00555 | E2E_P11Forward (draft) | Std_ReturnType E2E_P11Forward ( const E2E_P11ConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P11ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00572 | E2E_P11Check | Std_ReturnType E2E_P11Check ( const E2E_P11ConfigType* ConfigPtr, E2E_P11CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_00573 | E2E_P11CheckInit | Std_ReturnType E2E_P11CheckInit ( E2E_P11CheckStateType* StatePtr )
+  SWS_E2E_00556 | E2E_P11MapStatusToSM | E2E_PCheckStatusType E2E_P11MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P11CheckStatusType Status )
+  SWS_E2E_00557 | E2E_P22Protect | Std_ReturnType E2E_P22Protect ( const E2E_P22ConfigType* ConfigPtr, E2E_P22ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_00581 | E2E_P22ProtectInit | Std_ReturnType E2E_P22ProtectInit ( E2E_P22ProtectStateType* StatePtr )
+  SWS_E2E_00559 | E2E_P22Forward (draft) | Std_ReturnType E2E_P22Forward ( E2E_P22ConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P22ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_00577 | E2E_P22Check | Std_ReturnType E2E_P22Check ( const E2E_P22ConfigType* ConfigPtr, E2E_P22CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_00578 | E2E_P22CheckInit | Std_ReturnType E2E_P22CheckInit ( E2E_P22CheckStateType* StatePtr )
+  SWS_E2E_00560 | E2E_P22MapStatusToSM | E2E_PCheckStatusType E2E_P22MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P22CheckStatusType Status )
+  SWS_E2E_00561 | E2E_P44Protect | Std_ReturnType E2E_P44Protect ( const E2E_P44ConfigType* ConfigPtr, E2E_P44ProtectStateType* StatePtr, uint8* DataPtr, uint16 Length )
+  SWS_E2E_91028 | E2E_P44ProtectInit | Std_ReturnType E2E_P44ProtectInit ( E2E_P44ProtectStateType* StatePtr )
+  SWS_E2E_10001 | E2E_P44Forward (draft) | Std_ReturnType E2E_P44Forward ( const E2E_P44ConfigType* ConfigPtr, uint16 Length, E2E_P44CheckStatusType ForwardStatus, E2E_P44ProtectStateType* StatePtr, uint8* DataPtr )
+  SWS_E2E_91030 | E2E_P44Check | Std_ReturnType E2E_P44Check ( const E2E_P44ConfigType* ConfigPtr, E2E_P44CheckStateType* StatePtr, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_91031 | E2E_P44CheckInit | Std_ReturnType E2E_P44CheckInit ( E2E_P44CheckStateType* StatePtr )
+  SWS_E2E_10002 | E2E_P44MapStatusToSM | E2E_PCheckStatusType E2E_P44MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P44CheckStatusType Status )
+  SWS_E2E_10003 | E2E_P44GetHeaderInfo | Std_ReturnType E2E_P44GetHeaderInfo ( const E2E_P44ConfigType* ConfigPtr, const uint8* DataPtr, uint16 Length, E2E_P44HeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91088 | E2E_P44mProtect | Std_ReturnType E2E_P44mProtect ( const E2E_P44mConfigType* ConfigPtr, E2E_P44mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, uint8* DataPtr, uint16 Length )
+  SWS_E2E_91089 | E2E_P44mProtectInit | Std_ReturnType E2E_P44mProtectInit ( E2E_P44mProtectStateType* StatePtr )
+  SWS_E2E_91063 | E2E_P44mForward (draft) | Std_ReturnType E2E_P44mForward ( const E2E_P44mConfigType* ConfigPtr, uint16 Length, E2E_PCheckStatusType ForwardStatus, E2E_P44mProtectStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, uint8* DataPtr )
+  SWS_E2E_91091 | E2E_P44mSourceCheck | Std_ReturnType E2E_P44mSourceCheck ( const E2E_P44mConfigType* ConfigPtr, E2E_P44mCheckStateType* StatePtr, uint32 SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_91092 | E2E_P44mSinkCheck | Std_ReturnType E2E_P44mSinkCheck ( const E2E_P44mConfigType* ConfigPtr, E2E_P44mCheckStateType* StatePtr, uint32* SourceID, Std_MessageTypeType MessageType, Std_MessageResultType Messageresult, const uint8* DataPtr, uint16 Length )
+  SWS_E2E_91093 | E2E_P44mCheckInit | Std_ReturnType E2E_P44mCheckInit ( E2E_P44mCheckStateType* StatePtr )
+  SWS_E2E_91068 | E2E_P44mMapStatusToSM | E2E_PCheckStatusType E2E_P44mMapStatusToSM ( Std_ReturnType CheckReturn, E2E_P44mCheckStatusType Status )
+  SWS_E2E_91070 | E2E_P44mGetHeaderInfo | Std_ReturnType E2E_P44mGetHeaderInfo ( const E2E_P44mConfigType* ConfigPtr, const uint8* DataPtr, uint16 Length, E2E_P44mHeaderInformationType* HeaderInfoPtr )
+  SWS_E2E_91099 | E2E_P76Protect (draft) | Std_ReturnType E2E_P76Protect ( const E2E_P76ConfigType* ConfigPtr, E2E_P76ProtectStateType* StatePtr, uint8* DataPtr, uint32 Length )
+  SWS_E2E_91100 | E2E_P76ProtectInit (draft) | Std_ReturnType E2E_P76ProtectInit ( E2E_P76ProtectStateType* StatePtr )
+  SWS_E2E_00624 | E2E_P76Check (draft) | Std_ReturnType E2E_P76Check ( const E2E_P76ConfigType* ConfigPtr, E2E_P76CheckStateType* StatePtr, const uint8* DataPtr, uint32 Length )
+  SWS_E2E_91101 | E2E_P76CheckInit (draft) | Std_ReturnType E2E_P76CheckInit ( E2E_P76CheckStateType* StatePtr )
+  SWS_E2E_00625 | E2E_P76MapStatusToSM (draft) | E2E_PCheckStatusType E2E_P76MapStatusToSM ( Std_ReturnType CheckReturn, E2E_P76CheckStatusType Status )
+  SWS_E2E_00626 | E2E_SMCheck | Std_ReturnType E2E_SMCheck ( E2E_PCheckStatusType ProfileStatus, const E2E_SMConfigType* ConfigPtr, E2E_SMCheckStateType* StatePtr )
+  SWS_E2E_00371 | E2E_SMCheckInit | Std_ReturnType E2E_SMCheckInit ( E2E_SMCheckStateType* StatePtr, const E2E_SMConfigType* ConfigPtr )
+  SWS_E2E_00370 | E2E_GetVersionInfo | void E2E_GetVersionInfo ( Std_VersionInfoType* VersionInfo )
+  [ERR p.7] 4.2 Implementation of the E2E Library . . . . . . . . . . . . . . . . . . . . . . | 5.2 Dependency on CRC library . . . . . . . . . . . . . . . . . . . . . . . . . | 8.2.1 E2E Profile 1 types | E2E_P01ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P01DataIDMode | E2E_P01ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStatusType | 8.2.2 E2E Profile 2 types | E2E_P02ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P02ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStatusType | 8.2.3 E2E Profile 4 types | E2E_P04ConfigType . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.26] mechanisms are reported to callers synchronously. Note that both CRC Library and | E2E Library are not BSW Modules; Libraries are allowed to call each other. | [SWS_E2E_00049] | Upstream requirements: RS_E2E_08534 | ⌈The E2E library shall not contain library-internal mechanisms for error detection to be | [SWS_E2E_00011] | Upstream requirements: RS_E2E_08528 | ⌈The E2E Library shall report errors detected by library-internal mechanisms to callers | of E2E functions through return value.⌋ | [SWS_E2E_00216] | ⌈The E2E Library shall not call BSW modules for error reporting (in particular DEM and | DET), nor for any other purpose. The E2E Library shall not call RTE.⌋ | The following error flags for errors shall be used by all E2E Library functions: | [SWS_E2E_00047] Definition of development errors in module E2E | Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, RS_E2E_08534
+  [ERR p.7] 4.2 Implementation of the E2E Library . . . . . . . . . . . . . . . . . . . . . . | 5.2 Dependency on CRC library . . . . . . . . . . . . . . . . . . . . . . . . . | 8.2.1 E2E Profile 1 types | E2E_P01ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P01DataIDMode | E2E_P01ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStatusType | 8.2.2 E2E Profile 2 types | E2E_P02ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P02ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStatusType | 8.2.3 E2E Profile 4 types | E2E_P04ConfigType . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.27] [UC_E2E_00313] | Upstream requirements: RS_E2E_08528 | ⌈The caller of the E2E functions E2E_PXXProtect() / E2E_PXXCheck() shall handle | the errors/stati defined in SWS_E2E_00047 according to the column "How do caller of | E2E shall handle it".⌋ | In other words, the E2E libary does not define any integration errors for itself. How- | ever, the caller of E2E library uses the return values of E2E functions and does the | Document ID 428: AUTOSAR_CP_SWS_E2ELibrary
+  [ERR p.7] 4.2 Implementation of the E2E Library . . . . . . . . . . . . . . . . . . . . . . | 5.2 Dependency on CRC library . . . . . . . . . . . . . . . . . . . . . . . . . | 8.2.1 E2E Profile 1 types | E2E_P01ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P01DataIDMode | E2E_P01ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P01CheckStatusType | 8.2.2 E2E Profile 2 types | E2E_P02ConfigType . . . . . . . . . . . . . . . . . . . . . . . . | E2E_P02ProtectStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStateType . . . . . . . . . . . . . . . . . . . . . | E2E_P02CheckStatusType | 8.2.3 E2E Profile 4 types | E2E_P04ConfigType . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.26] mechanisms are reported to callers synchronously. Note that both CRC Library and | E2E Library are not BSW Modules; Libraries are allowed to call each other. | [SWS_E2E_00049] | Upstream requirements: RS_E2E_08534 | ⌈The E2E library shall not contain library-internal mechanisms for error detection to be | [SWS_E2E_00011] | Upstream requirements: RS_E2E_08528 | ⌈The E2E Library shall report errors detected by library-internal mechanisms to callers | of E2E functions through return value.⌋ | [SWS_E2E_00216] | ⌈The E2E Library shall not call BSW modules for error reporting (in particular DEM and | DET), nor for any other purpose. The E2E Library shall not call RTE.⌋ | The following error flags for errors shall be used by all E2E Library functions: | [SWS_E2E_00047] Definition of development errors in module E2E | Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, RS_E2E_08534
+
+*** E2E-XF SYNTAX & ERRORS ***
+  SWS_E2EXf_00047 | E2EXf_ConfigType | uint8 E2EXf_<transformerId> ( [Std_TransformerForwardCode forwardedCode], [Std_ExtractProtocolHeaderFieldsType extractProtocolHeaderFields], uint8* buffer, uint32* bufferLength, [const uint8* inputBuffer], uint32 inputBufferLength )
+  SWS_E2EXf_00034 | E2EXf_Inv_<transformerId> | uint8 E2EXf_Inv_<transformerId> ( [Std_ExtractProtocolHeaderFieldsType extractProtocolHeaderFields], uint8* buffer, uint32* bufferLength, [const uint8* inputBuffer], uint32 inputBufferLength )
+  SWS_E2EXf_00167 | E2EXf_Init | void E2EXf_Init ( const E2EXf_ConfigType* config )
+  SWS_E2EXf_00138 | E2EXf_DeInit | void E2EXf_DeInit ( void )
+  SWS_E2EXf_00036 | E2EXf_GetVersionInfo | void E2EXf_GetVersionInfo ( Std_VersionInfoType* versioninfo )
+  [ERR p.6] Specification of Module E2E Transformer | E2EXf Data Transformation | E2EXf_MapCodeToStatus . . . . . . . . . . . . . . . . . . . . . | 7.7.4 Transformer and E2E check . . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_<transformerId> overview . . . . . . . . . . . . . . . | E2EXf_Inv_input_checks . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02 | E2EXf_Inv_handling_main_check . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02_forceConstantMaxDeltaCounter | E2EXf_Inv_handle_Statemachine . . . . . . . . . . . . . . . . . | 8.2.1 E2EXf_ConfigType . . . . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.1 E2EXf_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.2 E2EXf_Inv_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . | 8.3.3 E2EXf_Init | 8.3.4 E2EXf_DeInit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.62] Specification of Module E2E Transformer | • The low nibble of the return of the function E2EXf_Inv_<transformerId> shall be | set to the low nibble of the profile-independent check status of type E2E_PCheck | If E2E_SMCheck() does not return E2E_E_OK, the return value shall be E_SAFETY_ | [SWS_E2EXf_00175] | Upstream requirements: RS_E2E_08538 | ⌈In case of Client/Server Communication on the client side, if the E2E_PXXCheck | function returns a value different from E2E_P_OK, the status shall be set to E2E_P_ | [SWS_E2EXf_00148] | Upstream requirements: RS_E2E_08538 | ⌈E2EXf_DeInit() shall set the module initialization state to FALSE.⌋ | The E2E Transformer shall be able to detect the following development errors | [SWS_E2EXf_00137] Definition of development errors in module E2EXf | Upstream requirements: RS_E2E_08538 | E2EXF_E_UNINIT
+  [ERR p.6] Specification of Module E2E Transformer | E2EXf Data Transformation | E2EXf_MapCodeToStatus . . . . . . . . . . . . . . . . . . . . . | 7.7.4 Transformer and E2E check . . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_<transformerId> overview . . . . . . . . . . . . . . . | E2EXf_Inv_input_checks . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02 | E2EXf_Inv_handling_main_check . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02_forceConstantMaxDeltaCounter | E2EXf_Inv_handle_Statemachine . . . . . . . . . . . . . . . . . | 8.2.1 E2EXf_ConfigType . . . . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.1 E2EXf_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.2 E2EXf_Inv_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . | 8.3.3 E2EXf_Init | 8.3.4 E2EXf_DeInit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.64] Specification of Module E2E Transformer | [SWS_E2EXf_00152] | Upstream requirements: RS_E2E_08538 | E2EXf_Inv_<transformerId> (see SWS_E2EXf_00034) shall be checked for being in | shall be reported to the Default Error Tracer with the value E2EXF_E_PARAM resp. | E2EXF_E_PARAM_POINTER in case of a pointer argument (NULL pointer) and the | [SWS_E2EXf_00153] | Upstream requirements: RS_E2E_08538 | ⌈If the configuration parameter XfrmDevErrorDetect is enabled, the API E2EXf_ | Inv_<transformerId> (see SWS_E2EXf_00034) shall check if the E2E Transformer is | ported to the Default Error Tracer with the error code E2EXF_E_UNINIT and the routine | [SWS_E2EXf_00122] | Upstream requirements: RS_E2E_08538 | ⌈The runtime errors detected by the E2EXf_<transformerId> function shall be reported | [SWS_E2EXf_00009]
+  [ERR p.6] Specification of Module E2E Transformer | E2EXf Data Transformation | E2EXf_MapCodeToStatus . . . . . . . . . . . . . . . . . . . . . | 7.7.4 Transformer and E2E check . . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_<transformerId> overview . . . . . . . . . . . . . . . | E2EXf_Inv_input_checks . . . . . . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02 | E2EXf_Inv_handling_main_check . . . . . . . . . . . . . . . . . | E2EXf_Inv_handling_P01_P02_forceConstantMaxDeltaCounter | E2EXf_Inv_handle_Statemachine . . . . . . . . . . . . . . . . . | 8.2.1 E2EXf_ConfigType . . . . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.1 E2EXf_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . . . | 8.3.2 E2EXf_Inv_<transformerId> . . . . . . . . . . . . . . . . . . . . . . . | 8.3.3 E2EXf_Init | 8.3.4 E2EXf_DeInit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.62] Specification of Module E2E Transformer | • The low nibble of the return of the function E2EXf_Inv_<transformerId> shall be | set to the low nibble of the profile-independent check status of type E2E_PCheck | If E2E_SMCheck() does not return E2E_E_OK, the return value shall be E_SAFETY_ | [SWS_E2EXf_00175] | Upstream requirements: RS_E2E_08538 | ⌈In case of Client/Server Communication on the client side, if the E2E_PXXCheck | function returns a value different from E2E_P_OK, the status shall be set to E2E_P_ | [SWS_E2EXf_00148] | Upstream requirements: RS_E2E_08538 | ⌈E2EXf_DeInit() shall set the module initialization state to FALSE.⌋ | The E2E Transformer shall be able to detect the following development errors | [SWS_E2EXf_00137] Definition of development errors in module E2EXf | Upstream requirements: RS_E2E_08538 | E2EXF_E_UNINIT
+
+*** CRC-LIB SYNTAX & ERRORS ***
+  SWS_Crc_00050 | Crc_CalculateCRC8 | uint8 Crc_CalculateCRC8 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint8 Crc_StartValue8, boolean Crc_IsFirstCall )
+  SWS_Crc_00032 | Crc_CalculateCRC8H2F | uint8 Crc_CalculateCRC8H2F ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint8 Crc_StartValue8H2F, boolean Crc_IsFirstCall )
+  SWS_Crc_00044 | Crc_CalculateCRC16 | uint16 Crc_CalculateCRC16 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint16 Crc_StartValue16, boolean Crc_IsFirstCall )
+  SWS_Crc_00015 | Crc_CalculateCRC16ARC | uint16 Crc_CalculateCRC16ARC ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint16 Crc_StartValue16, boolean Crc_IsFirstCall )
+  SWS_Crc_00069 | Crc_CalculateCRC32 | uint32 Crc_CalculateCRC32 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint32 Crc_StartValue32, boolean Crc_IsFirstCall )
+  SWS_Crc_00016 | Crc_CalculateCRC32P4 | uint32 Crc_CalculateCRC32P4 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint32 Crc_StartValue32, boolean Crc_IsFirstCall )
+  SWS_Crc_00059 | Crc_CalculateCRC32P76 (draft) | uint32 Crc_CalculateCRC32P76 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint32 Crc_StartValue32, boolean Crc_IsFirstCall )
+  SWS_Crc_00092 | Crc_CalculateCRC64 | uint64 Crc_CalculateCRC64 ( const uint8* Crc_DataPtr, uint32 Crc_Length, uint64 Crc_StartValue64, boolean Crc_IsFirstCall )
+  SWS_Crc_00064 | Crc_GetVersionInfo | void Crc_GetVersionInfo ( Std_VersionInfoType* Versioninfo )
+  [ERR p.5] Specification of CRC Library | 7.1 Basic Concepts of CRC Codes | 7.1.3 CRC calculation, Variations and Parameter . . . . . . . . . . . . . . | 7.1.4 Encoding of CRC polynomials | 7.2.1 8-bit CRC calculation | 8-bit SAE J1850 CRC Calculation . . . . . . . . . . . . . . . . . | 8-bit 0x2F polynomial CRC Calculation . . . . . . . . . . . . . . | 7.2.2 16-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . . | 16-bit CCITT-FALSE CRC16 . . . . . . . . . . . . . . . . . . . . | 16-bit 0x8005 polynomial CRC calculation . . . . . . . . . . . . | 7.2.3 32-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . . | 32-bit Ethernet CRC Calculation . . . . . . . . . . . . . . . . . . | 32-bit 0xF4ACFB13 polynomial CRC calculation . . . . . . . . . | 32-bit SAE J1939-76 CRC Calculation . . . . . . . . . . . . . . | 7.2.4 64-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.28] Specification of CRC Library | Data blocks are passed to the CRC routines using the parameters "start address", | "size" and "start value". The return value is the CRC result. | Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+  [ERR p.5] Specification of CRC Library | 7.1 Basic Concepts of CRC Codes | 7.1.3 CRC calculation, Variations and Parameter . . . . . . . . . . . . . . | 7.1.4 Encoding of CRC polynomials | 7.2.1 8-bit CRC calculation | 8-bit SAE J1850 CRC Calculation . . . . . . . . . . . . . . . . . | 8-bit 0x2F polynomial CRC Calculation . . . . . . . . . . . . . . | 7.2.2 16-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . . | 16-bit CCITT-FALSE CRC16 . . . . . . . . . . . . . . . . . . . . | 16-bit 0x8005 polynomial CRC calculation . . . . . . . . . . . . | 7.2.3 32-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . . | 32-bit Ethernet CRC Calculation . . . . . . . . . . . . . . . . . . | 32-bit 0xF4ACFB13 polynomial CRC calculation . . . . . . . . . | 32-bit SAE J1939-76 CRC Calculation . . . . . . . . . . . . . . | 7.2.4 64-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+  [ERR p.28] Specification of CRC Library | Data blocks are passed to the CRC routines using the parameters "start address", | "size" and "start value". The return value is the CRC result. | Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+
+*** CRC POLYNOMIALS & CHECK VALUES ***
+--- CRC p.2 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+△
+2018-10-31
+4.4.0
+AUTOSAR
+Release
+Management
+• Introduction of a new CRC-16 with the
+polynomial 0x8005
+• Editorial changes
+2017-12-08
+4.3.1
+AUTOSAR
+Release
+Management
+• Editorial changes
+2016-11-30
+4.3.0
+AUTOSAR
+Release
+Management
+• Introduction of a new CRC-64 for E2E
+Profile 7
+• Editorial changes
+2015-07-31
+4.2.2
+AUTOSAR
+Release
+Management
+• Corrected the magic check for the
+CRC32 and CRC32P4
+2014-10-31
+4.2.1
+AUTOSAR
+Release
+Management
+• Introduction of a new CRC-32 with the
+polynomial 0xF4ACFB13
+• Editorial changes
+2014-03-31
+4.1.3
+AUTOSAR
+Release
+Management
+• CRC32 IEEE 802.3 check values
+corrected
+• Editorial changes
+2013-10-31
+4.1.2
+AUTOSAR
+Release
+Management
+• Editorial changes
+• Removed chapter(s) on change
+documentation
+2013-03-15
+4.1.1
+AUTOSAR
+Administration
+• New examples on how to use CRC
+routines and clarifications concerning
+CCITT standard
+• Removal of debugging concept
+2011-12-22
+4.0.3
+AUTOSAR
+Administration
+• The GetVersionInfo API is always
+available
+2010-09-30
+3.1.5
+AUTOSAR
+Administration
+• New parameter added to APIs in or-der
+to chain CRC computations
+• CRC check values corrected and
+checked values better explained
+• CRC magic check added
+2010-02-02
+3.1.4
+AUTOSAR
+Administration
+• Introduction of a new CRC-8 with the
+polynomial 2Fh
+• CRC-8 is now compliant to SAE J1850
+• Legal disclaimer revised
+▽
+2 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.5 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+Table of Contents
+1
+Introduction and functional overview
+8
+2
+Acronyms and Abbreviations
+9
+3
+Related documentation
+10
+3.1 Input documents & related standards and norms . . . . . . . . . . . . . .
+10
+3.2 Related specification . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10
+4
+Constraints and assumptions
+11
+4.1 Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+4.2 Applicability to car domains
+. . . . . . . . . . . . . . . . . . . . . . . . .
+11
+5
+Dependencies to other modules
+12
+6
+Requirements Tracing
+13
+7
+Functional specification
+14
+7.1 Basic Concepts of CRC Codes
+. . . . . . . . . . . . . . . . . . . . . . .
+14
+7.1.1 Mathematical Description . . . . . . . . . . . . . . . . . . . . . . . .
+14
+7.1.2 Euclidian Algorithm for Binary Polynomials and Bit-Sequences . . .
+16
+7.1.3 CRC calculation, Variations and Parameter . . . . . . . . . . . . . .
+17
+7.1.4 Encoding of CRC polynomials
+. . . . . . . . . . . . . . . . . . . . .
+18
+7.2 Standard parameters . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+7.2.1 8-bit CRC calculation
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+7.2.1.1
+8-bit SAE J1850 CRC Calculation . . . . . . . . . . . . . . . . .
+19
+7.2.1.2
+8-bit 0x2F polynomial CRC Calculation . . . . . . . . . . . . . .
+20
+7.2.2 16-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+7.2.2.1
+16-bit CCITT-FALSE CRC16 . . . . . . . . . . . . . . . . . . . .
+21
+7.2.2.2
+16-bit 0x8005 polynomial CRC calculation . . . . . . . . . . . .
+22
+7.2.3 32-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+7.2.3.1
+32-bit Ethernet CRC Calculation . . . . . . . . . . . . . . . . . .
+23
+7.2.3.2
+32-bit 0xF4ACFB13 polynomial CRC calculation . . . . . . . . .
+24
+7.2.3.3
+32-bit SAE J1939-76 CRC Calculation . . . . . . . . . . . . . .
+25
+7.2.4 64-bit CRC calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+26
+7.2.4.1
+64-bit ECMA polynomial CRC calculation . . . . . . . . . . . . .
+26
+7.3 General behavior . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.4 Version check . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.5 Debugging concept . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.6 Error Classification
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.6.1 Development Errors . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.6.2 Runtime Errors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.6.3 Production Errors
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+7.6.4 Extended Production Errors . . . . . . . . . . . . . . . . . . . . . . .
+28
+5 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.6 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8
+API specification
+29
+8.1 Imported types
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+8.2 Type definitions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+8.3 Function definitions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+8.3.1 8-bit CRC Calculation . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+8.3.1.1
+8-bit SAE J1850 CRC Calculation . . . . . . . . . . . . . . . . .
+33
+8.3.1.2
+8-bit 0x2F polynomial CRC Calculation . . . . . . . . . . . . . .
+34
+8.3.2 16-bit CRC Calculation
+. . . . . . . . . . . . . . . . . . . . . . . . .
+35
+8.3.2.1
+16-bit CCITT-FALSE CRC16 . . . . . . . . . . . . . . . . . . . .
+35
+8.3.2.2
+16-bit 0x8005 polynomial CRC calculation . . . . . . . . . . . .
+36
+8.3.3 32-bit CRC Calculation
+. . . . . . . . . . . . . . . . . . . . . . . . .
+37
+8.3.3.1
+32-bit Ethernet CRC Calculation . . . . . . . . . . . . . . . . . .
+37
+8.3.3.2
+32-bit 0xF4ACFB13 polynomial CRC calculation . . . . . . . . .
+38
+8.3.3.3
+32-bit SAE J1939-76 CRC Calculation . . . . . . . . . . . . . .
+39
+8.3.4 64-bit CRC Calculation
+. . . . . . . . . . . . . . . . . . . . . . . . .
+40
+8.3.4.1
+64-bit 0x42F0E1EBA9EA3693 polynomial CRC calculation
+. .
+40
+8.3.5 Crc_GetVersionInfo
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+8.4 Callback notifications . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+41
+8.5 Scheduled functions
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+8.6 Expected interfaces . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+8.6.1 Mandatory interfaces
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+8.6.2 Optional interfaces . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+8.6.3 Configurable interfaces
+. . . . . . . . . . . . . . . . . . . . . . . . .
+42
+8.7 Service Interfaces . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+42
+9
+Sequence diagrams
+43
+9.1 Crc_CalculateCRC8() . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+43
+9.2 Crc_CalculateCRC8H2F() . . . . . . . . . . . . . . . . . . . . . . . . . .
+43
+9.3 Crc_CalculateCRC16() . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+9.4 Crc_CalculateCRC16ARC() . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+9.5 Crc_CalculateCRC32() . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+9.6 Crc_CalculateCRC32P4()
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+45
+9.7 Crc_CalculateCRC32P76() . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+9.8 Crc_CalculateCRC64() . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+47
+10 Configuration specification
+48
+10.1How to read this chapter . . . . . . . . . . . . . . . . . . . . . . . . . . .
+48
+10.1.1 Configuration and configuration parameters . . . . . . . . . . . . . .
+48
+10.1.2 Containers
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+48
+10.2Containers and configuration parameters . . . . . . . . . . . . . . . . . .
+50
+10.2.1 Crc
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+50
+10.3Published Information . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+55
+A
+Not applicable requirements
+57
+6 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.8 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+1
+Introduction and functional overview
+This specification specifies the functionality, API and the configuration of the AUTOSAR
+Library CRC.
+The CRC library contains the following routines for CRC calculation:
+• CRC8: SAEJ1850
+• CRC8H2F: CRC8 0x2F polynomial
+• CRC16
+• CRC32
+• CRC32P4: CRC32 0xF4ACFB13 polynomial
+• CRC32P76: CRC32 0x6938392D polynomial
+• CRC64: CRC-64-ECMA
+For all routines (CRC8, CRC8H2F, CRC16, CRC32, CRC32P4 and CRC64), the fol-
+lowing calculation methods are possible:
+• Table based calculation: Fast execution, but larger code size (ROM table)
+• Runtime calculation: Slower execution, but small code size (no ROM table)
+All routines are re-entrant and can be used by multiple applications at the same time.
+8 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.15 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+A certain space CRCG of Cyclic Redundant Code Polynomials is defined to be a multi-
+ple of a given Generator Polynomial G(X) = Xk + gk−1Xk−1 + gk−2Xk−2 + . . . + g2X2 +
+g1X + g0. By definition, for any code polynomial C(X) in CRCG there is a polynomial
+M(X) with
+C(X) = G(X)M(X)
+For a fixed irreducible (i.e. prime-) polynomial G(X), the mapping M(X) →C(X) is
+one-to-one. Now, how are data of a given codeword verified? This is basically a division
+of polynomials, using the Euclidian Algorithm. In practice, we are not interested in
+M(X), but in the remainder of the division, C(X) mod G(X). For a correct code word
+C, this remainder has to be zero, C(X) mod G(X) = 0. If this is not the case - there is
+an error in the codeword. Given G(X) has some additional algebraic properties, one
+can determine the error-location and correct the codeword.
+Calculating the code word from the data can also be done with the Euclidian Algorithm.
+For a given data polynomial D(x) = dn−1Xn−1 + dn−2Xn−2 + . . . + d1X1 + d0 and the
+corresponding code polynomial C(X) we have
+C(X) = XkD(X) ⊕R(X) = M(X)G(X)
+Performing the operation modG(X) on both sides, one obtains
+0 = C(X) mod G(X) = [XkD(X)] mod G(X) ⊕R(X) mod G(X)
+(7.1)
+We denote that the order of the Polynomial R(X) is less than the order of G(X), so the
+modulo division gives zero with remainder R(X):
+R(X) mod G(X) = R(X)
+For polynomial R(X) with coefficients in the finite field with two elements we have the
+remarkable property R(X) + R(X) = 0. If we add R(X) on both sides of equation 7.1
+we obtain
+R(X) = XkD(X) mod G(X)
+The important implication is that the redundant part of the requested code can be
+determined by using the Euclidian Algorithm for polynomials. At present, any CRC
+calculation method is a more or less sophisticated variation of this basic algorithm.
+Up to this point, the propositions on CRC Codes are summarized as follows:
+1. The construction principle of CRC Codes is based on polynomials with coeffi-
+cients in the finite field of two elements. The ⊕operation of this field is identical
+to the binary operation "XOR" (exclusive or).
+15 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.16 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+2. There is a natural mapping of bit-sequences into this space of polynomials.
+3. Both calculation and verification of the CRC code polynomial is based on division
+modulo a given generator polynomial.
+4. This generator polynomial has to have certain algebraic properties in order to
+achieve error-detection and eventually error-correction.
+7.1.2
+Euclidian Algorithm for Binary Polynomials and Bit-Sequences
+Given a Polynomial Pn(X) = pnXn +pn−1Xn−1 +. . . +p2X2 +p1X +p0 with coefficients
+in the finite field of two elements. Let Q(X) = Xk +qk−1Xk−1 +qk−2Xk−2 +. . . +q2X2 +
+q1X + q0 be another polynomial of exact order k > 0. Let Rn(X) be the remainder of
+the polynomial division of maximum order k −1 and Mn(X) corresponding so that
+Rn(X) ⊕Mn(X)Q(X) = Pn(X)
+Euclidian Algorithm - Recursive
+(Termination of recursion)
+If n < k, then choose Rn(X) = Pn(X) and Mn = 0.
+(Recursion n + 1 →n)
+Let Pn+1(X) be of maximum order n + 1.
+If n + 1 >= k calculate Pn(X) = Pn+1(X) −pn+1Q(X)Xn−k+1. This polynomial is of
+maximum order n. Then
+Pn+1(X) mod Q(X) = Pn(X) mod Q(X)
+Proof of recursion
+Choose Rn+1(X) = Pn+1(X) mod Q(X) and Mn+1(X) so that
+Rn+1(X) ⊕Mn+1(X)Q(X) = Pn+1(X)
+Then Rn+1(X) −Rn(X) = Pn+1(X) −Mn+1(X)Q(X) −Pn(X) ⊕Mn(X)Q(X).
+With Pn+1(X) −Pn(X) = pn+1Q(X)Xn−k+1 we obtain:
+Rn+1(X) −Rn(X) = pn+1Q(X)Xn−k+1 + Mn(X)Q(X) −Mn+1(X)Q(X)
+Rn+1(X) −Rn(X) = Q(X)[pn+1Xn−k+1 + Mn(X) −Mn+1(X)]
+16 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.17 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+On the left side, there is a polynomial of maximum order k−1. On the right side Q(X) is
+of exact order k. This implies that both sides are trivial and equal to zero. One obtains
+Rn+1(X) = Rn(X)
+(7.2)
+Mn+1(X) = Mn(X) + pn+1Xn−k+1
+(7.3)
+(end of proof)
+Example 7.1
+P(X) = P 4(X) = X4 + X2 + X + 1b; Q(X) = X2 + X + 1b; n = 4; k = 2
+P3(X) = X4 + X2 + X + 1b −1b(X2 + X + 1b)X2 = X3 + X + 1b
+P2(X) = X3 + X + 1b −1bX(X2 + X + 1b) = X2 + 1b
+P1(X) = X2 + 1 −1b(X2 + X + 1) = X
+R(X) = P(X) mod Q(X) = R1(X) = P1(X) = X
+7.1.3
+CRC calculation, Variations and Parameter
+Based on the Euclidian Algorithm, some variations have been developed in order to
+improve the calculation performance. All these variations do not improve the capability
+to detect or correct errors - the so-called Hamming Distance of the resulting code is
+determined only by the generator polynomial. Variations simply optimize for different
+implementing ALUs.
+CRC-Calculation methods are characterized as follows:
+1. Rule for Mapping of Data to a bit sequence (dn−1, dn−2, dn−3, . . . , d1, d0) and the
+corresponding data polynomial D(X) (standard or reflected data).
+2. Generator polynomial G(X)
+3. Start value and corresponding Polynomial S(X)
+4. Appendix A(X), also called XOR-value for modifying the final result.
+5. Rule for mapping the resulting CRC-remainder R(X) to codeword. (Standard or
+reflected data)
+The calculation itself is organized in the following steps
+• Map Data to D(X)
+• Perform Euclidian Algorithm on Xk D(X) + Xn−k−1S(X) + A(X) and determine
+R(X) = [XkD(X) + Xn−k−1S(X) + A(X)] mod G(X)
+• Map D(X), R(X) to codeword
+17 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.18 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+7.1.4
+Encoding of CRC polynomials
+There are three notations for encoding the polynomial, so to clarify, all three notations
+are shown bellow as examples for the 42’F0’E1’EB’A9’EA’36’93h polynomial:
+1
+Polynomial as binary
+0001’0100’0010’1111’0000’1110’0001’1110’1011’1010’1001’
+1110’1010’0011’0110’1001’0011
+2
+Normal representation with high bit
+01’42’F0’E1’EB’A9’EA’36’93h
+3
+Normal representation
+42’F0’E1’EB’A9’EA’36’93h
+4
+Reversed reciprocal representation
+(=Koopman representation)
+A1’78’70’F5’D4’F5’1B’49h
+Table 7.1: Encoding of CRC polynomials
+Notes:
+1. Normal representation with high bit = hex representation of polynomial as binary
+2. Normal representation with high bit = Koopman representation * 2 + 1
+Within this document (and consistently unless otherwise noted) in AUTOSAR CP the
+Normal representation (without high bit), i.e., notation 3 in the above table, is used.
+7.2
+Standard parameters
+This section gives a rough overview on the standard parameters that are commonly
+used for 8-bit, 16-bit and 32-bit CRC calculation.
+• CRC result width: Defines the result data width of the CRC calculation.
+• Polynomial: Defines the generator polynomial which is used for the CRC algo-
+rithm.
+• Initial value: Defines the start condition for the CRC algorithm.
+• Input data reflected: Defines whether the bits of each input byte are reflected
+before being processed (see definition below).
+• Result data reflected: Similar to "Input data reflected" this parameter defines
+whether the bits of the CRC result are reflected (see definition below). The result
+is reflected over 8-bit for a CRC8, over 16-bit for a CRC16 and over 32-bit for a
+CRC32.
+• XOR value: This Value is XORed to the final register value before the value is
+returned as the official checksum.
+• Check: This field is a check value that can be used as a weak validator of imple-
+mentations of the algorithm. The field contains the checksum obtained when the
+ASCII values ’1’ ’2’ ’3’ ’4’ ’5’ ’6’ ’7’ ’8’ ’9’ corresponding to values 31h 32h 33h 34h
+35h 36h 37h 38h 39h is fed through the specified algorithm.
+18 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.19 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+• Magic check: The CRC checking process calculates the CRC over the entire data
+block, including the CRC result. An error-free data block will always result in the
+unique constant polynomial (magic check) - representing the CRC-result XORed
+with ’XOR value’- regardless of the data block content.
+Example 7.2
+Magic
+check
+calculation
+of
+SAE-J1850
+CRC8
+(see
+detailed
+parameters
+in
+[SWS_Crc_00030]) over data bytes 00h 00h 00h 00h:
+• CRC generation: CRC over 00h 00h 00h 00h, start value FFh:
+– CRC-result = 59h
+• CRC check: CRC over 00h 00h 00h 00h 59h, start value FFh:
+– CRC-result = 3Bh
+– Magic check = CRC-result XORed with ’XOR value’: C4h = 3Bh xor FFh
+Data reflection: It is a reflection on a bit basis where data bits are written in the reverse
+order. The formula is:
+reflectn(x) =
+n−1
+X
+i=0
+xi × 2n−i−1
+where x is the data and n the number of data bits.
+E.g. The reflection16 of 2D16 (n = 8) (001011012) is B416 (101101002)
+The reflection16 of 1234567816 (n = 16) (0001 0010 0011 0100 0101 0110 0111 10002)
+is 1E6A2C4816 (0001 1110 0110 1010 0010 1100 0100 10002).
+The reflection32 of 123456789ABCDEF0 (n = 32) (0001 0010 0011 0100 0101 0110
+0111 1000 1001 1010 1011 1100 1101 1110 1111 00002) is 0F7B3D591E6A2C4816
+(0000 1111 0111 1011 0011 1101 0101 1001 0001 1110 0110 1010 0010 1100 0100
+10002).
+The reflection8 of 123456789ABCDEF0 (n = 8) (0001 0010 0011 0100 0101 0110 0111
+1000 1001 1010 1011 1100 1101 1110 1111 00002) is 84C2A6E195D3B7F016 (1000
+0100 1100 0010 1010 0110 1110 0001 1001 0101 1101 0011 1011 0111 1111 00002).
+7.2.1
+8-bit CRC calculation
+7.2.1.1
+8-bit SAE J1850 CRC Calculation
+[SWS_Crc_00030]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC8 function of the CRC module shall implement the CRC8
+routine based on the SAE-J1850 CRC8 Standard, according to [SWS_Crc_00073].⌋
+19 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.20 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00073] SAE-J1850 CRC8 Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+8 bits
+Polynomial:
+1Dh
+Initial value:
+FFh
+Input data reflected:
+No
+Result data reflected:
+No
+XOR value:
+FFh
+Check:
+4Bh
+Magic check:
+C4h
+⌋
+[SWS_Crc_00052]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC8 function of the CRC module shall provide the following
+CRC results, according to [SWS_Crc_00074].⌋
+[SWS_Crc_00074] Crc_CalculateCRC8 results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+59
+F2
+01
+83
+37
+0F
+AA
+00
+55
+79
+00
+FF
+55
+11
+B8
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+CB
+92
+6B
+55
+8C
+FF
+FF
+FF
+FF
+74
+⌋
+7.2.1.2
+8-bit 0x2F polynomial CRC Calculation
+[SWS_Crc_00042]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC8H2F function of the CRC module shall implement
+the
+CRC8
+routine
+based
+on
+the
+generator
+polynomial
+0x2F,
+according
+to
+[SWS_Crc_00075].⌋
+20 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.21 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00075] CRC8 Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+8 bits
+Polynomial:
+2Fh
+Initial value:
+FFh
+Input data reflected:
+No
+Result data reflected:
+No
+XOR value:
+FFh
+Check:
+DFh
+Magic check:
+42h
+⌋
+[SWS_Crc_00053]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC8H2F function of the CRC module shall provide the follow-
+ing CRC results, according to [SWS_Crc_00076].⌋
+[SWS_Crc_00076] Crc_CalculateCRC8H2F results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+12
+F2
+01
+83
+C2
+0F
+AA
+00
+55
+C6
+00
+FF
+55
+11
+77
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+11
+92
+6B
+55
+33
+FF
+FF
+FF
+FF
+6C
+⌋
+7.2.2
+16-bit CRC calculation
+7.2.2.1
+16-bit CCITT-FALSE CRC16
+[SWS_Crc_00002]
+Upstream requirements: SRS_LIBS_08525
+⌈The CRC module shall implement the CRC16 routine based on the CCITT-FALSE
+CRC16 Standard, according to [SWS_Crc_00077].⌋
+Note concerning the standard document [5]:
+The computed FCS is equal to CRC16 XOR FFFFh when the frame is built (first com-
+plement of the CCITT-FALSE CRC16).
+21 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.22 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+For the verification, the CRC16 (CCITT-FALSE) is computed on the same data + FCS,
+and the resulting value is always 1D0Fh.
+Note that, if during the verification, the check would have been done on data + CRC16
+(i.e. FCS XOR FFFFh) the resulting value would have been 0000h that is the CCITT-
+FALSE magic check.
+[SWS_Crc_00077] CCITT-FALSE CRC16 Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+16 bits
+Polynomial:
+1021h
+Initial value:
+FFFFh
+Input data reflected:
+No
+Result data reflected:
+No
+XOR value:
+0000h
+Check:
+29B1h
+Magic check:
+0000h
+⌋
+[SWS_Crc_00054]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC16 function of the CRC module shall provide the following
+CRC results, according to [SWS_Crc_00078].⌋
+[SWS_Crc_00078] Crc_CalculateCRC16 results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+84C0
+F2
+01
+83
+D374
+0F
+AA
+00
+55
+2023
+00
+FF
+55
+11
+B8F9
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+F53F
+92
+6B
+55
+0745
+FF
+FF
+FF
+FF
+1D0F
+⌋
+7.2.2.2
+16-bit 0x8005 polynomial CRC calculation
+[SWS_Crc_00067]
+Upstream requirements: SRS_LIBS_08525
+⌈The CRC module shall implement the CRC16 based on the CRC-16/ARC Standard,
+according to [SWS_Crc_00079].⌋
+22 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.23 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00079] CRC-16/ARC Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+16 bits
+Polynomial:
+8005h
+Initial value:
+0000h
+Input data reflected:
+Yes
+Result data reflected:
+Yes
+XOR value:
+0000h
+Check:
+BB3Dh
+Magic check:
+0000h
+⌋
+[SWS_Crc_00068]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC16ARC function of the CRC module shall provide the fol-
+lowing CRC results, according to [SWS_Crc_00080].⌋
+[SWS_Crc_00080] Crc_CalculateCRC16ARC results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+0000
+F2
+01
+83
+C2E1
+0F
+AA
+00
+55
+0BE3
+00
+FF
+55
+11
+6CCF
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+AE98
+92
+6B
+55
+E24E
+FF
+FF
+FF
+FF
+9401
+⌋
+7.2.3
+32-bit CRC calculation
+7.2.3.1
+32-bit Ethernet CRC Calculation
+[SWS_Crc_00003]
+Upstream requirements: SRS_LIBS_08525
+⌈The CRC module shall implement the CRC32 routine based on the IEEE-802.3
+CRC32 Ethernet Standard, according to [SWS_Crc_00081].⌋
+23 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.24 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00081] IEEE-802.3 CRC32 Ethernet Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+32 bits
+Polynomial:
+04C11DB7h
+Initial value:
+FFFFFFFFh
+Input data reflected:
+Yes
+Result data reflected:
+Yes
+XOR value:
+FFFFFFFFh
+Check:
+CBF43926h
+Magic check*:
+DEBB20E3h
+⌋
+*Important note: To match the magic check value, the CRC must be appended in little
+endian format, i.e. low significant byte first. This is due to the reflections of the input
+and the result.
+[SWS_Crc_00055]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC32 function of the CRC module shall provide the following
+CRC results, according to [SWS_Crc_00082]⌋
+[SWS_Crc_00082] Crc_CalculateCRC32 results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+2144DF1C
+F2
+01
+83
+24AB9D77
+0F
+AA
+00
+55
+B6C9B287
+00
+FF
+55
+11
+32A06212
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+B0AE863D
+92
+6B
+55
+9CDEA29B
+FF
+FF
+FF
+FF
+FFFFFFFF
+⌋
+7.2.3.2
+32-bit 0xF4ACFB13 polynomial CRC calculation
+This 32-bit CRC function is described in [6]. It has an advantage with respect to the
+Ethernet CRC - it has a Hamming Distance of 6 up to 4kB.
+[SWS_Crc_00056]
+Upstream requirements: SRS_LIBS_08525
+⌈The CRC module shall implement the CRC32 routine using the 0xF4’AC’FB’13 poly-
+nomial, according to [SWS_Crc_00083].⌋
+24 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.25 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00083] 0xF4’AC’FB’13 Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+32 bits
+Polynomial:
+F4’AC’FB’13h
+Initial value:
+FFFFFFFFh
+Input data reflected:
+Yes
+Result data reflected:
+Yes
+XOR value:
+FFFFFFFFh
+Check:
+16’97’D0’6Ah
+Magic check*:
+90’4C’DD’BFh
+Hamming distance:
+6, up to 4096 bytes (including CRC)
+⌋
+*Important note: To match the magic check value, the CRC must be appended in little
+endian format, i.e. low significant byte first. This is due to the reflections of the input
+and the result.
+[SWS_Crc_00057]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC32P4 function of the CRC module shall provide the follow-
+ing CRC results, according to [SWS_Crc_00084].⌋
+[SWS_Crc_00084] Crc_CalculateCRC32P4 results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+6FB32240h
+F2
+01
+83
+4F721A25h
+0F
+AA
+00
+55
+20662DF8h
+00
+FF
+55
+11
+9BD7996Eh
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+A65A343Dh
+92
+6B
+55
+EE688A78h
+FF
+FF
+FF
+FF
+FFFFFFFFh
+⌋
+7.2.3.3
+32-bit SAE J1939-76 CRC Calculation
+[SWS_Crc_00087] SAE J1939-76 CRC Calculation
+Status:
+DRAFT
+Upstream requirements: SRS_LIBS_08525
+⌈The CRC module shall implement the CRC32 routine based on the SAE J1939-76
+CRC32 Standard, according to [SWS_Crc_00088].⌋
+25 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.26 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00088] SAE J1939-76 CRC32 Polynomial
+Status:
+DRAFT
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+32 bits
+Polynomial:
+6938392Dh
+Initial value:
+FFFFFFFFh
+Input data reflected:
+No
+Result data reflected:
+No
+XOR value:
+00000000h
+Check:
+4DB36B68
+Magic check:
+00000000h
+⌋
+[SWS_Crc_00089] Crc_CalculateCRC32P76 results
+Status:
+DRAFT
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC32P76 function of the CRC module shall provide the fol-
+lowing CRC results, according to [SWS_Crc_00090]⌋
+[SWS_Crc_00090] Crc_CalculateCRC32P76 results
+Status:
+DRAFT
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+FFD18D4D
+F2
+01
+83
+22E39B5D
+0F
+AA
+00
+55
+1E7F978E
+00
+FF
+55
+11
+E3574865
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+09ADD524
+92
+6B
+55
+93057FCD
+FF
+FF
+FF
+FF
+00000000
+⌋
+7.2.4
+64-bit CRC calculation
+7.2.4.1
+64-bit ECMA polynomial CRC calculation
+This 64-bit CRC function is described in [7]. It has a good hamming distance of 4, for
+long data (see below).
+26 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.27 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+[SWS_Crc_00062]
+Upstream requirements: SRS_LIBS_08525
+⌈The
+CRC
+module
+shall
+implement
+the
+CRC64
+routine
+using
+the
+0x42’F0’E1’EB’A9’EA’36’93 polynomial, according to [SWS_Crc_00085].⌋
+[SWS_Crc_00085] 0x42’F0’E1’EB’A9’EA’36’93 Polynomial
+Upstream requirements: SRS_LIBS_08525
+⌈
+CRC result width:
+64 bits
+Polynomial:
+42’F0’E1’EB’A9’EA’36’93h
+Initial value:
+FFFFFFFFFFFFFFFFh
+Input data reflected:
+Yes
+Result data reflected:
+Yes
+XOR value:
+FFFFFFFFFFFFFFFFh
+Check:
+99’5D’C9’BB’DF’19’39’FAh
+Magic check*:
+49’95’8C’9A’BD’7D’35’3Fh
+Hamming distance:
+4, up to almost 8 GB
+⌋
+*Important note: To match the magic check value, the CRC must be appended in little
+endian format, i.e. low significant byte first. This is due to the reflections of the input
+and the result.
+[SWS_Crc_00063]
+Upstream requirements: SRS_LIBS_08525
+⌈The Crc_CalculateCRC64 function of the CRC module shall provide the following
+CRC results, according to [SWS_Crc_00086].⌋
+[SWS_Crc_00086] Crc_CalculateCRC64 results
+Upstream requirements: SRS_LIBS_08525
+⌈
+Data bytes (hexadecimal)
+CRC
+00
+00
+00
+00
+F4A586351E1B9F4Bh
+F2
+01
+83
+319C27668164F1C6h
+0F
+AA
+00
+55
+54C5D0F7667C1575h
+00
+FF
+55
+11
+A63822BE7E0704E6h
+33
+22
+55
+AA
+BB
+CC
+DD
+EE
+FF
+701ECEB219A8E5D5h
+92
+6B
+55
+5FAA96A9B59F3E4Eh
+FF
+FF
+FF
+FF
+FFFFFFFF00000000h
+⌋
+27 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.29 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8
+API specification
+8.1
+Imported types
+In this chapter, all types included from the following modules are listed:
+[SWS_Crc_00018] Definition of imported datatypes of module Crc ⌈
+Module
+Header File
+Imported Type
+Std
+Std_Types.h
+Std_VersionInfoType
+⌋
+8.2
+Type definitions
+None.
+8.3
+Function definitions
+This chapter contains the APIs provided by the Crc library. The caller of a Crc API is
+responsible to pass valid arguments. Crc functions do not perform checks on validity
+of input parameters.
+[SWS_Crc_00072]
+Upstream requirements: SRS_LIBS_00018
+⌈The CRC library functions shall not call any BSW modules functions (e.g. the DET).⌋
+[SWS_Crc_00014] ⌈The CRC function (with parameter Crc_IsFirstCall = TRUE) shall
+do the following operations:
+1. As ’Initial value’ of the CRC computation, uses the attribute ’Initial value’ of the
+polynomial:
+Crc = PolynomialInitV al
+2. If the attribute ’Input data reflected’ of the polynomial is TRUE, then reflects input
+data (byte per byte) obtained via parameters Crc_DataPtr and Crc_Length:
+Data = reflect8(Data) (in the case ’Input data reflected’ is TRUE)
+3. Compute the CRC over the data, the last CRC and the CRC polynomial:
+Crc = f(Data, Crc, Polynomial)
+4. Execute the XOR operation between crc and ’XOR value’ of the polynomial:
+Crc = Crc ⊕PolynomialXORV al
+29 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.30 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+5. If the attribute ’Result data reflected’ of the polynomial is TRUE, then reflect the
+CRC (over 8, 16, 32 or 64 bits, depending on the CRC size):
+Crc = reflectCrcsize(Crc) (in the case ’Result data reflected’ is TRUE)
+6. The CRC is returned:
+return Crc
+Steps 2 and 3 are performed as long as data are available⌋
+[SWS_Crc_00041] ⌈The CRC function (with parameter Crc_IsFirstCall = FALSE) shall
+do the following operations:
+1. As ’Initial value’ of the CRC computation, uses the parameter Crc_StartValueX
+(where X is 8, 8H2F, 16, 16ARC, 32, P4 or 64) that should be the CRC result of
+the last call. The result is then XORed with ’XOR value’ and reflected if ’Result
+data reflected’ of the polynomial is TRUE:
+Crc = Crc_StartV alueX ⊕PolynomialXORV al
+Crc = reflectCrcsize(Crc) (in the case ’Result data reflected’ is TRUE)
+Steps 2 to 6 are identical to [SWS_Crc_00014].⌋
+Usage of CRC functions:
+For the first or the unique call the user of a CRC function shall:
+1. give a pointer to the data (Crc_DataPtr)
+2. give the number of bytes of data (Crc_Length)
+3. give the Crc_StartValueX parameter a don’t care value (the initialization value is
+known by the chosen algorithm)
+4. give the Crc_IsFirstCall parameter the value TRUE to inform the library that it is
+the first or unique call
+5. call the CRC function
+6. get the CRC
+For the subsequent calls the user has to:
+1. give a pointer to the data (Crc_DataPtr)
+2. give the number of bytes of data (Crc_Length)
+3. give the Crc_StartValueX parameter (X is 8, 8H2F, 16, 16ARC, 32, P4 or 64) the
+CRC result of the previous call
+4. give the Crc_IsFirstCall parameter the value FALSE to inform the library that it is
+not the first call
+30 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.32 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+/* The first call also gets IsFirstCall set to FALSE, and 0xFF as start
+value, which is immediately XORed with 0xFF by CalculateCRC8,
+resulting with start value equal to 0x00. */
+uint8 resultRel3 = Crc_CalculateCRC8(&Array[0], 2, 0xFF, FALSE);
+resultRel3 = Crc_CalculateCRC8(&Array[2], 1, resultRel3,FALSE);
+resultRel3 = Crc_CalculateCRC8(&Array[3], 1, resultRel3, FALSE);
+/* The last XORing must be negated by the caller, to come to 0x00 XOR
+value. */
+resultRel3 = resultR3 ^ 0xFF; }
+Listing 8.4: Multi-step AUTOSAR R3.2 CRC8 calculation
+resultRel3 contains also the same value as computed by AUTOSAR R3.2 CRC8.
+Example 8.3
+Calculation
+of
+CRC32
+Ethernet
+Standard
+(see
+detailed
+parameters
+in
+[SWS_Crc_00003]) over data bytes 01h 02h 03h 04h 05h 06h 07h 08h:
+• In one function call, CRC over 01h 02h 03h 04h 05h 06h 07h 08h, start value
+FFFFFFFFh:
+– CRC-result = 3FCA88C5h (final value)
+• In two function calls:
+– CRC over 01h 02h 03h 04h, start value FFFFFFFFh:
+* CRC-result of first call = B63CFBCDh (intermediate value)
+– CRC over 05h 06h 07h 08h, start value:
+B63CFBCDh xor XOR value
+(FFFFFFFFh) = 49C30432h and after reflection: 4C20C392h
+* CRC-result of final call = 3FCA88C5h (final value)
+The following C-code example shows that the caller modifies the start value by using
+the previous result (without any rework) and indicates that it is no more the first call:
+InterResult = Crc_CalculateCRC32(&Array12345678[0], 4, 0xFFFFFFFF, TRUE
+);
+result = Crc_CalculateCRC32(&Array12345678[4], 4, InterResult, FALSE);
+Listing 8.5: CRC calculation using the previous result
+32 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.33 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.1
+8-bit CRC Calculation
+8.3.1.1
+8-bit SAE J1850 CRC Calculation
+[SWS_Crc_00031] Definition of API function Crc_CalculateCRC8
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC8
+Syntax
+uint8 Crc_CalculateCRC8 (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint8 Crc_StartValue8,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x01
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue8
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue8. FALSE: Subsequent
+call in a call sequence; Crc_StartValue8 is interpreted to be the
+return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint8
+8 bit result of CRC calculation.
+Description
+This service makes a CRC8 calculation on Crc_Length data bytes, with SAE J1850 parameters
+Available via
+Crc.h
+⌋
+[SWS_Crc_00032]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC8 shall perform a CRC8 calculation using polyno-
+mial 0x1D on Crc_Length data bytes, pointed to by Crc_DataPtr, with the starting
+value of Crc_StartValue8.⌋
+Note: If large data blocks have to be calculated (>32 bytes, depending on performance
+of processor platform), the table based calculation method should be configured for the
+function Crc_CalculateCRC8 in order to decrease the calculation time.
+The function Crc_CalculateCRC8 requires specification of configuration parameters
+defined in Crc8Mode.
+33 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.34 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.1.2
+8-bit 0x2F polynomial CRC Calculation
+[SWS_Crc_00043] Definition of API function Crc_CalculateCRC8H2F
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC8H2F
+Syntax
+uint8 Crc_CalculateCRC8H2F (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint8 Crc_StartValue8H2F,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x05
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue8H2F
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue8H2F. FALSE:
+Subsequent call in a call sequence; Crc_StartValue8H2F is
+interpreted to be the return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint8
+8 bit result of CRC calculation.
+Description
+This service makes a CRC8 calculation with the Polynomial 0x2F on Crc_Length
+Available via
+Crc.h
+⌋
+[SWS_Crc_00044]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC8H2F shall perform a CRC8 calculation with the
+polynomial 0x2F on Crc_Length data bytes, pointed to by Crc_DataPtr, with the
+starting value of Crc_StartValue8H2F.⌋
+Note: If large data blocks have to be calculated (>32 bytes, depending on performance
+of processor platform), the table based calculation method should be configured for the
+function Crc_CalculateCRC8H2F in order to decrease the calculation time.
+The function Crc_CalculateCRC8H2F requires specification of configuration param-
+eters defined Crc8H2FMode.
+34 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.35 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.2
+16-bit CRC Calculation
+8.3.2.1
+16-bit CCITT-FALSE CRC16
+[SWS_Crc_00019] Definition of API function Crc_CalculateCRC16
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC16
+Syntax
+uint16 Crc_CalculateCRC16 (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint16 Crc_StartValue16,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x02
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue16
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue16. FALSE: Subsequent
+call in a call sequence; Crc_StartValue16 is interpreted to be the
+return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint16
+16 bit result of CRC calculation.
+Description
+This service makes a CRC16 calculation on Crc_Length data bytes.
+Available via
+Crc.h
+⌋
+[SWS_Crc_00015]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC16 shall perform a CRC16 calculation using poly-
+nomial 0x1021 on Crc_Length data bytes, pointed to by Crc_DataPtr, with the
+starting value of Crc_StartValue16.⌋
+Note: If large data blocks have to be calculated (>32 bytes, depending on performance
+of processor platform), the table based calculation method should be configured for the
+function Crc_CalculateCRC16 in order to decrease the calculation time.
+The function Crc_CalculateCRC16 requires specification of configuration parame-
+ters defined in Crc16Mode.
+35 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.37 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.3
+32-bit CRC Calculation
+8.3.3.1
+32-bit Ethernet CRC Calculation
+[SWS_Crc_00020] Definition of API function Crc_CalculateCRC32
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC32
+Syntax
+uint32 Crc_CalculateCRC32 (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint32 Crc_StartValue32,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x03
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue32
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue32. FALSE: Subsequent
+call in a call sequence; Crc_StartValue32 is interpreted to be the
+return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint32
+32 bit result of CRC calculation.
+Description
+This service makes a CRC32 calculation on Crc_Length data bytes.
+Available via
+Crc.h
+⌋
+[SWS_Crc_00016]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC32 shall perform a CRC32 calculation using poly-
+nomial 0x04C11DB7 on Crc_Length data bytes, pointed to by Crc_DataPtr, with
+the starting value of Crc_StartValue32.⌋
+Note: If large data blocks have to be calculated (>32 bytes, depending on performance
+of processor platform), the table based calculation method should be configured for the
+function Crc_CalculateCRC32 in order to decrease the calculation time.
+The function Crc_CalculateCRC32 requires specification of configuration parame-
+ters defined in Crc32Mode.
+37 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.38 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.3.2
+32-bit 0xF4ACFB13 polynomial CRC calculation
+[SWS_Crc_00058] Definition of API function Crc_CalculateCRC32P4
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC32P4
+Syntax
+uint32 Crc_CalculateCRC32P4 (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint32 Crc_StartValue32,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x06
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue32
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue32. FALSE: Subsequent
+call in a call sequence; Crc_StartValue32 is interpreted to be the
+return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint32
+32 bit result of CRC calculation.
+Description
+This service makes a CRC32 calculation on Crc_Length data bytes, using the polynomial 0xF4
+ACFB13.
+This CRC routine is used by E2E Profile 4.
+Available via
+Crc.h
+⌋
+[SWS_Crc_00059]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC32P4 shall perform a CRC32 calculation using
+polynomial 0xF4ACFB13 on Crc_Length data bytes, pointed to by Crc_DataPtr,
+with the starting value of Crc_StartValue32.⌋
+Note: If large data blocks have to be calculated (>32 bytes, depending on performance
+of processor platform), the table based calculation method, should be configured for
+the function Crc_CalculateCRC32P4 in order to decrease the calculation time.
+The function Crc_CalculateCRC32P4 requires specification of configuration param-
+eters defined in Crc32P4Mode.
+38 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+--- CRC p.40 ---
+Specification of CRC Library
+AUTOSAR CP R25-11
+8.3.4
+64-bit CRC Calculation
+8.3.4.1
+64-bit 0x42F0E1EBA9EA3693 polynomial CRC calculation
+[SWS_Crc_00061] Definition of API function Crc_CalculateCRC64
+Upstream requirements: SRS_LIBS_00005, SRS_LIBS_00009, SRS_LIBS_00011, SRS_LIBS_-
+08521
+⌈
+Service Name
+Crc_CalculateCRC64
+Syntax
+uint64 Crc_CalculateCRC64 (
+const uint8* Crc_DataPtr,
+uint32 Crc_Length,
+uint64 Crc_StartValue64,
+boolean Crc_IsFirstCall
+)
+Service ID [hex]
+0x07
+Sync/Async
+Synchronous
+Reentrancy
+Reentrant
+Crc_DataPtr
+Pointer to start address of data block to be calculated.
+Crc_Length
+Length of data block to be calculated in bytes.
+Crc_StartValue64
+Start value when the algorithm starts.
+Parameters (in)
+Crc_IsFirstCall
+TRUE: First call in a sequence or individual CRC calculation; start
+from initial value, ignore Crc_StartValue64. FALSE: Subsequent
+call in a call sequence; Crc_StartValue64 is interpreted to be the
+return value of the previous function call.
+Parameters (inout)
+None
+Parameters (out)
+None
+Return value
+uint64
+64 bit result of CRC calculation.
+Description
+This service makes a CRC64 calculation on Crc_Length data bytes, using the polynomial 0x42
+F0E1EBA9EA3693.
+This CRC routine is used by E2E Profile 7.
+Available via
+Crc.h
+⌋
+[SWS_Crc_00064]
+Upstream requirements: SRS_LIBS_08525
+⌈The function Crc_CalculateCRC64 shall perform a CRC64 calculation using poly-
+nomial 0x42F0E1EBA9EA3693 on Crc_Length data bytes, pointed to by Crc_Dat-
+aPtr, with the starting value of Crc_StartValue64.⌋
+Note: If large data blocks have to be calculated (>64 bytes, depending on performance
+of processor platform), the table based calculation method, should be configured for
+the function Crc_CalculateCRC64 in order to decrease the calculation time.
+The function Crc_CalculateCRC64 requires specification of configuration parame-
+ters defined in Crc64Mode.
+40 of 59
+Document ID 16: AUTOSAR_CP_SWS_CRCLibrary
+
+*** E2E PRS PROFILES OVERVIEW & SM ***
+--- PRS 6.1 Overview of communication protection (p.27) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6
+Functional specification
+This chapter contains the specification of the internal functional behavior of the E2E
+supervision, this includes how the layout of the E2E-Header is defined, how the
+E2E-Header is created and how the E2E-Header is evaluated, and how the E2E-
+Statemachine is defined.
+For general introduction of the E2E supervision, see
+Chapter 1.
+6.1
+Overview of communication protection
+An important aspect of a communication protection mechanism is its standardization
+and its flexibility for different purposes. This is resolved by having a set of E2E Profiles,
+that define a combination of protection mechanisms, a message format, and a set of
+configuration parameters.
+Moreover, some E2E Profiles have standard E2E variants. An E2E variant is simply
+a set of configuration options to be used with a given E2E Profile. For example, in
+E2E Profile 1, the positions of CRC and counter are configurable. The E2E variant 1A
+requires that CRC starts at bit 0 and counter starts at bit 8.
+E2E communication protection works as follows:
+• Sender: addition of control fields like CRC or counter to the transmitted data;
+• Receiver: evaluation of the control fields from the received data, calculation of
+control fields (e.g. CRC calculation on the received data), comparison of calcu-
+lated control fields with an expected/received content.
+Figure 6.1: Safety protocol concept (with exemplary location of the E2E header)
+Each E2E Profile has a specific set of control fields with a specific functional behavior
+and with specific properties for the
+--- PRS 6.2 Overview of E2E Profiles (p.27) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6
+Functional specification
+This chapter contains the specification of the internal functional behavior of the E2E
+supervision, this includes how the layout of the E2E-Header is defined, how the
+E2E-Header is created and how the E2E-Header is evaluated, and how the E2E-
+Statemachine is defined.
+For general introduction of the E2E supervision, see
+Chapter 1.
+6.1
+Overview of communication protection
+An important aspect of a communication protection mechanism is its standardization
+and its flexibility for different purposes. This is resolved by having a set of E2E Profiles,
+that define a combination of protection mechanisms, a message format, and a set of
+configuration parameters.
+Moreover, some E2E Profiles have standard E2E variants. An E2E variant is simply
+a set of configuration options to be used with a given E2E Profile. For example, in
+E2E Profile 1, the positions of CRC and counter are configurable. The E2E variant 1A
+requires that CRC starts at bit 0 and counter starts at bit 8.
+E2E communication protection works as follows:
+• Sender: addition of control fields like CRC or counter to the transmitted data;
+• Receiver: evaluation of the control fields from the received data, calculation of
+control fields (e.g. CRC calculation on the received data), comparison of calcu-
+lated control fields with an expected/received content.
+Figure 6.1: Safety protocol concept (with exemplary location of the E2E header)
+Each E2E Profile has a specific set of control fields with a specific functional behavior
+and with specific properties for the
+--- PRS 6.3 Specification of E2E Profiles - Generalized Part (p.32) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+The attribute State->NewDataAvailable == FALSE means that the transmission
+medium (e.g RTE) reports that no new data element is available at the transmission
+medium.
+The attribute State->Status = E2E_PXXSTATUS_REPEATED means that
+the transmission medium (e.g. RTE) provided new valid data element, but this data
+element has the same counter as the previous valid data element. Both conditions
+represent an unavailability of valid data that was updated since the previous cycle.
+6.2.3.3
+Cyclic Redundancy Check
+The Cyclic Redundancy Check, short CRC, is used to determine if bits flipped during
+the transmission of a message.
+In contrast to errors indicated based on the evaluation of the counter - CRC-errors are
+unlikely to be a ,false alarm’ (e.g. when using a good CRC-polynomial a detected CRC-
+error indicates that a data corruption occurred). Considering this fact, it is implausible
+that a stream of data without any detected CRC-errors contains a significant number
+of undetected corrupted data.
+Due to this, a more stringent reaction upon CRC-errors is adequate. After detection of
+the first CRC-error on the subsequent data stream may contain a significant number of
+undetected corrupted data.
+The maximum number of CRC-errors a receiver tolerates shall be limited, because the
+probability of receiving more than one undetected erroneous, within its error detection
+and qualification time interval, messages cannot be neglected. A wrong CRC indicates,
+that the integrity of the communication channel is affected.
+The fault tolerance designed int
+--- PRS 6.4 Specification of E2E Profiles for Methods - Generalized Part (p.50) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+E2E_PXXSTATUS_REPEATED
+Error
+The checks of the Data in this cycle were
+successful, with the exception of the repe-
+tition.
+E2E_PXXSTATUS_OKSOMELOST
+OK
+The checks of the Data in this cycle
+were successful (including counter check,
+which was incremented within the allowed
+configured delta).
+E2E_PXXSTATUS_WRONGSEQUENCE
+Error
+The checks of the Data in this cycle were
+successful, with the exception of counter
+jump, which changed more than the al-
+lowed delta
+⌋
+6.3.9.4
+GetHeaderInfo Data Types
+[PRS_E2E_01466] Data Types of PXX_GetHeaderInfo
+Upstream requirements: RS_E2E_08528
+⌈The
+PXX_GetHeaderInfo
+type
+shall
+have
+the
+members
+defined
+in
+[PRS_E2E_01467].⌋
+[PRS_E2E_01467] Data Types Description
+Upstream requirements: RS_E2E_08528
+⌈
+Name
+Type
+Description
+SequenceCounter
+Unsigned Integer
+Counter to be retrieved from Data
+⌋
+6.4
+Specification of E2E Profiles for Methods - Generalized Part
+This chapter contains the part of the specification for E2E profiles for methods that is
+used in more than one profile specification. The behavior of E2E profiles is described
+independently of a specific profile. Text and figures use placeholder like ”XXm” which
+are replaced by a profile-specific value or text. All profile-specific content, including
+these placeholders, is defined in the corresponding profile-specific sub-chapter. This
+chapter applies to all method profiles where the fields of DataID and Length are part of
+the profile header.
+The E2E mechanisms can detect the following faults or effects of faults:
+Fault
+Main safety mechanisms
+Repetition of 
+--- PRS 6.5 Specification of E2E Profile 1 (p.82) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6.5
+Specification of E2E Profile 1
+Profile 1 is a Legacy Profile and is only maintained for compatibility reasons. New
+Projects shall use Profile 11.
+[PRS_E2E_00218]
+Upstream requirements: RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547,
+RS_E2E_08548
+⌈Profile 1 shall provide the following mechanisms: Counter, Timeout monitoring, Data
+ID, CRC (see [PRS_E2E_00865]).⌋
+[PRS_E2E_00865] E2E Profile 1 mechanisms
+Upstream requirements: RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547,
+RS_E2E_08548
+⌈
+Mechanism
+Description
+Counter
+4bit (explicitly sent) representing numbers from 0 to 14 in-
+cremented on every send request. Both Alive Counter and
+Sequence Counter mechanisms are provided by E2E Pro-
+file 1, evaluating the same 4 bits.
+Timeout monitoring
+Timeout is determined by E2E Supervision by means
+of evaluation of the Counter, by a nonblocking read
+at the receiver.
+Timeout is reported by E2E Super-
+vision to the caller by means of the status flags in
+E2E_P01CheckStatusType.
+Data ID
+16 bit, unique number, included in the CRC calculation.
+For dataIdMode equal to 0, 1 or 2, the Data ID is not trans-
+mitted, but included in the CRC computation (implicit trans-
+mission). For dataIdMode equal to 3:
+• the high nibble of high byte of DataID is not used (it
+is 0x0), as the DataID is limited to 12 bits,
+• the low nibble of high byte of DataID is transmit-
+ted explicitly and covered by CRC calculation when
+computing the CRC 
+--- PRS 6.6 Specification of E2E Profile 2 (p.107) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6.6
+Specification of E2E Profile 2
+Profile 2 is a Legacy Profile and is only maintained for compatibility reasons. New
+Projects shall use Profile 22.
+[PRS_E2E_00219]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548
+⌈Profile 2 shall provide the following mechanisms: Sequence Number (Counter), Mes-
+sage Key used for CRC calculation (Data ID), Data ID + CRC, Safety Code (CRC) (see
+[PRS_E2E_00870]).⌋
+[PRS_E2E_00870] E2E Profile 2 mechanisms
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548
+⌈
+Mechanism
+Description
+Counter (Sequence Number)
+4bit (explicitly sent) representing numbers from 0 to 15 in-
+cremented by 1 on every send request (Bit 0:3 of Data[1])
+at sender side. The counter is incremented on every call of
+the E2E_P02Protect() function, i.e. on every transmission
+request of the SW-C
+Data ID (Message Key used for
+CRC calculation)
+8 bit (not explicitly sent) The specific Data ID used to cal-
+culate the CRC depends on the value of the Counter and is
+an element of an pre-defined set of Data IDs (value of the
+counter as index to select the particular Data ID used for
+the protection). For every Data element, the List of Data
+IDs depending on each value of the counter is unique.
+Data ID + CRC
+Masquerade and incorrect addressing, insertion
+Safety
+Code(CRC(Safety
+Code))
+8 bit explicitly sent (Data[0]) Polynomial: 
+--- PRS 6.7 Specification of E2E Profile 4 (p.129) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+Result data of E2E_P02Protect() with data equals all zeros (0x00), counter starting with
+1 (note: first used counter is 1, although counter field is initialized with 0, as counter is
+incremented before usage):
+Counter
+DataID
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+1
+0x02
+0x1b
+0x01
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+2
+0x03
+0x98
+0x02
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+3
+0x04
+0x31
+0x03
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+4
+0x05
+0x0d
+0x04
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+5
+0x06
+0x18
+0x05
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+6
+0x07
+0x9b
+0x06
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+7
+0x08
+0x65
+0x07
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+8
+0x09
+0x08
+0x08
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+9
+0x0a
+0x1d
+0x09
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+10
+0x0b
+0x9e
+0x0a
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+11
+0x0c
+0x37
+0x0b
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+12
+0x0d
+0x0b
+0x0c
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+13
+0x0e
+0x1e
+0x0d
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+14
+0x0f
+0x9d
+0x0e
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+15
+0x10
+0xcd
+0x0f
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0
+0x01
+0x0e
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+CRC
+4 bit
+Data + 4
+bit
+Counter
+Data
+Table 6.17: E2E Profile 2 example protect result
+6.7
+Specification of E2E Profile 4
+[PRS_E2E_00372]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549, RS_E2E_08550
+⌈Profile 4 shall provide the following control fields, transmitted at runtime together with
+the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00875]).⌋
+[PRS_E2E_00875] E2E Profile 4 mechanisms
+Upstream requireme
+--- PRS 6.8 Specification of E2E Profile 5 (p.132) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+E2E_P04ProtectStateType field
+Value
+Counter
+0
+Table 6.20: E2E Profile 4 example state initialization
+Result data of E2E_P04Protect() with short data length (length 16 bytes, means 4
+actual data bytes), offset = 0, counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x10
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Length
+Counter
+DataID
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x86
+0x2b
+0x05
+0x56
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Data
+Table 6.21: E2E Profile 4 example short
+Result data of E2E_P04Protect() with minimum data length (4 data bytes), offset = 64
+(as with SOME/IP header use case), datalength = 24, counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x00
+0x18
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Length
+Counter
+DataID
+Byte
+16
+17
+18
+19
+20
+21
+22
+23
+Data
+0x69
+0xd7
+0x50
+0x2e
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Data
+Table 6.22: E2E Profile 4 example short with SOME/IP use case
+6.8
+Specification of E2E Profile 5
+[PRS_E2E_00394]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈Profile 5 shall provide the following control fields, transmitted at runtime together with
+the protected data: Counter, CRC, Data ID (see [PRS_E2E_00877]).⌋
+132 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.9 Specification of E2E Profile 6 (p.144) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+Result data of E2E_P05Protect() with short data length (length 8 bytes, with 5 actual
+data bytes), offset = 0, counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x01c
+0xca
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Counter
+Data
+Table 6.27: E2E Profile 5 example short
+Result data of E2E_P05Protect() with short data length (length 16 bytes, with 5 actual
+data bytes), offset = 64 (as with SOME/IP header use case), counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x28
+0x91
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Counter
+Data
+Table 6.28: E2E Profile 5 example short with SOME/IP use case
+6.9
+Specification of E2E Profile 6
+[PRS_E2E_00479]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈Profile 6 shall provide the following control fields, transmitted at runtime together with
+the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00882]).⌋
+[PRS_E2E_00882] E2E Profile 6 mechanisms
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈
+Control field
+Description
+Length
+16 bits, to support dynamic-size data. (explicitly sent)
+Counter
+8-bits. (explicitly sent)
+CRC
+16-bits, polynomial in normal form 0x1021 (Autosar nota-
+tion), provided by CRC library. (explicitly sent)
+Data ID
+16-bits, unique system-wide. (implici
+--- PRS 6.10 Specification of E2E Profile 7 (p.156) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+E2E_P06ProtectStateType field
+Value
+Counter
+0
+Table 6.32: E2E Profile 6 example state initialization
+Result data of E2E_P06Protect() with short data length (length 8 bytes, with 3 actual
+data bytes), offset = 0, counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0xb1
+0x55
+0x00
+0x08
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Length
+Counter
+Data
+Table 6.33: E2E Profile 6 example short
+Result data of E2E_P06Protect() with short data length (length 16 bytes, with 3 actual
+data bytes), offset = 64 (as with SOME/IP header use case), counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x4e
+0xb7
+0x00
+0x10
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Length
+Counter
+Data
+Table 6.34: E2E Profile 6 example short with SOME/IP use case
+6.10
+Specification of E2E Profile 7
+[PRS_E2E_00480]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548
+⌈Profile 7 shall provide the following control fields, transmitted at runtime together with
+the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00904]).⌋
+[PRS_E2E_00904] E2E Profile 7 mechanisms
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548
+⌈
+Control field
+Description
+Length
+32 bits, to support dynamic-size data.
+Counter
+32 bits.
+156 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.11 Specification of E2E Profile 8 (p.160) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6.11
+Specification of E2E Profile 8
+[PRS_E2E_00736]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533, RS_E2E_08549
+⌈Profile 8 shall provide the following control fields, transmitted at runtime together with
+the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00901]).⌋
+[PRS_E2E_00901] E2E Profile 8 mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533, RS_E2E_08549
+⌈
+Control field
+Description
+Length
+32 bits, to support dynamic-size data.
+Counter
+32 bits.
+CRC
+32 bits, polynomial in normal form 0xF4ACFB13, provided by
+CRC library.
+Note: This CRC polynomial is different from the CRC polynomials
+used by FlexRay, CAN and LIN and TCPIP.
+Data ID
+32 bits, unique system-wide.
+⌋
+For details of CRC calculation, the usage of start values and XOR values see
+SWS_CRCLibrary[3].
+The specification of the profile uses the following placeholders:
+Placeholder
+Replacement
+P08LENGTH_POS
+4
+P08LENGTH_LEN
+4
+P08COUNTER_POS
+8
+P08COUNTER_LEN
+4
+P08DATAID_POS
+12
+P08DATAID_LEN
+4
+P08CRC_POS
+0
+P08CRC_LEN
+4
+P08CALCULATE_CRC
+Crc_CalculateCRC32P4()
+Table 6.40: Profile 8-specific data
+For behavior and flowcharts of E2E Profile 08 see Chapter 6.3.
+6.11.1
+Header layout
+In the E2E Profile 8, the user data layout (of the data to be protected) is not constrained
+by E2E Profile 8 - there is only a requirement that the length of data to be protected is
+multiple of 1 byte.
+The header of the E2E Profile 8 has one fixed layout, as follows:
+160 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.12 Specification of E2E Profile 11 (p.163) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+△
+Byte
+25
+26
+27
+28
+Data
+0x00
+0x00
+0x00
+0x00
+Field
+Data
+Table 6.44: E2E Profile 8 example short with SOME/IP use case
+6.12
+Specification of E2E Profile 11
+Profile 11 is bus-compatible to profile 1, but provides "new" profile behavior similar to
+profiles 4 to 7 on receiver side. Moreover, the following legacy DataIDModes are by
+now obsolete and omitted: E2E P11 DATAID LOW, E2E P11 DATAID ALT.
+[PRS_E2E_00503]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈Profile 11 shall provide the following control fields, transmitted at runtime together with
+the protected data: Counter, CRC, Data ID (see [PRS_E2E_00888]).⌋
+[PRS_E2E_00888] E2E Profile 11 mechanisms
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈
+Control field
+Description
+Counter
+4 bits. (explicitly sent)
+CRC
+8 bits, CRC-8-SAE J1850, provided by CRC library. (explicitly
+sent)
+Data ID
+16 bits or 12 bit, unique system-wide. (either implicitly sent (16
+bits) or partly explicitly sent (12 bits; 4 bits explicitly and 8 bits
+implicitly sent))
+⌋
+The E2E mechanisms can detect the following faults or effects of faults:
+Fault
+Main safety mechanisms
+Repetition of information
+Counter
+Loss of information
+Counter
+Delay of information
+Counter
+Insertion of information
+Data ID
+Masquerading
+Data ID, CRC
+Incorrect addressing
+Data ID
+Incorrect s
+--- PRS 6.13 Specification of E2E Profile 22 (p.184) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+CRCOffset set to 64, CounterOffset set to 72, DataIDNibbleOffset set to 76. Result
+data of E2E_P11Protect() with data equals all zeros (0x00), counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x7d
+0x10
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+DataID-
+Nibble
+|Counter
+Data
+Table 6.52: E2E Profile 11 example protect result with short data and SOME/IP
+6.13
+Specification of E2E Profile 22
+[PRS_E2E_00522]
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈Profile 22 shall provide the following control fields, transmitted at runtime together with
+the protected data: Counter, CRC, Data ID (see [PRS_E2E_00894]).⌋
+[PRS_E2E_00894] E2E Profile 22 mechanisms
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549
+⌈
+Control field
+Description
+Counter
+4 bits. (explicitly sent)
+CRC
+8 bits, polynomial in normal form 0x2F (Autosar notation), pro-
+vided by CRC library. (explicitly sent)
+Data ID List
+16 8 bits values, linked to Counter value. Effectively 16 different
+values, one for each counter value. The Data ID List shall be
+unique system-wide.
+⌋
+The E2E mechanisms can detect the following faults or effects of faults:
+E2E Mechanism
+Detected communication faults
+Counter
+Repetition, loss, insertion, incorrect sequence, blo
+--- PRS 6.14 Specification of E2E Profile 44 (p.196) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+△
+Counter
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+13
+0x1e
+0x0d
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+14
+0x9d
+0x0e
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+15
+0xcd
+0x0f
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Table 6.57: E2E Profile 22 example protect result
+6.13.5.1
+Offset set to 64
+This is a typical use-case for using P22 with SOME/IP serializer, which puts an 8 byte
+header in front of the serialized user data. Result data of E2E_P22Protect() with data
+equals all zeros (0x00), counter = 1:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x14
+0x01
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+DataID
+|Counter
+Data
+Table 6.58: E2E Profile 22 example protect result with short data and SOME/IP
+6.14
+Specification of E2E Profile 44
+[PRS_E2E_00707]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈Profile 44 shall provide the following control fields, transmitted at runtime together with
+the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00906]).⌋
+[PRS_E2E_00906] E2E Profile 44 mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈
+Control field
+Description
+Length
+16 bits, to support dynamic-size data.
+Counter
+16-bits.
+CRC
+32 bits, polynomial in normal form 0xF4ACFB13, provided
+by CRC library.
+Note: This CRC polynomial is different from the CRC-
+polynomials used by FlexRay, CAN and LIN and TCP/IP.
+Data ID
+32-bits, unique system-wide.
+⌋
+196 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.15 Specification of E2E Profile 76 (p.199) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+MaxDeltaCounter
+1
+Table 6.60: E2E Profile 44 protocol example configuration
+E2E_P44ProtectStateType field
+Value
+Counter
+0
+Table 6.61: E2E Profile 44 example state initialization
+Result data of E2E_P44Protect() with short data length (length 16 bytes, means 4
+actual data bytes), offset = 0, counter = 0:
+Byte
+1
+2
+3
+4
+5
+6
+7
+8
+Data
+0x00
+0x10
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Length
+Counter
+DataID
+Byte
+9
+10
+11
+12
+13
+14
+15
+16
+Data
+0x86
+0x2b
+0x05
+0x56
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Data
+Table 6.62: E2E Profile 44 example short
+Result data of E2E_P44Protect() with minimum data length (4 data bytes), offset = 64
+(as with SOME/IP header use case), datalength = 24, counter = 0:
+Byte
+1
+2
+3
+4
+5
+6
+7
+8
+Data
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+0x00
+Field
+Data (upper header)
+Byte
+9
+10
+11
+12
+13
+14
+15
+16
+Data
+0x00
+0x18
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Length
+Counter
+DataID
+Byte
+17
+18
+19
+20
+21
+22
+23
+24
+Data
+0x69
+0xd7
+0x50
+0x2e
+0x00
+0x00
+0x00
+0x00
+Field
+CRC
+Data
+Table 6.63: E2E Profile 44 example short with SOME/IP use case
+6.15
+Specification of E2E Profile 76
+[PRS_E2E_01318] Profile 76 Mechanisms
+Status:
+DRAFT
+Upstream requirements: RS_E2E_08527,
+RS_E2E_08529,
+RS_E2E_08530,
+RS_E2E_08533,
+RS_E2E_08543,
+RS_E2E_08544,
+RS_E2E_08545,
+RS_E2E_08546,
+RS_E2E_08547, RS_E2E_08548, RS_E2E_08549, RS_E2E_08550
+⌈Profile 76 shall provide the following control fields, transmitted at runtime together with
+the protected data: Counter, CRC (see Table 6.64).⌋
+199 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.16 Specification of E2E Profile 4m (p.210) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0xC5
+0x50
+0x53
+0x7D
+0x00
+0x01
+0x02
+Field
+Counter
+CRC
+Payload
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x03
+0x04
+0x05
+0x06
+0x07
+Field
+Payload
+unused
+Table 6.68: E2E Profile 76 example short with 8 bytes payload
+Result data of E2E_P76Protect() with full data length (length 13 bytes, means 8 actual
+data bytes, f.e. 0x12 0x34 0x56 ... 0xDE 0xF0), counter = 0:
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0xD7
+0x71
+0x3A
+0x27
+0x12
+0x34
+0x56
+Field
+Counter
+CRC
+Payload
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x87
+0x9A
+0xBC
+0xDE
+0xF0
+Field
+Payload
+unused
+Table 6.69: E2E Profile 76 example short with 8 bytes payload
+6.16
+Specification of E2E Profile 4m
+[PRS_E2E_00740]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈Profile 4m shall provide the following control fields, transmitted at runtime together
+with the protected data: Length, Counter, CRC, Data ID, Source ID, Message Type,
+Message Result (see [PRS_E2E_00899]).⌋
+[PRS_E2E_00899] E2E Profile 4m mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈
+Control field
+Description
+Length
+16 bits, to support dynamic-size data.
+Counter
+16 bits.
+CRC
+32 bits, polynomial in normal form 0xF4ACFB13, provided
+by CRC library.
+Note: This CRC polynomial is different from the CRC-
+polynomials used by FlexRay, CAN and LIN and TCP/IP.
+Data ID
+32 bits, unique system-wide.
+Message Type
+2-bits, request (0) vs. response (1).
+Message Result
+2-bits, OK (0) vs. error (1) - fixed to OK (0) for Message
+Type ‘request’.
+Source ID
+28-bits, unique system-wide.
+210 of 314
+Document ID
+--- PRS 6.17 Specification of E2E Profile 7m (p.214) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+△
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x85
+0x25
+0x76
+0x19
+0x40
+0x12
+0x34
+0x56
+Field
+CRC
+Message Type, Message Result, Source ID
+Byte
+16
+17
+18
+19
+n/a
+Data
+0x00
+0x00
+0x00
+0x00
+n/a
+Field
+Data
+n/a
+Table 6.75:
+E2E Profile 4m example short - normal response (Message Type =
+STD_MESSAGETYPE_RESPONSE; Message Result = STD_MESSAGERESULT_OK)
+6.16.6
+Error Response Example
+The result data of an E2E_P04mProtect() call with short data length (length
+20 bytes, means 4 actual data bytes), offset = 0, counter = 0, Source ID =
+0x0123456, Message Type = STD_MESSAGETYPE_RESPONSE, Message Result
+= STD_MESSAGERESULT_ERROR is depicted in Table 6.76.
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x00
+0x14
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Length
+Counter
+DataID
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x23
+0x45
+0x57
+0x0f
+0x50
+0x12
+0x34
+0x56
+Field
+CRC
+Message Type, Message Result, Source ID
+Byte
+16
+17
+18
+19
+n/a
+Data
+0x00
+0x00
+0x00
+0x00
+n/a
+Field
+Data
+n/a
+Table 6.76:
+E2E Profile 4m example short - ERROR reponse (Message Type =
+STD_MESSAGETYPE_RESPONSE; Message Result = STD_MESSAGERESULT_ERROR)
+6.17
+Specification of E2E Profile 7m
+[PRS_E2E_00783]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈Profile 7m shall provide the following control fields, transmitted at runtime together
+with the protected data: Length, Counter, CRC, Data ID, Source ID, Message Type,
+Message Result (see [PRS_E2E_00903]).⌋
+[PRS_E2E_00903] E2E Profile 7m mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈
+214 of 314
+Document ID 849: AUTOSAR_FO_PRS_E2EProtocol
+--- PRS 6.18 Specification of E2E Profile 8m (p.219) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0x09
+0xd9
+0xe8
+0x0c
+0x47
+0x34
+0x32
+0x02
+Field
+CRC
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x00
+0x00
+0x00
+0x1c
+0x00
+0x00
+0x00
+0x00
+Field
+Length
+Counter
+Byte
+16
+17
+18
+19
+20
+21
+22
+23
+Data
+0x0a
+0x0b
+0x0c
+0x0d
+0x50
+0x12
+0x34
+0x56
+Field
+DataID
+Message Type, Message Result, Source ID
+Byte
+24
+25
+26
+27
+n/a
+Data
+0x00
+0x00
+0x00
+0x00
+n/a
+Field
+Data
+n/a
+Table 6.83:
+E2E Profile 7m example short - ERROR response (Message Type =
+STD_MESSAGETYPE_RESPONSE; Message Result = STD_MESSAGERESULT_ERROR)
+6.18
+Specification of E2E Profile 8m
+[PRS_E2E_01107]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈Profile 08m shall provide the following control fields, transmitted at runtime together
+with the protected data: Length, Counter, CRC, Data ID (see [PRS_E2E_00908]).⌋
+[PRS_E2E_00908] E2E Profile 8m mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈
+Control field
+Description
+Length
+32 bits, to support dynamic-size data.
+Counter
+32 bits.
+CRC
+32 bits, polynomial in normal form 0x1F4ACFB13, provided by
+CRC library.
+Note: This CRC polynomial is different from the CRC polynomials
+used by FlexRay, CAN and LIN and TCPIP.
+Data ID
+32 bits, unique system-wide.
+Message Type
+2-bits, request (0) vs. response (1).
+Message Result
+2-bits, OK (0) vs. error (1) - fixed to OK (0) for Message Type
+‘request’.
+Source ID
+28-bits, unique system-wide.
+⌋
+For details of CRC calculation, the usage of start values and XOR values see
+SWS_CRCLibrary[3].
+The specification of the profile uses the following placeholders:
+219 of 3
+--- PRS 6.19 Specification of E2E Profile 44m (p.223) ---
+E2E Protocol Specification
+AUTOSAR FO R25-11
+6.18.6
+Error Response Example
+The result data of an E2E_P08mProtect() call with short data length (length
+24 bytes, means 4 actual data bytes), offset = 0, counter = 0, Source ID =
+0x0123456, Message Type = STD_MESSAGETYPE_RESPONSE, Message Result
+= STD_MESSAGERESULT_ERROR is depicted in Table 6.90.
+Byte
+0
+1
+2
+3
+4
+5
+6
+7
+Data
+0xe0
+0xd2
+0x45
+0x15
+0x00
+0x00
+0x00
+0x18
+Field
+CRC
+Length
+Byte
+8
+9
+10
+11
+12
+13
+14
+15
+Data
+0x00
+0x00
+0x00
+0x00
+0x0a
+0x0b
+0x0c
+0x0d
+Field
+Counter
+DataID
+Byte
+16
+17
+18
+19
+20
+21
+22
+23
+Data
+0x50
+0x12
+0x34
+0x56
+0x00
+0x00
+0x00
+0x00
+Field
+Message Type, Message Result, Source ID
+Data
+Table 6.90:
+E2E Profile 8m example short - normal response (Message Type =
+STD_MESSAGETYPE_RESPONSE; Message Result = STD_MESSAGERESULT_OK)
+6.19
+Specification of E2E Profile 44m
+[PRS_E2E_01155]
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈Profile 44m shall provide the following control fields, transmitted at runtime together
+with the protected data: Length, Counter, CRC, Data ID, Source ID, Message Type,
+Message Result (see [PRS_E2E_00910]).⌋
+[PRS_E2E_00910] E2E Profile 44m mechanisms
+Upstream requirements: RS_E2E_08529, RS_E2E_08530, RS_E2E_08533
+⌈
+Control field
+Description
+Length
+16 bits, to support dynamic-size data.
+Counter
+16 bits.
+CRC
+32 bits, polynomial in normal form 0x1F4ACFB13, pro-
+vided by CRC library.
+Note: This CRC polynomial is different from the CRC-
+polynomials used by FlexRay, CAN and LIN and TCP/IP.
+Data ID
+32 bits, unique system-wide.
+Message Type
+2-bits, request (0) vs. response (1).
+Message Result

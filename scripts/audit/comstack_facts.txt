@@ -1,0 +1,2821 @@
+=== LAYERED ARCHITECTURE: COMMUNICATION STACK SLIDES (p.39-67) ===
+
+--- p.39 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+49
+Architecture – Content of Software Layers
+Communication Services – General
+The Communication Services are a group of
+modules for vehicle network communication (CAN,
+LIN, FlexRay and Ethernet). They interface with
+the communication drivers via the communication
+hardware abstraction.
+Task:
+Provide a uniform interface to the vehicle network for
+communication.
+Provide uniform services for network management
+Provide uniform interface to the vehicle network for
+diagnostic communication
+Hide protocol and message properties from the
+application.
+Properties:
+Implementation: µC and ECU HW independent, partly
+dependent on bus type
+Upper Interface: µC, ECU hardware and bus type
+independent
+The communication services will be detailed for each
+relevant vehicle network system on the following
+pages.
+Example:
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Services
+Application Layer
+
+--- p.40 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+50
+Architecture – Content of Software Layers
+Communication Stack – CAN
+The CAN Communication Services are a group of
+modules for vehicle network communication with the
+communication system CAN.
+Task:
+➢Provide a uniform interface to the CAN network.
+Hide protocol and message properties from the
+application.
+The CAN Communication Stack supports:
+➢Classic CAN communication (CAN 2.0)
+➢CAN FD communication, if supported by hardware
+➢CAN XL communication, if supported by hardware
+Example:
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+I/O
+Drivers
+Application Layer
+I/O Drivers
+Communication Services
+Communication Drivers
+
+--- p.41 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+51
+Architecture – Content of Software Layers
+Communication Stack – CAN
+Properties:
+➢Implementation: µC and ECU HW independent, partly
+dependent on CAN.
+➢AUTOSAR COM, Generic NM (Network Management)
+Interface and Diagnostic Communication Manager are the
+same for all vehicle network systems and exist as one
+instance per ECU.
+➢Generic NM Interface contains only a dispatcher. No
+further functionality is included. In case of gateway ECUs it
+can also include the NM coordinator functionality which
+allows to synchronize multiple different networks (of the
+same or different types) to synchronously wake them up or
+shut them down.
+➢CAN NM is specific for CAN networks and will be
+instantiated per CAN vehicle network system.
+➢The communication system specific Can State Manager
+handles the communication system dependent Start-up
+and Shutdown features. Furthermore it controls the
+different options of COM to send PDUs and to monitor
+signal timeouts.
+page id: bbnnh
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+
+--- p.42 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+52
+Architecture – Content of Software Layers
+Communication Stack – Ethernet/CAN XL
+CAN XL supports to directly tunnel IEEE 802.3
+Ethernet frames for participation of IP
+communication.
+Task:
+➢Provide vehicle wide communication with same
+semantic used everywhere regardless physical
+connection (CAN XL / Ethernet) or communication
+paradigm (Signal- and Service-based
+communication).
+Example:
+I/O Drivers
+Communication Services
+Communication Drivers
+Communication Hardware Abstraction
+TCP/IP Communication Services
+Socket Adaptor
+Handler / Driver
+µC
+DIO Driver
+Ethernet Interface
+IPDU Multiplexer
+PDU Router
+Secure Onboard
+Communication
+Diagnostic
+Com. Manager
+AUTOSAR
+COM
+
+--- p.43 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+53
+Architecture – Content of Software Layers
+Communication Stack Extension – CAN XL
+Properties:
+➢CAN XL is an absolute superset to CAN, i.e. a CAN stack
+which supports CAN XL can serve both a CAN and a CAN
+XL bus.
+➢CanIf, CanTrcvDrv and CanDrv are the only modules
+which need extensions to serve CAN XL communication.
+➢The properties of the communication stack CAN are also
+true for CAN with CAN XL functionality.
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+I/O
+Drivers
+Application Layer
+page id: bbnxp
+
+--- p.44 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+54
+Architecture – Content of Software Layers
+Communication Stack Extension – J1939
+The J1939 Communication Services extend the plain CAN
+communication stack for vehicle network communication in
+heavy duty vehicles.
+Task:
+➢Provide the protocol services required by J1939. Hide
+protocol and message properties from the application where
+not required.
+Please Note:
+➢There are two transport protocol modules in the CAN stack
+(CanTp and J1939Tp) which can be used alternatively or in
+parallel on different channels:. They are used as follows:
+◼CanTp: ISO Diagnostics (DCM), large PDU transport
+on standard CAN bus
+◼J1939Tp: J1939 Diagnostics, large PDU transport on
+J1939 driven CAN bus
+Example:
+I/O Drivers
+Communication Services
+Communication Drivers
+Communication Hardware Abstraction
+CAN Driver
+Driver for ext.
+CAN ASIC
+SPIHandler
+Driver
+µC
+SPI
+CAN
+
+--- p.45 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+55
+Architecture – Content of Software Layers
+Communication Stack Extension – J1939
+Properties:
+➢Implementation: µC and ECU HW independent, based on
+CAN.
+➢AUTOSAR COM, Generic NM (Network Management)
+Interface and Diagnostic Communication Manager are the
+same for all vehicle network systems and exist as one
+instance per ECU.
+➢Supports dynamic frame identifiers that are not known at
+configuration time.
+➢J1939 network management handles assignment of unique
+addresses to each ECU but does not support
+sleep/wakeup handling and related concepts like partial
+networking.
+➢Provides J1939 diagnostics and request handling.
+➢Provides support for Functional Safety per SAE J1939-76,
+including initialization, Safety Data Group (SDG)
+Operations, Safety Header/Data Message processing
+using PROFILE_J1939_76 E2E Transformer, and Error
+Management between producer and consumer Application
+SWCs.
+page id: bbjfb
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+
+--- p.46 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+56
+Architecture – Content of Software Layers
+Communication Stack – LIN
+The LIN Communication Services are a group of modules for vehicle
+network communication with the communication system LIN.
+Task:
+Provide a uniform interface to the LIN network. Hide protocol and
+message properties from the application.
+Properties:
+The LIN Communication Services contain:
+➢ An ISO 17987 compliant communication stack with
+◼Schedule table manager to handle requests to switch to other
+schedule tables (for LIN master nodes)
+◼Communication handling of different LIN frame types
+◼Transport protocol, used for diagnostics
+◼A WakeUp and Sleep Interface
+➢ An underlying LIN Driver:
+◼Implementing LIN protocol and accessing the specific hardware
+◼Supporting both simple UART and complex frame based LIN
+hardware
+Example:
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+
+--- p.47 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+57
+Architecture – Content of Software Layers
+Communication Stack – LIN
+Note: Integration of LIN into AUTOSAR:
+➢LIN Interface controls the WakeUp/Sleep API
+and allows the slaves to keep the bus awake
+(decentralized approach).
+➢The communication system specific LIN State
+Manager handles the communication
+dependent Start-up and Shutdown features.
+Furthermore it controls the communication
+mode requests from the Communication
+Manager. The LIN State Manager also
+controls the I-PDU groups by interfacing
+COM.
+➢When sending a LIN frame, the LIN Interface
+requests the data for the frame (I-PDU) from
+the PDU Router at the point in time when it
+requires the data (i.e. right before sending
+the LIN frame).
+page id: 66766
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+
+--- p.48 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+58
+Architecture – Content of Software Layers
+Communication Stack – FlexRay
+The FlexRay Communication Services are a group
+of modules for vehicle network communication with
+the communication system FlexRay.
+Task:
+➢Provide a uniform interface to the FlexRay network.
+Hide protocol and message properties from the
+application.
+Please Note:
+➢There are two transport protocol modules in the
+FlexRay stack which can be used alternatively
+◼FrTp: FlexRay ISO Transport Layer
+◼FrArTp: FlexRay AUTOSAR Transport Layer,
+provides bus compatibility to AUTOSAR R3.x
+Example:
+page id: ki890
+I/O Drivers
+Communication Services
+Communication Hardware Abstraction
+Communication Drivers
+FlexRay
+NM
+FlexRay Transport
+Protocol
+Host µC
+Internal FlexRay Controller
+Data lines
+External
+FlexRay Controller
+
+--- p.49 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+59
+Architecture – Content of Software Layers
+Communication Stack – FlexRay
+Properties:
+➢Implementation: µC and ECU HW independent, partly
+dependent on FlexRay.
+➢AUTOSAR COM, Generic NM Interface and Diagnostic
+Communication Manager are the same for all vehicle
+network systems and exist as one instance per ECU.
+➢Generic NM Interface contains only a dispatcher. No further
+functionality is included. In case of gateway ECUs, it is
+replaced by the NM Coordinator which in addition provides
+the functionality to synchronize multiple different networks
+(of the same or different types) to synchronously wake
+them up or shut them down.
+➢FlexRay NM is specific for FlexRay networks and is
+instantiated per FlexRay vehicle network system.
+➢The communication system specific FlexRay State
+Manager handles the communication system dependent
+Start-up and Shutdown features. Furthermore it controls
+the different options of COM to send PDUs and to monitor
+signal timeouts.
+page id: 42432
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+
+--- p.50 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+60
+Architecture – Content of Software Layers
+Communication Stack – TCP/IP
+The TCP/IP Communication Services are a
+group of modules for vehicle network
+communication with the communication
+system TCP/IP.
+Task:
+➢Provide a uniform interface to the TCP/IP
+network. Hide protocol and message
+properties from the application.
+page id: 44566
+Example:
+I/O Drivers
+Communication Services
+Communication Drivers
+Communication Hardware Abstraction
+Ethernet Driver
+TCP/IP Communication Services
+Socket Adaptor
+Handler / Driver
+UDP NM
+µC
+MII
+Ethernet
+External
+Ethernet Controller
+DIO Driver
+Generic NM
+Interface
+Ethernet
+
+--- p.51 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+61
+Architecture – Content of Software Layers
+Communication Stack – TCP/IP
+Properties:
+➢The TcpIp module implements the main protocols of
+the TCP/IP protocol family (TCP, UDP, IPv4, IPv6,
+ARP, ICMP, DHCP) and provides dynamic, socket
+based communication via Ethernet.
+➢The Socket Adaptor module (SoAd) is the sole upper
+layer module of the TcpIp module.
+page id: qqeet
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+Application Layer
+
+--- p.52 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+62
+Architecture – Content of Software Layers
+Communication Stack – Firewall
+The firewall module protects the AUTOSAR stack from malicious
+messages by inspecting network packets and filtering them based
+on a pre-defined ruleset.
+The firewall supports network packet inspection on 3 different levels
+➢Stateless packet inspection
+➢Stateful packet inspection
+➢Deep packet inspection
+The firewall is connected to the IdsM module to raise security events in
+the case of unexpected network packets
+page id: 95345
+Example:
+I/O Drivers
+Communication Drivers
+Communication Hardware Abstraction
+Ethernet Driver
+Handler / Driver
+µC
+MII
+Ethernet
+External
+Ethernet Controller
+DIO Driver
+Ethernet Interface
+Ethernet Switch Driver
+Ethernet Transceiver Driver
+Microcontroller (µC)
+RTE
+Communi-
+
+--- p.53 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+63
+Architecture – Content of Software Layers
+Communication Stack – DDS
+The Data Distribution Services is a module
+for data-oriented and service-oriented
+vehicle network communication.
+Task:
+➢Provide the DDS standard interfaces.
+The DDS module supports:
+➢Signal Base Publisher/Subscriber
+communication path
+➢QoS handling
+➢Full static configuration
+page id: 4dd66
+Example:
+I/O Drivers
+Communication Services
+Communication Drivers
+Communication Hardware Abstraction
+Ethernet Driver
+TCP/IP Communication Services
+Socket Adaptor
+Handler / Driver
+UDP NM
+µC
+MII
+Ethernet
+External
+Ethernet Controller
+DIO Driver
+Generic NM
+
+--- p.54 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+64
+Architecture – Content of Software Layers
+Communication Stack – DDS
+Properties:
+➢The DDS module supports the key features of the
+Object Management Group (OMG) DDS standard,
+including SPDP and SEDP discovery protocols, the
+extended SOA relying on DDS-RPC and Service
+Discovery compliant with AUTOSAR AP.
+➢The Socket Adaptor module (SoAd) is the sole module
+able to handle the DDS-PDUs by means of the PDU
+Router (PduR).
+➢The DDS module provides E2E features and security
+services itself.
+page id: 4dd68
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+Application Layer
+
+--- p.55 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+65
+Architecture – Content of Software Layers
+Communication Stack - ChrgM
+The Charging Manager (ChrgM) belongs to Communication
+Services of the AUTOSAR Layered Architecture.
+Task:
+•
+ChrgM controls the charging process between the EV
+and the EVSE as per ISO 15118-2.
+•
+ChrgM communicates with different BSW modules
+such as the PduR,  SoAd, Csm, KeyM, BswM, to
+enable the charging process.
+•
+Provides ports which can be used by the SWCs which
+implement the  application part of charging process.
+•
+Provides V2GTP communication protocol
+•
+Provides EXI encoding & decoding of messages
+•
+ChrgM provides error handling mechanism and timers
+for managing communication between EV and EVSE.
+ChrgM consists of two submodules: V2GTP and EXI.
+•
+V2GTP (vehicle to grid standard protocol): this
+submodule formats  data into a PDU.
+•
+EXI (efficient XML interchange): this submodule
+converts data into  byte streams as per the W3C1.0
+recommendation.
+
+--- p.56 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+66
+Architecture – Content of Software Layers
+Communication Stack – General
+General communication stack properties:
+➢A signal gateway is part of AUTOSAR COM to route
+signals.
+➢PDU based Gateway is part of PDU router.
+➢IPDU multiplexing provides the possibility to add
+information to enable the multiplexing of I-PDUs (different
+contents but same IDs on the bus).
+➢Multi I-PDU to container mapping provides the possibility
+to combine several I-PDUs into one larger (container-)I-
+PDU to be transmitted in one (bus specific) frame.
+➢Upper Interface: µC, ECU hardware and network type
+independent.
+➢For refinement of GW architecture please refer to
+“Example Communication”
+page id: bbnnq
+Microcontroller (µC)
+RTE
+Communi-
+cation
+Drivers
+Communi-
+cation
+Services
+COM HW
+Abstr.
+Application Layer
+
+--- p.57 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+67
+Architecture – Content of Software Layers
+Off-board Communication Stack – European Vehicle-2-X
+The European Vehicle-2-X Communication Services
+are a group of modules for Vehicle-to-X
+communication via an ad-hoc wireless network.
+➢
+Facilities: implement the functionality for reception and transmission
+of standardized V2X messages, build the interface for vehicle
+specific SW-Cs
+➢
+Basic Transport Protocol = Layer 4
+➢
+Geo-Networking = Layer 3 (Addressing based on geographic areas,
+the respective Ethernet frames have their own Ether-Type)
+➢
+V2X Management: manages cross-layer functionality (like dynamic
+congestion control, security, position and time)
+➢
+V2X Data Manager: manages the receiving and transformation of
+V2X messages and sends them through RTE to SW-Cs or via
+SOME/IP
+Task:
+➢Provide a uniform interface to the Wireless Ethernet
+network. Hide protocol and message properties from
+the application.
+Microcontroller (µC)
+Wireless
+Comm.Drivers
+Wireless
+Comm. HwA
+
+--- p.58 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+68
+Communication
+Drivers
+Architecture – Content of Software Layers
+Off-board Communication Stack – Chinese Vehicle-2-X
+The Chinese Vehicle-2-X Communication Services are
+a group of modules based on cellular based V2X
+technology following Chinese V2X standards.
+➢
+Message: implement the functionality for reception and transmission
+of standardized Chinese V2X message, build the interface for vehicle
+specific SW-Cs; implement management functionalities related to
+Message Layer(sending frequency, Position and Time,  message
+Identifiers)
+➢
+Security: implement the functionality of message encapsulation,
+decapsulation and pseudonym management
+➢
+Network: message reception and transmission,Layer-2 IDs settings,
+etc.
+➢
+Management: manage cross-Layer functionality(such as Dedicated
+Service Advertisement, etc.)
+Task:
+➢Provide a uniform interface to the cellular based
+V2X network. Hide protocol and message
+properties from the application.
+Microcontroller (µC)
+Wireless
+Comm.Drivers
+Wireless
+
+--- p.59 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+69
+Architecture – Content of Software Layers
+Services: Memory Services
+The Memory Services consist of one module,
+the NVRAM Manager. It is responsible for
+the management of non volatile data
+(read/write from different memory drivers).
+Task: Provide non volatile data to the
+application in a uniform way. Abstract from
+memory locations and properties. Provide
+mechanisms for non volatile data
+management like saving, loading, checksum
+protection and verification, reliable storage
+etc.
+Properties:
+Implementation: µC and ECU hardware
+independent, highly configurable
+Upper Interface: µC and ECU hardware
+independent specified and implemented
+according to AUTOSAR
+(AUTOSAR interface)
+Example:
+Microcontroller (µC)
+RTE
+Memory
+Services
+Application Layer
+Memory Services
+NVRAM Manager
+page id: 9ddff
+
+--- p.60 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+70
+Architecture – Content of Software Layers
+Services: System Services
+The System Services are a group of modules and
+functions which can be used by modules of all
+layers. Examples are Real Time Operating System
+(which includes timer services) and Error Manager.
+Some of these services are:
+➢µC dependent (like OS), and may support special µC
+capabilities (like Time Service),
+➢partly ECU hardware and application dependent (like ECU
+State Manager) or
+➢hardware and µC independent.
+Task:
+Provide basic services for application and
+basic software modules.
+Properties:
+Implementation: partly µC, ECU hardware and
+application specific
+Upper Interface: µC and ECU hardware independent
+Example:
+Microcontroller (µC)
+RTE
+System Services
+Application Layer
+System Services
+Function Inhibition
+Manager (FiM)
+Watchdog Manager
+(WdgM)
+Default Error Tracer
+
+--- p.61 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+71
+Architecture – Content of Software Layers
+Error Handling, Reporting and Diagnostic
+page id: 3edfg
+There are dedicated modules for different aspects
+of error handling in AUTOSAR. E.g.:
+➢The Diagnostic Event Manager is responsible
+for processing and storing diagnostic events
+(errors) and associated FreezeFrame data.
+➢The module Diagnostic Log and Trace
+supports logging and tracing of applications. It
+collects user defined log messages and converts
+them into a standardized format.
+Microcontroller (µC)
+Micro-
+controller
+Drivers
+RTE
+Onboard
+Dev. Abstr.
+System Services
+Communi-
+cation
+Services
+Application Layer
+System Services
+Microcontroller
+AUTOSAR Runtime Environment (RTE)
+Microcontroller Drivers
+Onboard Device
+Abstraction
+
+--- p.62 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+72
+Architecture – Content of Software Layers
+Application Layer: Sensor/Actuator Software Components
+The Sensor/Actuator AUTOSAR Software
+Component is a specific type of AUTOSAR
+Software Component for sensor evaluation
+and actuator control. Though not belonging
+to the AUTOSAR Basic Software, it is
+described here due to its strong relationship
+to local signals. It has been decided to locate
+the Sensor/Actuator SW Components above
+the RTE for integration reasons
+(standardized interface implementation and
+interface description). Because of their
+strong interaction with raw local signals,
+relocatability is restricted.
+Task:
+Provide an abstraction from the specific
+physical properties of hardware sensors and
+actuators, which are connected to an ECU.
+Properties:
+Implementation: µC and ECU HW independent,
+sensor and actuator dependent
+Example:
+Microcontroller (µC)
+RTE
+Application Layer
+Application Layer
+Actuator
+Software
+Component
+
+--- p.63 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+73
+Table of contents
+1. Architecture
+1. Overview of Software Layers
+2. Content of Software Layers
+3. Content of Software Layers in Multi-Core Systems
+4. Content of Software Layers in Mixed-Critical Systems
+5. Overview of Modules
+6. Interfaces: General Rules
+7. Interfaces: Interaction of Layers
+8. Overview of CP Software Clusters
+2. Configuration
+3. Integration and Runtime Aspects
+page id: toc01
+
+--- p.64 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+74
+ECU
+core 1:
+core 0:
+partition 0:
+partition 1:
+Architecture – Content of Software Layers
+Example of a Layered Software Architecture for Multi-Core Microcontroller
+Microcontroller (µC)
+page id: w111b
+Example: an ECU with a two core microcontroller
+Micro-
+controller
+Drivers
+(e.g. MCU,
+Core test,
+GPT)
+Memory
+Drivers
+(e.g. Flash,
+RAM test,
+EEPROM)
+Memory HW
+Abstraction
+Onboard Dev.
+Abstraction
+Memory
+Services
+System Services
+Complex Drivers
+Application Layer
+
+--- p.65 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+75
+ECU
+core 1:
+core 0:
+partition 0:
+partition 1:
+Architecture – Content of Software Layers
+Detailed View of Distributed BSW Modules
+page id: w111e
+Example: an ECU with a two core microcontroller
+➢BSW modules can be distributed across
+several partitions and cores. All partitions
+share the same code.
+➢Modules can either be completely identical on
+each partition, as shown for the DIO driver out
+of I/O stack in the figure.
+➢As an alternative, they can use core-
+dependent branching to realize different
+behavior. Com service and PWM driver use
+master-satellite communication for processing
+a call to the master from the according
+satellites.
+◼The communication between master and
+satellite is not standardized. For example,
+it can be based on functions provided by
+the BSW scheduler or on shared memory.
+➢The arrows indicate which components are
+involved in the handling of a service call,
+depending on the approach to distribution and
+on the origin of the call.
+Microcontroller (µC)
+
+--- p.66 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+76
+Architecture – Content of Software Layers
+Overview of BSW Modules, OS, BswM and EcuM on Multiple Partitions
+ECU
+core 1:
+core 0:
+Microcontroller (µC)
+partition 0:
+partition 1:
+partition 2:
+partition 3:
+partition 4:
+Application Layer
+RTE
+OS
+EcuM
+BswM
+BswM
+BswM
+BswM
+OS
+EcuM
+BswM
+➢Basic Software Mode Manager (BswM) in every partition that runs BSW modules
+◼all these partitions are trusted
+➢One EcuM per core (each in a trusted partition)
+➢EcuM on that core that gets started via the boot-loader is the master EcuM
+◼Master EcuM starts all Satellite EcuMs
+Other
+BSW
+modules
+
+--- p.67 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+77
+Microcontroller
+Architecture – Content of Software Layers
+Scope: Multi-Core System Services
+core 0:
+System Services
+Function Inhibition
+Manager
+…
+Default Error Tracer
+Diagnostic Event
+Manager
+Communication
+Manager
+ECU State Manager
+Core 0
+core 1:
+System Services
+AUTOSAR OS
+ECU state
+management Core 1
+AUTOSAR OS
+IOC
+Inter OsApplication
+communication
+IOC
+Inter OsApplication
+communication
+➢The IOC, as shown in the figure, provides communication
+services which can be accessed by clients which need
+to communicate across OS-Application boundaries on
+
+--- p.68 ---
+5acXjzUk
+R25-11
+Document ID 53:
+AUTOSAR_CP_EXP_LayeredSoftwareArchitecture
+78
+Table of contents
+1. Architecture
+1. Overview of Software Layers
+2. Content of Software Layers
+3. Content of Software Layers in Multi-Core Systems
+4. Content of Software Layers in Mixed-Critical Systems
+5. Overview of Modules
+6. Interfaces: General Rules
+7. Interfaces: Interaction of Layers
+8. Overview of CP Software Clusters
+2. Configuration
+3. Integration and Runtime Aspects
+page id: toc01
+
+
+============================================================
+COM | AUTOSAR_CP_SWS_COM.pdf | R24-11 | 242 pages
+============================================================
+
+[SECTION] 7.11 Error Classification (p.87-88)
+--- p.87 ---
+Specification of Communication
+AUTOSAR CP R24-11
+1. copy all gated signals from the source to the target I-PDUs
+2. evaluate the TMC of all gated signals
+3. evaluate the TMS for the target I-PDUs
+⌋
+See also Figure 7.1.
+In the case, that a target I-PDU contains gated signals with ComTransferProperty
+TRIGGERED that are newly received, the sending may be performed in either Com_-
+MainFunctionTx or Com_MainFunctionRouteSignals.
+[SWS_Com_00539]
+Upstream requirements: SRS_GTW_06055
+⌈The AUTOSAR COM module shall sent out an I-PDU at most once while one call to
+Com_MainFunctionRouteSignals.⌋
+7.11
+Error Classification
+Section "Error Handling" of the document [5] "General Specification of Basic Software
+Modules" describes the error handling of the Basic Software in detail. Above all, it
+constitutes a classification scheme consisting of five error types which may occur in
+BSW modules.
+Based on this foundation, the following section specifies particular errors arranged in
+the respective subsections below.
+87 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+--- p.88 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.11.1
+Development Errors
+[SWS_Com_91014] Definiton of development errors in module Com
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00414
+⌈
+Type of error
+Related error code
+Error value
+API service called with wrong parameter
+COM_E_PARAM
+0x01
+Error code if any API service (except Com_Get
+Status, Com_GetVersionInfo, Com_MainFunction
+Rx, Com_MainFunctionTx and Com_Main
+FunctionRouteSignals) is called before the
+AUTOSAR COM module was initialized with Com_
+Init or after a call to Com_DeInit
+COM_E_UNINIT
+0x02
+NULL pointer checking
+COM_E_PARAM_POINTER
+0x03
+Invalid configuration set selection
+COM_E_INIT_FAILED
+0x04
+⌋
+7.11.2
+Runtime Errors
+[SWS_Com_91015] Definiton of runtime errors in module Com
+Upstream requirements: SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Transmission request was skipped
+COM_E_SKIPPED_TRANSMISSION
+0x05
+⌋
+7.11.3
+Production Errors
+There are no production errors.
+7.11.4
+Extended Production Errors
+There are no extended production errors.
+88 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+
+[SECTION] 7.11.1 Development Errors (p.88-88)
+--- p.88 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.11.1
+Development Errors
+[SWS_Com_91014] Definiton of development errors in module Com
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00414
+⌈
+Type of error
+Related error code
+Error value
+API service called with wrong parameter
+COM_E_PARAM
+0x01
+Error code if any API service (except Com_Get
+Status, Com_GetVersionInfo, Com_MainFunction
+Rx, Com_MainFunctionTx and Com_Main
+FunctionRouteSignals) is called before the
+AUTOSAR COM module was initialized with Com_
+Init or after a call to Com_DeInit
+COM_E_UNINIT
+0x02
+NULL pointer checking
+COM_E_PARAM_POINTER
+0x03
+Invalid configuration set selection
+COM_E_INIT_FAILED
+0x04
+⌋
+7.11.2
+Runtime Errors
+[SWS_Com_91015] Definiton of runtime errors in module Com
+Upstream requirements: SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Transmission request was skipped
+COM_E_SKIPPED_TRANSMISSION
+0x05
+⌋
+7.11.3
+Production Errors
+There are no production errors.
+7.11.4
+Extended Production Errors
+There are no extended production errors.
+88 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+
+[SECTION] 7.11.2 Runtime Errors (p.88-88)
+--- p.88 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.11.1
+Development Errors
+[SWS_Com_91014] Definiton of development errors in module Com
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00414
+⌈
+Type of error
+Related error code
+Error value
+API service called with wrong parameter
+COM_E_PARAM
+0x01
+Error code if any API service (except Com_Get
+Status, Com_GetVersionInfo, Com_MainFunction
+Rx, Com_MainFunctionTx and Com_Main
+FunctionRouteSignals) is called before the
+AUTOSAR COM module was initialized with Com_
+Init or after a call to Com_DeInit
+COM_E_UNINIT
+0x02
+NULL pointer checking
+COM_E_PARAM_POINTER
+0x03
+Invalid configuration set selection
+COM_E_INIT_FAILED
+0x04
+⌋
+7.11.2
+Runtime Errors
+[SWS_Com_91015] Definiton of runtime errors in module Com
+Upstream requirements: SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Transmission request was skipped
+COM_E_SKIPPED_TRANSMISSION
+0x05
+⌋
+7.11.3
+Production Errors
+There are no production errors.
+7.11.4
+Extended Production Errors
+There are no extended production errors.
+88 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+
+[SECTION] 7.11.3 Production Errors (p.88-88)
+--- p.88 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.11.1
+Development Errors
+[SWS_Com_91014] Definiton of development errors in module Com
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00414
+⌈
+Type of error
+Related error code
+Error value
+API service called with wrong parameter
+COM_E_PARAM
+0x01
+Error code if any API service (except Com_Get
+Status, Com_GetVersionInfo, Com_MainFunction
+Rx, Com_MainFunctionTx and Com_Main
+FunctionRouteSignals) is called before the
+AUTOSAR COM module was initialized with Com_
+Init or after a call to Com_DeInit
+COM_E_UNINIT
+0x02
+NULL pointer checking
+COM_E_PARAM_POINTER
+0x03
+Invalid configuration set selection
+COM_E_INIT_FAILED
+0x04
+⌋
+7.11.2
+Runtime Errors
+[SWS_Com_91015] Definiton of runtime errors in module Com
+Upstream requirements: SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Transmission request was skipped
+COM_E_SKIPPED_TRANSMISSION
+0x05
+⌋
+7.11.3
+Production Errors
+There are no production errors.
+7.11.4
+Extended Production Errors
+There are no extended production errors.
+88 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+
+[SECTION] 7.11.4 Extended Production Errors (p.88-89)
+--- p.88 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.11.1
+Development Errors
+[SWS_Com_91014] Definiton of development errors in module Com
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00414
+⌈
+Type of error
+Related error code
+Error value
+API service called with wrong parameter
+COM_E_PARAM
+0x01
+Error code if any API service (except Com_Get
+Status, Com_GetVersionInfo, Com_MainFunction
+Rx, Com_MainFunctionTx and Com_Main
+FunctionRouteSignals) is called before the
+AUTOSAR COM module was initialized with Com_
+Init or after a call to Com_DeInit
+COM_E_UNINIT
+0x02
+NULL pointer checking
+COM_E_PARAM_POINTER
+0x03
+Invalid configuration set selection
+COM_E_INIT_FAILED
+0x04
+⌋
+7.11.2
+Runtime Errors
+[SWS_Com_91015] Definiton of runtime errors in module Com
+Upstream requirements: SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Transmission request was skipped
+COM_E_SKIPPED_TRANSMISSION
+0x05
+⌋
+7.11.3
+Production Errors
+There are no production errors.
+7.11.4
+Extended Production Errors
+There are no extended production errors.
+88 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+--- p.89 ---
+Specification of Communication
+AUTOSAR CP R24-11
+7.12
+AUTOSAR COM Module’s Interaction Model
+This chapter corresponds to the chapter Functional Model of Interaction Layer of [3].
+The following figures illustrate the behavior of the Interaction layer for external reception
+and external transmission. The complete functionality is shown but it depends on the
+configuration what parts are present / used in a concrete implementation.
+[SWS_Com_00396]
+Upstream requirements: SRS_Com_02037
+⌈A received signal or signal group can be configured for various processing steps. The
+AUTOSAR COM module shall execute the configured processing steps in the following
+order:
+1. reset reception deadline monitoring timer for I-PDU based monitoring
+2. check update-bits
+3. endianness conversion and sign extension
+4. data invalidation
+5. reception filtering
+6. reset reception deadline monitoring timer for signal based monitoring
+7. notification
+⌋
+[SWS_Com_00744]
+Upstream requirements: SRS_Com_02089
+⌈In case both ComRxDataTimeoutAction and <ComUser_CbkRxTOut> is config-
+ured for a ComSignal or a ComSignalGroup, the AUTOSAR COM module shall first
+call the configured ComRxDataTimeoutAction and then call the configured <Co-
+mUser_CbkRxTOut>.⌋
+89 of 242
+Document ID 15: AUTOSAR_CP_SWS_COM
+
+[API FUNCTIONS & TYPES in COM]
+  p.97 8.1 Imported types | SWS_Com_00609 | ID=- | - | -
+  p.97 8.2 Type definitions | SWS_Com_00609 | ID=- | - | -
+  p.97 8.2.1 Com_StatusType | SWS_Com_00609 | ID=- | - | -
+  p.98 8.2.2 Com_SignalIdType | SWS_Com_00820 | ID=- | - | -
+  p.98 8.2.3 Com_SignalGroupIdType | SWS_Com_00820 | ID=- | - | -
+  p.99 8.2.4 Com_IpduGroupIdType | SWS_Com_00822 | ID=- | - | -
+  p.99 8.2.5 Com_ConfigType | SWS_Com_00822 | ID=- | - | -
+  p.99 8.3 Function definitions | SWS_Com_00822 | ID=- | - | -
+  p.100 8.3.1 Return Codes | SWS_Com_00865 | ID=- | - | -
+  p.101 8.3.2 Start-Up and Control Services | SWS_Com_00432 | ID=- | - | -
+  p.106 8.3.3 Communication Services | SWS_Com_00426 | ID=- | - | -
+  p.126 8.4 Callback Functions and Notifications | SWS_Com_00001 | ID=- | - | -
+  p.126 8.4.1 Com_TriggerTransmit | SWS_Com_00001 | ID=- | - | -
+  p.127 8.4.2 Com_RxIndication | SWS_Com_00884 | ID=- | - | -
+  p.128 8.4.3 Com_TpRxIndication | SWS_Com_00650 | ID=- | - | -
+  p.129 8.4.4 Com_TxConfirmation | SWS_Com_00124 | ID=- | - | -
+  p.129 8.4.5 Com_TpTxConfirmation | SWS_Com_00124 | ID=- | - | -
+  p.130 8.4.6 Com_StartOfReception | SWS_Com_00691 | ID=- | - | -
+  p.132 8.4.7 Com_CopyRxData | SWS_Com_00874 | ID=- | - | -
+  p.133 8.4.8 Com_CopyTxData | SWS_Com_00782 | ID=- | - | -
+  p.134 8.5 Scheduled functions | SWS_Com_00783 | ID=- | - | -
+  p.134 8.5.1 Com_MainFunctionRx | SWS_Com_00783 | ID=- | - | -
+  p.135 8.5.2 Com_MainFunctionTx | SWS_Com_00664 | ID=- | - | -
+  p.136 8.5.3 Com_MainFunctionRouteSignals | SWS_Com_00400 | ID=- | - | -
+  p.136 8.6 Expected interfaces | SWS_Com_00400 | ID=- | - | -
+  p.136 8.6.1 Mandatory interfaces | SWS_Com_00400 | ID=- | - | -
+  p.137 8.6.2 Optional interfaces | SWS_Com_00669 | ID=- | - | -
+  p.138 8.6.3 Configurable interfaces | SWS_Com_91016 | ID=- | - | -
+
+[CONTAINERS in COM Ch.10]
+  p.149 10.2 Containers and configuration parameters
+  p.149 10.2.1 Configuration of the AUTOSAR COM Module
+  p.151 10.2.2 Com
+  p.152 10.2.3 ComGeneral
+  p.158 10.2.4 ComSecurityEventRefs
+  p.159 10.2.5 ComConfig
+  p.160 10.2.6 ComMainFunctionRx
+  p.162 10.2.7 ComMainFunctionTx
+  p.164 10.2.8 ComMainFunctionRouteSignals
+  p.166 10.2.9 ComFilter
+  p.171 10.2.10 ComIPdu
+  p.179 10.2.11 ComTxIPdu
+  p.182 10.2.12 ComMetaDataDefaultItem
+  p.183 10.2.13 ComIPduGroup
+  p.187 10.2.14 ComSignal
+  p.192 10.2.15 ComSignalGroup
+  p.195 10.2.16 ComGroupSignal
+  p.202 10.2.17 ComTxMode
+  p.206 10.2.18 ComTxModeTrue
+  p.206 10.2.19 ComTxModeFalse
+  p.207 10.2.20 ComGwMapping
+  p.208 10.2.21 ComGwSource
+  p.209 10.2.22 ComGwSourceDescription
+  p.210 10.2.23 ComGwDestination
+  p.210 10.2.24 ComGwDestinationDescription
+  p.213 10.2.25 ComGwSignal
+  p.214 10.2.26 ComUserModule
+  p.215 10.2.27 ComUserUriDefSet
+  p.215 10.2.28 ComUserModuleCnf
+  p.217 10.2.29 ComUserSignal
+  p.218 10.2.30 ComUserSignalGroup
+  p.220 10.2.31 ComUserCallback
+
+
+============================================================
+PDUR | AUTOSAR_CP_SWS_PDURouter.pdf | R25-11 | 159 pages
+============================================================
+
+[SECTION] 7.9 Error classification (p.71-72)
+--- p.71 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+For a lower layer CDD that requires a Communication Interface API, the PduR pro-
+vides a unique set of Communication Interface API functions PduR_<Cdd>RxIndica-
+tion and - if configured - PduR_<Cdd>TxConfirmation and PduR_<Cdd>Trigger
+Transmit, see Section 8.3.3.
+For a lower layer CDD that requires a Transport Protocol API, the PduR pro-
+vides a unique set of Transport Protocol API functions PduR_<Cdd>CopyRxData,
+PduR_<Cdd>CopyTxData,
+PduR_<Cdd>RxIndication,
+PduR_<Cdd>StartOf
+Reception and PduR_<Cdd>TxConfirmation, see Section 8.3.4.
+When an API function of the PduR is invoked from an upper layer module for a PDU that
+is transmitted or received by a lower layer CDD, the PduR invokes the corresponding
+target function of the CDD.
+To determine if a PDU is transmitted or received by a CDD, the PduR has to examine
+the origin of the references to the PDU list in the EcuC module:
+• If the source PDU of a routing path references a PDU in the PDU list that is also
+referenced by an upper layer CDD, the PDU is transmitted by the CDD.
+• If the destination PDU of a routing path references a PDU in the PDU list that is
+also referenced by an upper layer CDD, the PDU is received by the CDD.
+• If the source PDU of a routing path references a PDU in the PDU list that is also
+referenced by a lower layer CDD, the PDU is received from the CDD.
+• If the destination PDU of a routing path references a PDU in the PDU list that is
+also referenced by a lower layer CDD, the PDU is transmitted via the CDD.
+[SWS_PduR_00504]
+Upstream requirements: SRS_BSW_00310
+⌈The PduR shall use the apiServicePrefix attribute of the CDD’s vendor specific
+module definition (EcucModuleDef element) to replace the <Lo>, <Up>, and <LoTp>
+tags of the GenericComServices APIs. The CDD’s vendor specific module defini-
+tion can be indirectly accessed via the configuration parameter PduRBswModuleRef
+which references the top-level element of the concrete configuration of the CDD (i.e.,
+EcucModuleConfigurationValues element) which references the CDD’s vendor
+specific module definition (EcucModuleDef element).⌋
+7.9
+Error classification
+For details refer to the Chapter [3, General Specification of Basic Software Mod-
+ules] 7.2 “Error Handling”.
+Note that the PduR does not report production errors.
+71 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+--- p.72 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+7.9.1
+Development Errors
+[SWS_PduR_00100] Definition of development errors in module PduR
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Invalid configuration pointer
+PDUR_E_INIT_FAILED
+0x00
+API service (except PduR_GetVersionInfo) used
+without module initialization or PduR_Init called in
+any state other than PDUR_UNINIT
+PDUR_E_UNINIT
+0x01
+Invalid PDU identifier
+PDUR_E_PDU_ID_INVALID
+0x02
+If the routing table is invalid that is given to the
+PduR_EnableRouting or PduR_DisableRouting
+functions
+PDUR_E_ROUTING_PATH_GROUP_ID_INVALID
+0x08
+Null pointer has been passed as an argument
+PDUR_E_PARAM_POINTER
+0x09
+⌋
+7.9.2
+Runtime Errors
+[SWS_PDUR_00816] Definition of runtime errors in module PduR
+Upstream requirements: SRS_BSW_00385, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+TP module rejected a transmit request for a valid
+PDU identifier in case of gateway operation
+PDUR_E_TP_GW_TX_REQ_REJECTED
+0x03
+Loss of a PDU instance (buffer overrun in gateway
+operation)
+PDUR_E_PDU_INSTANCES_LOST
+0x0a
+⌋
+7.9.3
+Production Errors
+[SWS_PduR_00921]
+PDU
+Router
+shall
+report
+a
+PDUR_ROUTING_PATH_
+BUFFER_OVERFLOW.
+Upstream requirements: SRS_BSW_00458, SRS_BSW_00469, SRS_BSW_00471, SRS_BSW_
+00472
+⌈
+Diagnostic Event (Error Name)
+PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Description
+PDU Router shall report a PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Production Error to Dem when there is a change in the overall PduRBuffer occupancy.
+Failed condition
+Every PduRTxBuffer becomes occupied.
+▽
+72 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+
+[SECTION] 7.9.1 Development Errors (p.72-72)
+--- p.72 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+7.9.1
+Development Errors
+[SWS_PduR_00100] Definition of development errors in module PduR
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Invalid configuration pointer
+PDUR_E_INIT_FAILED
+0x00
+API service (except PduR_GetVersionInfo) used
+without module initialization or PduR_Init called in
+any state other than PDUR_UNINIT
+PDUR_E_UNINIT
+0x01
+Invalid PDU identifier
+PDUR_E_PDU_ID_INVALID
+0x02
+If the routing table is invalid that is given to the
+PduR_EnableRouting or PduR_DisableRouting
+functions
+PDUR_E_ROUTING_PATH_GROUP_ID_INVALID
+0x08
+Null pointer has been passed as an argument
+PDUR_E_PARAM_POINTER
+0x09
+⌋
+7.9.2
+Runtime Errors
+[SWS_PDUR_00816] Definition of runtime errors in module PduR
+Upstream requirements: SRS_BSW_00385, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+TP module rejected a transmit request for a valid
+PDU identifier in case of gateway operation
+PDUR_E_TP_GW_TX_REQ_REJECTED
+0x03
+Loss of a PDU instance (buffer overrun in gateway
+operation)
+PDUR_E_PDU_INSTANCES_LOST
+0x0a
+⌋
+7.9.3
+Production Errors
+[SWS_PduR_00921]
+PDU
+Router
+shall
+report
+a
+PDUR_ROUTING_PATH_
+BUFFER_OVERFLOW.
+Upstream requirements: SRS_BSW_00458, SRS_BSW_00469, SRS_BSW_00471, SRS_BSW_
+00472
+⌈
+Diagnostic Event (Error Name)
+PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Description
+PDU Router shall report a PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Production Error to Dem when there is a change in the overall PduRBuffer occupancy.
+Failed condition
+Every PduRTxBuffer becomes occupied.
+▽
+72 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+
+[SECTION] 7.9.2 Runtime Errors (p.72-72)
+--- p.72 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+7.9.1
+Development Errors
+[SWS_PduR_00100] Definition of development errors in module PduR
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Invalid configuration pointer
+PDUR_E_INIT_FAILED
+0x00
+API service (except PduR_GetVersionInfo) used
+without module initialization or PduR_Init called in
+any state other than PDUR_UNINIT
+PDUR_E_UNINIT
+0x01
+Invalid PDU identifier
+PDUR_E_PDU_ID_INVALID
+0x02
+If the routing table is invalid that is given to the
+PduR_EnableRouting or PduR_DisableRouting
+functions
+PDUR_E_ROUTING_PATH_GROUP_ID_INVALID
+0x08
+Null pointer has been passed as an argument
+PDUR_E_PARAM_POINTER
+0x09
+⌋
+7.9.2
+Runtime Errors
+[SWS_PDUR_00816] Definition of runtime errors in module PduR
+Upstream requirements: SRS_BSW_00385, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+TP module rejected a transmit request for a valid
+PDU identifier in case of gateway operation
+PDUR_E_TP_GW_TX_REQ_REJECTED
+0x03
+Loss of a PDU instance (buffer overrun in gateway
+operation)
+PDUR_E_PDU_INSTANCES_LOST
+0x0a
+⌋
+7.9.3
+Production Errors
+[SWS_PduR_00921]
+PDU
+Router
+shall
+report
+a
+PDUR_ROUTING_PATH_
+BUFFER_OVERFLOW.
+Upstream requirements: SRS_BSW_00458, SRS_BSW_00469, SRS_BSW_00471, SRS_BSW_
+00472
+⌈
+Diagnostic Event (Error Name)
+PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Description
+PDU Router shall report a PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Production Error to Dem when there is a change in the overall PduRBuffer occupancy.
+Failed condition
+Every PduRTxBuffer becomes occupied.
+▽
+72 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+
+[SECTION] 7.9.3 Production Errors (p.72-73)
+--- p.72 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+7.9.1
+Development Errors
+[SWS_PduR_00100] Definition of development errors in module PduR
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+Invalid configuration pointer
+PDUR_E_INIT_FAILED
+0x00
+API service (except PduR_GetVersionInfo) used
+without module initialization or PduR_Init called in
+any state other than PDUR_UNINIT
+PDUR_E_UNINIT
+0x01
+Invalid PDU identifier
+PDUR_E_PDU_ID_INVALID
+0x02
+If the routing table is invalid that is given to the
+PduR_EnableRouting or PduR_DisableRouting
+functions
+PDUR_E_ROUTING_PATH_GROUP_ID_INVALID
+0x08
+Null pointer has been passed as an argument
+PDUR_E_PARAM_POINTER
+0x09
+⌋
+7.9.2
+Runtime Errors
+[SWS_PDUR_00816] Definition of runtime errors in module PduR
+Upstream requirements: SRS_BSW_00385, SRS_BSW_00452
+⌈
+Type of error
+Related error code
+Error value
+TP module rejected a transmit request for a valid
+PDU identifier in case of gateway operation
+PDUR_E_TP_GW_TX_REQ_REJECTED
+0x03
+Loss of a PDU instance (buffer overrun in gateway
+operation)
+PDUR_E_PDU_INSTANCES_LOST
+0x0a
+⌋
+7.9.3
+Production Errors
+[SWS_PduR_00921]
+PDU
+Router
+shall
+report
+a
+PDUR_ROUTING_PATH_
+BUFFER_OVERFLOW.
+Upstream requirements: SRS_BSW_00458, SRS_BSW_00469, SRS_BSW_00471, SRS_BSW_
+00472
+⌈
+Diagnostic Event (Error Name)
+PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Description
+PDU Router shall report a PDUR_ROUTING_PATH_BUFFER_OVERFLOW
+Production Error to Dem when there is a change in the overall PduRBuffer occupancy.
+Failed condition
+Every PduRTxBuffer becomes occupied.
+▽
+72 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+--- p.73 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+△
+Passed condition
+At least one PduRTxBuffer available.
+⌋
+7.9.4
+Extended Production Errors
+There are no extended production errors.
+7.10
+API parameter checking
+[SWS_PduR_00221]
+Upstream requirements: SRS_GTW_06103, SRS_BSW_00323, SRS_BSW_00369
+⌈If development error detection is enabled, a PDU identifier is not within the specified
+range, and the PDU identifier is configured to be used by the PDU Router module,
+the PDU Router module shall report the error PDUR_E_PDU_ID_INVALID to the DET
+module, when PduRDevErrorDetect is enabled.⌋
+7.11
+Multicore Distribution
+The PduR module is distributed over all partitions and acts as a central inter-partition
+dispatcher for any inter-partition (inter-core) routing path(s), mainly for gateway and
+multicast use cases.
+For further explanations about the distribution principles, please see chapter "Com-
+Stack Distribution" within the [8, Guide to BSW Distribution].
+[SWS_PduR_00836]
+Upstream requirements: SRS_BSW_00459, SRS_BSW_00460
+⌈The PDU Router module configuration generator shall examine the partition assign-
+ment of each source/destination I-PDU of all routing path instances.⌋
+[SWS_PduR_00837]
+Upstream requirements: SRS_BSW_00459, SRS_BSW_00460
+⌈The PDU Router module configuration generator shall take over the dedicated par-
+tition reference if an EcucPduDedicatedPartition container is available for the
+respective module, referred by EcucPduDedicatedPartitionBswModuleRef.⌋
+73 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+
+[SECTION] 7.9.4 Extended Production Errors (p.73-73)
+--- p.73 ---
+Specification of PDU Router
+AUTOSAR CP R25-11
+△
+Passed condition
+At least one PduRTxBuffer available.
+⌋
+7.9.4
+Extended Production Errors
+There are no extended production errors.
+7.10
+API parameter checking
+[SWS_PduR_00221]
+Upstream requirements: SRS_GTW_06103, SRS_BSW_00323, SRS_BSW_00369
+⌈If development error detection is enabled, a PDU identifier is not within the specified
+range, and the PDU identifier is configured to be used by the PDU Router module,
+the PDU Router module shall report the error PDUR_E_PDU_ID_INVALID to the DET
+module, when PduRDevErrorDetect is enabled.⌋
+7.11
+Multicore Distribution
+The PduR module is distributed over all partitions and acts as a central inter-partition
+dispatcher for any inter-partition (inter-core) routing path(s), mainly for gateway and
+multicast use cases.
+For further explanations about the distribution principles, please see chapter "Com-
+Stack Distribution" within the [8, Guide to BSW Distribution].
+[SWS_PduR_00836]
+Upstream requirements: SRS_BSW_00459, SRS_BSW_00460
+⌈The PDU Router module configuration generator shall examine the partition assign-
+ment of each source/destination I-PDU of all routing path instances.⌋
+[SWS_PduR_00837]
+Upstream requirements: SRS_BSW_00459, SRS_BSW_00460
+⌈The PDU Router module configuration generator shall take over the dedicated par-
+tition reference if an EcucPduDedicatedPartition container is available for the
+respective module, referred by EcucPduDedicatedPartitionBswModuleRef.⌋
+73 of 159
+Document ID 35: AUTOSAR_CP_SWS_PDURouter
+
+[API FUNCTIONS & TYPES in PDUR]
+  p.80 8.1 Imported types | SWS_PduR_00333 | ID=- | - | -
+  p.80 8.2 Type definitions | SWS_PduR_00333 | ID=- | - | -
+  p.80 8.2.1 PduR_PBConfigType | SWS_PduR_00333 | ID=- | - | -
+  p.81 8.2.2 PduR_PBConfigIdType | SWS_PduR_00743 | ID=- | - | -
+  p.81 8.2.3 PduR_RoutingPathGroupIdType | SWS_PduR_00743 | ID=- | - | -
+  p.82 8.2.4 PduR_StateType | SWS_PduR_00654 | ID=- | - | -
+  p.82 8.3 Function definitions | SWS_PduR_00654 | ID=- | - | -
+  p.82 8.3.1 General functions provided by the PDU Router | SWS_PduR_00654 | ID=- | - | -
+  p.86 8.3.2 Configurable interfaces definitions for interaction with upper layer module | SWS_PduR_00716 | ID=- | - | -
+  p.88 8.3.3 Configurable interfaces definitions for lower layer communication interface module interaction | SWS_PduR_91002 | ID=- | - | -
+  p.90 8.3.4 Configurable interfaces definitions for lower layer transport protocol module interaction | SWS_PduR_00369 | ID=- | - | -
+  p.94 8.4 Scheduled functions | SWS_PduR_00381 | ID=- | - | -
+  p.95 8.5 Expected Interfaces | SWS_PduR_91001 | ID=- | - | -
+  p.95 8.5.1 Mandatory Interfaces | SWS_PduR_91001 | ID=- | - | -
+  p.95 8.5.2 Optional Interfaces | SWS_PduR_91001 | ID=- | - | -
+
+[CONTAINERS in PDUR Ch.10]
+  p.115 10.2 Containers and configuration parameters
+  p.117 10.2.1 PduR
+  p.118 10.2.2 PduRDemEventParameterRefs
+  p.120 10.2.3 PduRBswModules
+  p.128 10.2.4 PduRGeneral
+  p.130 10.2.5 PduRRoutingPathGroup
+  p.134 10.2.6 PduRRoutingPaths
+  p.136 10.2.7 PduRRoutingPath
+  p.140 10.2.8 PduRDestPdu
+  p.142 10.2.9 PduRSrcPdu
+  p.144 10.2.10 PduRDefaultValue
+  p.145 10.2.11 PduRDefaultValueElement
+  p.146 10.2.12 PduRBuffer
+
+
+============================================================
+CANIF | AUTOSAR_CP_SWS_CANInterface.pdf | R25-11 | 245 pages
+============================================================
+
+[SECTION] 7.29 Error classification (p.77-77)
+--- p.77 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+7.29
+Error classification
+7.29.1
+Development Errors
+[SWS_CANIF_91006] Definition of development errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+API service called with invalid CAN ID
+CANIF_E_PARAM_CANID
+10
+API service called with invalid hardware object
+CANIF_E_PARAM_HOH
+12
+API service called with invalid PDU ID
+CANIF_E_PARAM_LPDU
+13
+API service called with invalid controller ID
+CANIF_E_PARAM_CONTROLLERID
+15
+API service called with invalid wakeup source
+CANIF_E_PARAM_WAKEUPSOURCE
+16
+API service called with invalid transceiver ID
+CANIF_E_PARAM_TRCV
+17
+API service called with invalid transceiver mode
+CANIF_E_PARAM_TRCVMODE
+18
+API service called with invalid transceiver wakeup
+mode
+CANIF_E_PARAM_TRCVWAKEUPMODE
+19
+API service called with invalid pointer
+CANIF_E_PARAM_POINTER
+20
+API service called with invalid controller mode
+CANIF_E_PARAM_CTRLMODE
+21
+API service called with invalid PDU mode
+CANIF_E_PARAM_PDU_MODE
+22
+API services called with invalid parameter
+CANIF_E_PARAM_CAN_ERROR
+23
+API service used without module initialization
+CANIF_E_UNINIT
+30
+Transmit PDU ID invalid
+CANIF_E_INVALID_TXPDUID
+50
+Receive PDU ID invalid
+CANIF_E_INVALID_RXPDUID
+60
+CAN Interface initialisation failed
+CANIF_E_INIT_FAILED
+80
+⌋
+7.29.2
+Runtime Errors
+[SWS_CANIF_91007] Definition of runtime errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+Failed Data Length Check
+CANIF_E_INVALID_DATA_LENGTH
+61
+Data Length
+CANIF_E_DATA_LENGTH_MISMATCH
+62
+Transmit requested on offline PDU channel
+CANIF_E_STOPPED
+70
+Message length was exceeding the maximum
+length
+CANIF_E_TXPDU_LENGTH_EXCEEDED
+90
+⌋
+7.29.3
+Production Errors
+There are no production errors.
+7.29.4
+Extended Production Errors
+There are no extended production errors.
+77 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+
+[SECTION] 7.29.1 Development Errors (p.77-77)
+--- p.77 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+7.29
+Error classification
+7.29.1
+Development Errors
+[SWS_CANIF_91006] Definition of development errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+API service called with invalid CAN ID
+CANIF_E_PARAM_CANID
+10
+API service called with invalid hardware object
+CANIF_E_PARAM_HOH
+12
+API service called with invalid PDU ID
+CANIF_E_PARAM_LPDU
+13
+API service called with invalid controller ID
+CANIF_E_PARAM_CONTROLLERID
+15
+API service called with invalid wakeup source
+CANIF_E_PARAM_WAKEUPSOURCE
+16
+API service called with invalid transceiver ID
+CANIF_E_PARAM_TRCV
+17
+API service called with invalid transceiver mode
+CANIF_E_PARAM_TRCVMODE
+18
+API service called with invalid transceiver wakeup
+mode
+CANIF_E_PARAM_TRCVWAKEUPMODE
+19
+API service called with invalid pointer
+CANIF_E_PARAM_POINTER
+20
+API service called with invalid controller mode
+CANIF_E_PARAM_CTRLMODE
+21
+API service called with invalid PDU mode
+CANIF_E_PARAM_PDU_MODE
+22
+API services called with invalid parameter
+CANIF_E_PARAM_CAN_ERROR
+23
+API service used without module initialization
+CANIF_E_UNINIT
+30
+Transmit PDU ID invalid
+CANIF_E_INVALID_TXPDUID
+50
+Receive PDU ID invalid
+CANIF_E_INVALID_RXPDUID
+60
+CAN Interface initialisation failed
+CANIF_E_INIT_FAILED
+80
+⌋
+7.29.2
+Runtime Errors
+[SWS_CANIF_91007] Definition of runtime errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+Failed Data Length Check
+CANIF_E_INVALID_DATA_LENGTH
+61
+Data Length
+CANIF_E_DATA_LENGTH_MISMATCH
+62
+Transmit requested on offline PDU channel
+CANIF_E_STOPPED
+70
+Message length was exceeding the maximum
+length
+CANIF_E_TXPDU_LENGTH_EXCEEDED
+90
+⌋
+7.29.3
+Production Errors
+There are no production errors.
+7.29.4
+Extended Production Errors
+There are no extended production errors.
+77 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+
+[SECTION] 7.29.2 Runtime Errors (p.77-77)
+--- p.77 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+7.29
+Error classification
+7.29.1
+Development Errors
+[SWS_CANIF_91006] Definition of development errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+API service called with invalid CAN ID
+CANIF_E_PARAM_CANID
+10
+API service called with invalid hardware object
+CANIF_E_PARAM_HOH
+12
+API service called with invalid PDU ID
+CANIF_E_PARAM_LPDU
+13
+API service called with invalid controller ID
+CANIF_E_PARAM_CONTROLLERID
+15
+API service called with invalid wakeup source
+CANIF_E_PARAM_WAKEUPSOURCE
+16
+API service called with invalid transceiver ID
+CANIF_E_PARAM_TRCV
+17
+API service called with invalid transceiver mode
+CANIF_E_PARAM_TRCVMODE
+18
+API service called with invalid transceiver wakeup
+mode
+CANIF_E_PARAM_TRCVWAKEUPMODE
+19
+API service called with invalid pointer
+CANIF_E_PARAM_POINTER
+20
+API service called with invalid controller mode
+CANIF_E_PARAM_CTRLMODE
+21
+API service called with invalid PDU mode
+CANIF_E_PARAM_PDU_MODE
+22
+API services called with invalid parameter
+CANIF_E_PARAM_CAN_ERROR
+23
+API service used without module initialization
+CANIF_E_UNINIT
+30
+Transmit PDU ID invalid
+CANIF_E_INVALID_TXPDUID
+50
+Receive PDU ID invalid
+CANIF_E_INVALID_RXPDUID
+60
+CAN Interface initialisation failed
+CANIF_E_INIT_FAILED
+80
+⌋
+7.29.2
+Runtime Errors
+[SWS_CANIF_91007] Definition of runtime errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+Failed Data Length Check
+CANIF_E_INVALID_DATA_LENGTH
+61
+Data Length
+CANIF_E_DATA_LENGTH_MISMATCH
+62
+Transmit requested on offline PDU channel
+CANIF_E_STOPPED
+70
+Message length was exceeding the maximum
+length
+CANIF_E_TXPDU_LENGTH_EXCEEDED
+90
+⌋
+7.29.3
+Production Errors
+There are no production errors.
+7.29.4
+Extended Production Errors
+There are no extended production errors.
+77 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+
+[SECTION] 7.29.3 Production Errors (p.77-77)
+--- p.77 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+7.29
+Error classification
+7.29.1
+Development Errors
+[SWS_CANIF_91006] Definition of development errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+API service called with invalid CAN ID
+CANIF_E_PARAM_CANID
+10
+API service called with invalid hardware object
+CANIF_E_PARAM_HOH
+12
+API service called with invalid PDU ID
+CANIF_E_PARAM_LPDU
+13
+API service called with invalid controller ID
+CANIF_E_PARAM_CONTROLLERID
+15
+API service called with invalid wakeup source
+CANIF_E_PARAM_WAKEUPSOURCE
+16
+API service called with invalid transceiver ID
+CANIF_E_PARAM_TRCV
+17
+API service called with invalid transceiver mode
+CANIF_E_PARAM_TRCVMODE
+18
+API service called with invalid transceiver wakeup
+mode
+CANIF_E_PARAM_TRCVWAKEUPMODE
+19
+API service called with invalid pointer
+CANIF_E_PARAM_POINTER
+20
+API service called with invalid controller mode
+CANIF_E_PARAM_CTRLMODE
+21
+API service called with invalid PDU mode
+CANIF_E_PARAM_PDU_MODE
+22
+API services called with invalid parameter
+CANIF_E_PARAM_CAN_ERROR
+23
+API service used without module initialization
+CANIF_E_UNINIT
+30
+Transmit PDU ID invalid
+CANIF_E_INVALID_TXPDUID
+50
+Receive PDU ID invalid
+CANIF_E_INVALID_RXPDUID
+60
+CAN Interface initialisation failed
+CANIF_E_INIT_FAILED
+80
+⌋
+7.29.2
+Runtime Errors
+[SWS_CANIF_91007] Definition of runtime errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+Failed Data Length Check
+CANIF_E_INVALID_DATA_LENGTH
+61
+Data Length
+CANIF_E_DATA_LENGTH_MISMATCH
+62
+Transmit requested on offline PDU channel
+CANIF_E_STOPPED
+70
+Message length was exceeding the maximum
+length
+CANIF_E_TXPDU_LENGTH_EXCEEDED
+90
+⌋
+7.29.3
+Production Errors
+There are no production errors.
+7.29.4
+Extended Production Errors
+There are no extended production errors.
+77 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+
+[SECTION] 7.29.4 Extended Production Errors (p.77-78)
+--- p.77 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+7.29
+Error classification
+7.29.1
+Development Errors
+[SWS_CANIF_91006] Definition of development errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+API service called with invalid CAN ID
+CANIF_E_PARAM_CANID
+10
+API service called with invalid hardware object
+CANIF_E_PARAM_HOH
+12
+API service called with invalid PDU ID
+CANIF_E_PARAM_LPDU
+13
+API service called with invalid controller ID
+CANIF_E_PARAM_CONTROLLERID
+15
+API service called with invalid wakeup source
+CANIF_E_PARAM_WAKEUPSOURCE
+16
+API service called with invalid transceiver ID
+CANIF_E_PARAM_TRCV
+17
+API service called with invalid transceiver mode
+CANIF_E_PARAM_TRCVMODE
+18
+API service called with invalid transceiver wakeup
+mode
+CANIF_E_PARAM_TRCVWAKEUPMODE
+19
+API service called with invalid pointer
+CANIF_E_PARAM_POINTER
+20
+API service called with invalid controller mode
+CANIF_E_PARAM_CTRLMODE
+21
+API service called with invalid PDU mode
+CANIF_E_PARAM_PDU_MODE
+22
+API services called with invalid parameter
+CANIF_E_PARAM_CAN_ERROR
+23
+API service used without module initialization
+CANIF_E_UNINIT
+30
+Transmit PDU ID invalid
+CANIF_E_INVALID_TXPDUID
+50
+Receive PDU ID invalid
+CANIF_E_INVALID_RXPDUID
+60
+CAN Interface initialisation failed
+CANIF_E_INIT_FAILED
+80
+⌋
+7.29.2
+Runtime Errors
+[SWS_CANIF_91007] Definition of runtime errors in module CanIf ⌈
+Type of error
+Related error code
+Error value
+Failed Data Length Check
+CANIF_E_INVALID_DATA_LENGTH
+61
+Data Length
+CANIF_E_DATA_LENGTH_MISMATCH
+62
+Transmit requested on offline PDU channel
+CANIF_E_STOPPED
+70
+Message length was exceeding the maximum
+length
+CANIF_E_TXPDU_LENGTH_EXCEEDED
+90
+⌋
+7.29.3
+Production Errors
+There are no production errors.
+7.29.4
+Extended Production Errors
+There are no extended production errors.
+77 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+--- p.78 ---
+Specification of CAN Interface
+AUTOSAR CP R25-11
+8
+API specification
+8.1
+Imported types
+In this chapter all types included from the following modules are listed.
+[SWS_CANIF_00142] Definition of imported datatypes of module CanIf
+Upstream requirements: SRS_BSW_00348, SRS_BSW_00353
+⌈
+Module
+Header File
+Imported Type
+Can_GeneralTypes.h
+Can_ControllerStateType
+Can_GeneralTypes.h
+Can_ErrorStateType
+Can_GeneralTypes.h
+Can_ErrorType
+Can_GeneralTypes.h
+Can_HwHandleType
+Can_GeneralTypes.h
+Can_HwType
+Can_GeneralTypes.h
+Can_IdType
+Can_GeneralTypes.h
+Can_PduType
+Can
+Can_GeneralTypes.h
+Can_TimeStampType (draft)
+Can_GeneralTypes.h
+CanTrcv_TrcvModeType
+Can_GeneralTypes.h
+CanTrcv_TrcvWakeupModeType
+CanTrcv
+Can_GeneralTypes.h
+CanTrcv_TrcvWakeupReasonType
+Can_GeneralTypes.h
+CanXL_HwType
+Can_GeneralTypes.h
+CanXL_Params
+CanXL
+Can_GeneralTypes.h
+CanXL_PduType
+ComStack_Types.h
+PduIdType
+ComStack_Types.h
+PduInfoType
+Comtype
+ComStack_Types.h
+PduLengthType
+EcuM
+EcuM.h
+EcuM_WakeupSourceType
+Std_Types.h
+Std_ReturnType
+Std
+Std_Types.h
+Std_VersionInfoType
+⌋
+8.2
+Type definitions
+8.2.1
+CanIf_ConfigType
+[SWS_CANIF_00144] Definition of datatype CanIf_ConfigType ⌈
+Name
+CanIf_ConfigType
+Kind
+Structure
+implementation specific
+Elements
+Type
+–
+▽
+78 of 245
+Document ID 12: AUTOSAR_CP_SWS_CANInterface
+
+[API FUNCTIONS & TYPES in CANIF]
+  p.78 8.1 Imported types | SWS_CANIF_00142 | ID=- | - | -
+  p.78 8.2 Type definitions | SWS_CANIF_00142 | ID=- | - | -
+  p.78 8.2.1 CanIf_ConfigType | SWS_CANIF_00142 | ID=- | - | -
+  p.79 8.2.2 CanIf_PduModeType | SWS_CANIF_00523 | ID=- | - | -
+  p.80 8.2.3 CanIf_NotifStatusType | SWS_CANIF_00201 | ID=- | - | -
+  p.80 8.3 Function definitions | SWS_CANIF_00201 | ID=- | - | -
+  p.80 8.3.1 CanIf_Init | SWS_CANIF_00201 | ID=- | - | -
+  p.81 8.3.2 CanIf_DeInit | SWS_CANIF_00085 | ID=- | - | -
+  p.81 8.3.3 CanIf_SetControllerMode | SWS_CANIF_00085 | ID=- | - | -
+  p.83 8.3.4 CanIf_GetControllerMode | SWS_CANIF_00229 | ID=- | - | -
+  p.84 8.3.5 CanIf_GetControllerErrorState | SWS_CANIF_91001 | ID=- | - | -
+  p.85 8.3.6 CanIf_Transmit | SWS_CANIF_00005 | ID=- | - | -
+  p.88 8.3.7 CanIf_ReadRxPduData | SWS_CANIF_00941 | ID=- | - | -
+  p.90 8.3.8 CanIf_ReadTxNotifStatus | SWS_CANIF_00202 | ID=- | - | -
+  p.91 8.3.9 CanIf_ReadRxNotifStatus | SWS_CANIF_00230 | ID=- | - | -
+  p.92 8.3.10 CanIf_SetPduMode | SWS_CANIF_00008 | ID=- | - | -
+  p.93 8.3.11 CanIf_GetPduMode | SWS_CANIF_00009 | ID=- | - | -
+  p.93 8.3.12 CanIf_GetVersionInfo | SWS_CANIF_00009 | ID=- | - | -
+  p.94 8.3.13 CanIf_SetDynamicTxId | SWS_CANIF_00189 | ID=- | - | -
+  p.95 8.3.14 CanIf_SetTrcvMode | SWS_CANIF_00352 | ID=- | - | -
+  p.97 8.3.15 CanIf_GetTrcvMode | SWS_CANIF_00288 | ID=- | - | -
+  p.98 8.3.16 CanIf_GetTrcvWakeupReason | SWS_CANIF_00367 | ID=- | - | -
+  p.99 8.3.17 CanIf_SetTrcvWakeupMode | SWS_CANIF_00537 | ID=- | - | -
+  p.101 8.3.18 CanIf_CheckWakeup | SWS_CANIF_00535 | ID=- | - | -
+  p.102 8.3.19 CanIf_CheckValidation | SWS_CANIF_00398 | ID=- | - | -
+  p.103 8.3.20 CanIf_GetTxConfirmationState | SWS_CANIF_00408 | ID=- | - | -
+  p.104 8.3.21 CanIf_ClearTrcvWufFlag | SWS_CANIF_00760 | ID=- | - | -
+  p.104 8.3.22 CanIf_CheckTrcvWakeFlag | SWS_CANIF_00760 | ID=- | - | -
+  p.105 8.3.23 CanIf_SetBaudrate | SWS_CANIF_00765 | ID=- | - | -
+  p.106 8.3.24 CanIf_GetControllerRxErrorCounter | SWS_CANIF_00868 | ID=- | - | -
+  p.107 8.3.25 CanIf_GetControllerTxErrorCounter | SWS_CANIF_00908 | ID=- | - | -
+  p.108 8.3.26 CanIf_EnableBusMirroring | SWS_CANIF_91005 | ID=- | - | -
+  p.109 8.3.27 CanIf_GetCurrentTime | SWS_CANIF_91014 | ID=- | - | -
+  p.110 8.3.28 CanIf_EnableEgressTimeStamp | SWS_CANIF_91011 | ID=- | - | -
+  p.111 8.3.29 CanIf_GetEgressTimeStamp | SWS_CANIF_91012 | ID=- | - | -
+  p.112 8.3.30 CanIf_GetIngressTimeStamp | SWS_CANIF_00932 | ID=- | - | -
+  p.113 8.4 Callback notifications | SWS_CANIF_00935 | ID=- | - | -
+  p.113 8.4.1 CanIf_TriggerTransmit | SWS_CANIF_00935 | ID=- | - | -
+  p.114 8.4.2 CanIf_TxConfirmation | SWS_CANIF_00885 | ID=- | - | -
+  p.115 8.4.3 CanIf_RxIndication | SWS_CANIF_00410 | ID=- | - | -
+  p.116 8.4.4 CanIf_XLRxIndication | SWS_CANIF_00416 | ID=- | - | -
+  p.118 8.4.5 CanIf_XLReportErrorState | SWS_CANIF_00949 | ID=- | - | -
+  p.119 8.4.6 CanIf_ControllerBusOff | SWS_CANIF_00968 | ID=- | - | -
+  p.120 8.4.7 CanIf_ConfirmPnAvailability | SWS_CANIF_00433 | ID=- | - | -
+  p.121 8.4.8 CanIf_ConfirmCtrlPnAvailability | SWS_CANIF_00754 | ID=- | - | -
+  p.122 8.4.9 CanIf_ClearTrcvWufFlagIndication | SWS_CANIF_00762 | ID=- | - | -
+  p.123 8.4.10 CanIf_CheckTrcvWakeFlagIndication | SWS_CANIF_00763 | ID=- | - | -
+  p.124 8.4.11 CanIf_ControllerModeIndication | SWS_CANIF_00699 | ID=- | - | -
+  p.125 8.4.12 CanIf_TrcvModeIndication | SWS_CANIF_00764 | ID=- | - | -
+  p.126 8.4.13 CanIf_ControllerErrorStatePassive | SWS_CANIF_91008 | ID=- | - | -
+  p.127 8.4.14 CanIf_ErrorNotification | SWS_CANIF_91009 | ID=- | - | -
+  p.127 8.5 Scheduled functions | SWS_CANIF_91009 | ID=- | - | -
+  p.128 8.6 Expected interfaces | SWS_CANIF_00040 | ID=- | - | -
+  p.128 8.6.1 Mandatory interfaces | SWS_CANIF_00040 | ID=- | - | -
+  p.128 8.6.2 Optional interfaces | SWS_CANIF_00040 | ID=- | - | -
+  p.130 8.6.3 Configurable interfaces | SWS_CANIF_00532 | ID=- | - | -
+
+[CONTAINERS in CANIF Ch.10]
+  p.230 10.2 Configuration constraints
+
+
+============================================================
+CAN | AUTOSAR_CP_SWS_CANDriver.pdf | R25-11 | 140 pages
+============================================================
+
+[SECTION] 7.12 Error classification (p.47-47)
+--- p.47 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+Those APIs need to be enabled by the configuration parameter CanGlobalTimeSup-
+port.
+The hardware-based timestamping function of a CAN controller shall provide a free-
+running counter that is used to take the timestamps of CAN message reception and
+transmission. A free-running counter is a counter that counts up and overflows to zero
+after reaching its specified maximum value. It is specified in the CiA 603 standard that
+the free-running counter counts clock cycles; the resolution shall be at least 1 µs and
+at most 1 ns. It is highly recommended to provide 32-bit time-stamp registers and a
+32-bit counter.
+The timestamp for transmitted and received CAN messages is captured when the CAN
+frame is considered valid. Details are given in the CiA 603 standard.
+7.12
+Error classification
+Chapter [3, General Specification of Basic Software Modules] 7.2 “Error Handling” de-
+scribes the error handling of the Basic Software in detail. Above all, it constitutes a
+classification scheme consisting of five error types which may occur in BSW modules.
+Based on this foundation, the following section specifies particular errors arranged in
+the respective subsections below.
+[SWS_Can_00104]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00385, SRS_BSW_00331
+⌈The Can module shall be able to detect the following errors and exceptions depending
+on its configuration (default/production)⌋
+7.12.1
+Development Errors
+[SWS_Can_91019] Definition of development errors in module Can ⌈
+Type of error
+Related error code
+Error value
+API Service called with wrong parameter
+CAN_E_PARAM_POINTER
+0x01
+API Service called with wrong parameter
+CAN_E_PARAM_HANDLE
+0x02
+API Service called with wrong parameter
+CAN_E_PARAM_DATA_LENGTH
+0x03
+API Service called with wrong parameter
+CAN_E_PARAM_CONTROLLER
+0x04
+API Service used without initialization
+CAN_E_UNINIT
+0x05
+Invalid transition for the current mode
+CAN_E_TRANSITION
+0x06
+Parameter Baudrate has an invalid value
+CAN_E_PARAM_BAUDRATE
+0x07
+Invalid configuration set selection
+CAN_E_INIT_FAILED
+0x09
+API service called with invalid PDU ID
+CAN_E_PARAM_LPDU
+0x0A
+⌋
+47 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+
+[SECTION] 7.12.1 Development Errors (p.47-48)
+--- p.47 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+Those APIs need to be enabled by the configuration parameter CanGlobalTimeSup-
+port.
+The hardware-based timestamping function of a CAN controller shall provide a free-
+running counter that is used to take the timestamps of CAN message reception and
+transmission. A free-running counter is a counter that counts up and overflows to zero
+after reaching its specified maximum value. It is specified in the CiA 603 standard that
+the free-running counter counts clock cycles; the resolution shall be at least 1 µs and
+at most 1 ns. It is highly recommended to provide 32-bit time-stamp registers and a
+32-bit counter.
+The timestamp for transmitted and received CAN messages is captured when the CAN
+frame is considered valid. Details are given in the CiA 603 standard.
+7.12
+Error classification
+Chapter [3, General Specification of Basic Software Modules] 7.2 “Error Handling” de-
+scribes the error handling of the Basic Software in detail. Above all, it constitutes a
+classification scheme consisting of five error types which may occur in BSW modules.
+Based on this foundation, the following section specifies particular errors arranged in
+the respective subsections below.
+[SWS_Can_00104]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00385, SRS_BSW_00331
+⌈The Can module shall be able to detect the following errors and exceptions depending
+on its configuration (default/production)⌋
+7.12.1
+Development Errors
+[SWS_Can_91019] Definition of development errors in module Can ⌈
+Type of error
+Related error code
+Error value
+API Service called with wrong parameter
+CAN_E_PARAM_POINTER
+0x01
+API Service called with wrong parameter
+CAN_E_PARAM_HANDLE
+0x02
+API Service called with wrong parameter
+CAN_E_PARAM_DATA_LENGTH
+0x03
+API Service called with wrong parameter
+CAN_E_PARAM_CONTROLLER
+0x04
+API Service used without initialization
+CAN_E_UNINIT
+0x05
+Invalid transition for the current mode
+CAN_E_TRANSITION
+0x06
+Parameter Baudrate has an invalid value
+CAN_E_PARAM_BAUDRATE
+0x07
+Invalid configuration set selection
+CAN_E_INIT_FAILED
+0x09
+API service called with invalid PDU ID
+CAN_E_PARAM_LPDU
+0x0A
+⌋
+47 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+--- p.48 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+7.12.2
+Runtime Errors
+[SWS_Can_91020] Definition of runtime errors in module Can ⌈
+Type of error
+Related error code
+Error value
+Received CAN message is lost
+CAN_E_DATALOST
+0x01
+⌋
+[SWS_Can_00026]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_SPAL_00157
+⌈The Can module shall indicate errors that are caused by erroneous usage of the Can
+module API. This covers API parameter checks and call sequence errors.⌋
+[SWS_Can_00091]
+Upstream requirements: SRS_SPAL_12448
+⌈After return of the DET the Can module’s function that raised the development error
+shall return immediately.⌋
+[SWS_Can_00089]
+Upstream requirements: SRS_BSW_00369, SRS_BSW_00386, SRS_SPAL_12448
+⌈The Can module’s environment shall indicate development errors only in the return
+values of a function of the Can module when DET is switched on and the function
+provides a return value. The returned value is E_NOT_OK.⌋
+7.12.3
+Production Errors
+There are no productions errors.
+7.12.4
+Extended Production Errors
+There are no extended production errors.
+7.12.5
+Return Value
+CAN_BUSY is reported via return value of the function Can_Write. The CanIf module
+reacts according the sequence diagrams specified for the CanIf module. E_NOT_OK
+is reported via return value in case of a wakeup during transition to sleep mode.Bus-off
+and Wake-up events are forwarded via notification callback functions.
+48 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+
+[SECTION] 7.12.2 Runtime Errors (p.48-48)
+--- p.48 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+7.12.2
+Runtime Errors
+[SWS_Can_91020] Definition of runtime errors in module Can ⌈
+Type of error
+Related error code
+Error value
+Received CAN message is lost
+CAN_E_DATALOST
+0x01
+⌋
+[SWS_Can_00026]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_SPAL_00157
+⌈The Can module shall indicate errors that are caused by erroneous usage of the Can
+module API. This covers API parameter checks and call sequence errors.⌋
+[SWS_Can_00091]
+Upstream requirements: SRS_SPAL_12448
+⌈After return of the DET the Can module’s function that raised the development error
+shall return immediately.⌋
+[SWS_Can_00089]
+Upstream requirements: SRS_BSW_00369, SRS_BSW_00386, SRS_SPAL_12448
+⌈The Can module’s environment shall indicate development errors only in the return
+values of a function of the Can module when DET is switched on and the function
+provides a return value. The returned value is E_NOT_OK.⌋
+7.12.3
+Production Errors
+There are no productions errors.
+7.12.4
+Extended Production Errors
+There are no extended production errors.
+7.12.5
+Return Value
+CAN_BUSY is reported via return value of the function Can_Write. The CanIf module
+reacts according the sequence diagrams specified for the CanIf module. E_NOT_OK
+is reported via return value in case of a wakeup during transition to sleep mode.Bus-off
+and Wake-up events are forwarded via notification callback functions.
+48 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+
+[SECTION] 7.12.3 Production Errors (p.48-48)
+--- p.48 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+7.12.2
+Runtime Errors
+[SWS_Can_91020] Definition of runtime errors in module Can ⌈
+Type of error
+Related error code
+Error value
+Received CAN message is lost
+CAN_E_DATALOST
+0x01
+⌋
+[SWS_Can_00026]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_SPAL_00157
+⌈The Can module shall indicate errors that are caused by erroneous usage of the Can
+module API. This covers API parameter checks and call sequence errors.⌋
+[SWS_Can_00091]
+Upstream requirements: SRS_SPAL_12448
+⌈After return of the DET the Can module’s function that raised the development error
+shall return immediately.⌋
+[SWS_Can_00089]
+Upstream requirements: SRS_BSW_00369, SRS_BSW_00386, SRS_SPAL_12448
+⌈The Can module’s environment shall indicate development errors only in the return
+values of a function of the Can module when DET is switched on and the function
+provides a return value. The returned value is E_NOT_OK.⌋
+7.12.3
+Production Errors
+There are no productions errors.
+7.12.4
+Extended Production Errors
+There are no extended production errors.
+7.12.5
+Return Value
+CAN_BUSY is reported via return value of the function Can_Write. The CanIf module
+reacts according the sequence diagrams specified for the CanIf module. E_NOT_OK
+is reported via return value in case of a wakeup during transition to sleep mode.Bus-off
+and Wake-up events are forwarded via notification callback functions.
+48 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+
+[SECTION] 7.12.4 Extended Production Errors (p.48-48)
+--- p.48 ---
+Specification of CAN Driver
+AUTOSAR CP R25-11
+7.12.2
+Runtime Errors
+[SWS_Can_91020] Definition of runtime errors in module Can ⌈
+Type of error
+Related error code
+Error value
+Received CAN message is lost
+CAN_E_DATALOST
+0x01
+⌋
+[SWS_Can_00026]
+Upstream requirements: SRS_BSW_00337, SRS_BSW_00323, SRS_SPAL_00157
+⌈The Can module shall indicate errors that are caused by erroneous usage of the Can
+module API. This covers API parameter checks and call sequence errors.⌋
+[SWS_Can_00091]
+Upstream requirements: SRS_SPAL_12448
+⌈After return of the DET the Can module’s function that raised the development error
+shall return immediately.⌋
+[SWS_Can_00089]
+Upstream requirements: SRS_BSW_00369, SRS_BSW_00386, SRS_SPAL_12448
+⌈The Can module’s environment shall indicate development errors only in the return
+values of a function of the Can module when DET is switched on and the function
+provides a return value. The returned value is E_NOT_OK.⌋
+7.12.3
+Production Errors
+There are no productions errors.
+7.12.4
+Extended Production Errors
+There are no extended production errors.
+7.12.5
+Return Value
+CAN_BUSY is reported via return value of the function Can_Write. The CanIf module
+reacts according the sequence diagrams specified for the CanIf module. E_NOT_OK
+is reported via return value in case of a wakeup during transition to sleep mode.Bus-off
+and Wake-up events are forwarded via notification callback functions.
+48 of 140
+Document ID 11: AUTOSAR_CP_SWS_CANDriver
+
+[API FUNCTIONS & TYPES in CAN]
+  p.51 8.1 Imported Types | SWS_Can_00284 | ID=- | - | -
+  p.51 8.2 Type definitions | SWS_Can_00284 | ID=- | - | -
+  p.51 8.2.1 Can_ConfigType | SWS_Can_00284 | ID=- | - | -
+  p.52 8.2.2 Can_PduType | SWS_Can_00415 | ID=- | - | -
+  p.52 8.2.3 Can_IdType | SWS_Can_00415 | ID=- | - | -
+  p.53 8.2.4 Can_HwHandleType | SWS_Can_00429 | ID=- | - | -
+  p.53 8.2.5 Can_HwType | SWS_Can_00429 | ID=- | - | -
+  p.54 8.2.6 Extension to Std_ReturnType | SWS_Can_00039 | ID=- | - | -
+  p.54 8.2.7 Can_ErrorStateType | SWS_Can_00039 | ID=- | - | -
+  p.54 8.2.8 Can_ControllerStateType | SWS_Can_00039 | ID=- | - | -
+  p.55 8.2.9 Can_ErrorType | SWS_Can_91021 | ID=- | - | -
+  p.55 8.2.10 Can_TimeStampType | SWS_Can_91021 | ID=- | - | -
+  p.56 8.3 Function Definitions | SWS_Can_00223 | ID=- | - | -
+  p.56 8.3.1 Services affecting the complete hardware unit | SWS_Can_00223 | ID=- | - | -
+  p.58 8.3.2 Services affecting one single CAN Controller | SWS_Can_91011 | ID=- | - | -
+  p.74 8.3.3 Services affecting a Hardware Handle | SWS_Can_00233 | ID=- | - | -
+  p.76 8.4 Call-back notifications | SWS_Can_00503 | ID=- | - | -
+  p.77 8.4.1 Call-out function | SWS_Can_00443 | ID=- | - | -
+  p.77 8.4.2 Enabling/Disabling wakeup notification | SWS_Can_00443 | ID=- | - | -
+  p.78 8.5 Scheduled functions | SWS_Can_00110 | ID=- | - | -
+  p.78 8.5.1 | SWS_Can_00110 | ID=- | - | -
+  p.81 8.6 Expected Interfaces | SWS_Can_00369 | ID=- | - | -
+  p.81 8.6.1 Mandatory Interfaces | SWS_Can_00369 | ID=- | - | -
+  p.81 8.6.2 Optional Interfaces | SWS_Can_00369 | ID=- | - | -
+  p.82 8.6.3 Configurable Interfaces | SWS_Can_00235 | ID=- | - | -
+
+[CONTAINERS in CAN Ch.10]
+  p.84 10.2 Containers and configuration parameters
+  p.92 10.2.1 Can
+  p.92 10.2.2 CanGeneral
+  p.98 10.2.3 CanController
+  p.105 10.2.4 CanControllerBaudrateConfig
+  p.107 10.2.5 CanControllerFdBaudrateConfig
+  p.111 10.2.6 CanPartialNetwork
+  p.113 10.2.7 CanPnFrameDataMaskSpec
+  p.115 10.2.8 CanHardwareObject
+  p.120 10.2.9 CanHwFilter
+  p.121 10.2.10 CanConfigSet
+  p.122 10.2.11 CanMainFunctionRWPeriods
+  p.123 10.2.12 CanXLGeneral
+  p.124 10.2.13 CanXLController
+  p.126 10.2.14 CanXLHardwareObject
+  p.127 10.2.15 CanXLHwFilter
+  p.128 10.2.16 CanXLBaudrateConfig
+  p.133 10.2.17 CanXLEthEgressFifo
+  p.134 10.2.18 CanXLEthIngressFifo

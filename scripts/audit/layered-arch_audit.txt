@@ -1,0 +1,185 @@
+=== AUTOSAR_CP_EXP_LayeredSoftwareArchitecture.pdf (DocID 53, R25-11, 182 pages) ===
+Unique Req IDs: 0 | Defined blocks: 0
+
+L1 p.1: Folie 1
+L1 p.2: Folie 2
+L1 p.3: Folie 3
+L1 p.4: Folie 4
+L1 p.5: Folie 5
+L1 p.6: Folie 6
+L1 p.7: Folie 7
+L1 p.8: Folie 8
+L1 p.9: Folie 19: Table of contents
+L1 p.10: Folie 20: Introduction Purpose and Inputs
+L1 p.11: Folie 21: Introduction  Scope and Extensibility
+L1 p.12: Folie 22: Architecture – Overview of Software Layers Top view
+L1 p.13: Folie 23: Architecture – Overview of Software Layers Coarse view
+L1 p.14: Folie 24: Architecture – Overview of Software Layers Detailed view
+L1 p.15: Folie 25: Architecture – Overview of Software Layers Microcontroller Abstraction Layer
+L1 p.16: Folie 26: Architecture – Overview of Software Layers ECU Abstraction Layer
+L1 p.17: Folie 27: Architecture – Overview of Software Layers Complex Drivers
+L1 p.18: Folie 28: Architecture – Overview of Software Layers Services Layer
+L1 p.19: Folie 29: Architecture – Overview of Software Layers AUTOSAR Runtime Environment (RTE)
+L1 p.20: Folie 30: Architecture – Overview of Software Layers Introduction to types of services
+L1 p.21: Folie 31: Architecture – Introduction to Basic Software Module Types Driver (internal)
+L1 p.22: Folie 32: Architecture – Introduction to Basic Software Module Types Driver (external)
+L1 p.23: Folie 33: Architecture – Introduction to Basic Software Module Types Interface
+L1 p.24: Folie 34: Architecture – Introduction to Basic Software Module Types Handler
+L1 p.25: Folie 35: Architecture – Introduction to Basic Software Module Types Manager
+L1 p.26: Folie 36: Architecture – Overview of Software Layers Introduction to Libraries (1)
+L1 p.27: Folie 37: Architecture – Overview of Software Layers Introduction to Libraries (2)
+L1 p.28: Folie 38: Table of contents
+L1 p.29: Folie 39: Architecture – Content of Software Layers Microcontroller Abstraction Layer
+L1 p.30: Folie 40: Architecture – Content of Software Layers Microcontroller Abstraction Layer: I2C Driver
+L1 p.31: Folie 41: Architecture – Content of Software Layers Microcontroller Abstraction Layer: SPIHandlerDriver
+L1 p.32: Folie 42: Architecture – Content of Software Layers Complex Drivers
+L1 p.33: Folie 43: Architecture – Content of Software Layers ECU Abstraction: I/O Hardware Abstraction
+L1 p.34: Folie 44: Architecture – Content of Software Layers ECU Abstraction: Communication Hardware Abstraction
+L1 p.35: Folie 45: Architecture – Content of Software Layers Scope: Memory Hardware Abstraction
+L1 p.36: Folie 46: Architecture – Content of Software Layers Onboard Device Abstraction
+L1 p.37: Folie 47: Architecture – Content of Software Layers Scope: Crypto Hardware Abstraction
+L1 p.38: Folie 48: Architecture – Content of Software Layers Services: Crypto Services
+L1 p.39: Folie 49: Architecture – Content of Software Layers Communication Services – General
+L1 p.40: Folie 50: Architecture – Content of Software Layers Communication Stack – CAN
+L1 p.41: Folie 51: Architecture – Content of Software Layers Communication Stack – CAN
+L1 p.42: Folie 52: Architecture – Content of Software Layers Communication Stack – Ethernet/CAN XL
+L1 p.43: Folie 53: Architecture – Content of Software Layers Communication Stack Extension – CAN XL
+L1 p.44: Folie 54: Architecture – Content of Software Layers Communication Stack Extension – J1939
+L1 p.45: Folie 55: Architecture – Content of Software Layers Communication Stack Extension – J1939
+L1 p.46: Folie 56: Architecture – Content of Software Layers Communication Stack – LIN
+L1 p.47: Folie 57: Architecture – Content of Software Layers Communication Stack – LIN
+L1 p.48: Folie 58: Architecture – Content of Software Layers Communication Stack – FlexRay
+L1 p.49: Folie 59: Architecture – Content of Software Layers Communication Stack – FlexRay
+L1 p.50: Folie 60: Architecture – Content of Software Layers Communication Stack – TCP/IP
+L1 p.51: Folie 61: Architecture – Content of Software Layers Communication Stack – TCP/IP
+L1 p.52: Folie 62: Architecture – Content of Software Layers Communication Stack – Firewall
+L1 p.53: Folie 63: Architecture – Content of Software Layers Communication Stack – DDS
+L1 p.54: Folie 64: Architecture – Content of Software Layers Communication Stack – DDS
+L1 p.55: Folie 65
+L1 p.56: Folie 66: Architecture – Content of Software Layers Communication Stack – General
+L1 p.57: Folie 67: Architecture – Content of Software Layers Off-board Communication Stack – European Vehicle-2-X
+L1 p.58: Folie 68: Architecture – Content of Software Layers Off-board Communication Stack – Chinese Vehicle-2-X
+L1 p.59: Folie 69: Architecture – Content of Software Layers Services: Memory Services
+L1 p.60: Folie 70: Architecture – Content of Software Layers Services: System Services
+L1 p.61: Folie 71: Architecture – Content of Software Layers Error Handling, Reporting and Diagnostic
+L1 p.62: Folie 72: Architecture – Content of Software Layers Application Layer: Sensor/Actuator Software Components
+L1 p.63: Folie 73: Table of contents
+L1 p.64: Folie 74: Architecture – Content of Software Layers Example of a Layered Software Architecture for Multi-Core Microcontroller
+L1 p.65: Folie 75: Architecture – Content of Software Layers Detailed View of Distributed BSW Modules
+L1 p.66: Folie 76: Architecture – Content of Software Layers Overview of BSW Modules, OS, BswM and EcuM on Multiple Partitions
+L1 p.67: Folie 77: Architecture – Content of Software Layers Scope: Multi-Core System Services
+L1 p.68: Folie 78: Table of contents
+L1 p.69: Folie 79: Architecture – Content of Software Layers Overview of AUTOSAR safety handling
+L1 p.70: Folie 80: Architecture – Content of Software Layers AUTOSAR BSW distribution for safety systems
+L1 p.71: Folie 81: Table of contents
+L1 p.72: Folie 82: Architecture Overview of Modules – Implementation Conformance Class 3 - ICC3
+L1 p.73: Folie 83: Architecture Overview of Modules – Implementation Conformance Classes – ICC2
+L1 p.74: Folie 84: Architecture Overview of Modules – Implementation Conformance Classes – ICC1
+L1 p.75: Folie 85: Architecture Overview of Modules – Implementation Conformance Classes – behavior to the outside
+L1 p.76: Folie 86: Table of contents
+L1 p.77: Folie 87: Interfaces Type of Interfaces in AUTOSAR
+L1 p.78: Folie 88: Interfaces Components and interfaces view (simplified)
+L1 p.79: Folie 89: Interfaces: General Rules General Interfacing Rules
+L1 p.80: Folie 90: Interfaces: General Rules Layer Interaction Matrix
+L1 p.81: Folie 91: Interfaces Interfacing with Complex Drivers (1)
+L1 p.82: Folie 92: Interfaces Interfacing with Complex Drivers (2)
+L1 p.83: Folie 93: Interfaces Interfacing with Complex Drivers (3)
+L1 p.84: Folie 94: Table of contents
+L1 p.85: Folie 95: Interfaces: Interaction of Layers – Example “Memory” Introduction
+L1 p.86: Folie 96: Background: Comparison between memory service modules and memory types
+L1 p.87: Folie 97: Interfaces: Interaction of Layers – Example “Memory” Example and First Look
+L1 p.88: Folie 98: Interfaces: Interaction of Layers – Example “Memory” Bulk NV Data Manager
+L1 p.89: Folie 100: Interfaces: Interaction of Layers – Example “Memory” NvM Block Compression
+L1 p.90: Folie 101: Interfaces: Interaction of Layers – Example “Memory” Closer Look at Memory Hardware Abstraction
+L1 p.91: Folie 102: Interfaces: Interaction of Layers – Example “Memory” Implementation of Memory Abstraction Interface
+L1 p.92: Folie 103: Interfaces: Interaction of Layers – Example “Memory” Implementation of Memory Abstraction Interface
+L1 p.93: Folie 104: Interfaces: Interaction of Layers – Example “Memory” Conclusion
+L1 p.94: Folie 105: Interfaces: Interaction of Layers – Example “Communication” PDU Flow through the Layered Architecture
+L1 p.95: Folie 106: Interfaces: Interaction of Layers Example “Communication” (1)
+L1 p.96: Folie 107: Interfaces: Interaction of Layers Example “Communication” (2)
+L1 p.97: Folie 108: Interfaces: Interaction of Layers Example “Communication” (3)
+L1 p.98: Folie 109: Interfaces: Interaction of Layers Example “Communication” (4) – Ethernet Stack
+L1 p.99: Folie 110: Interfaces: Interaction of Layers Example “Communication” (5) - Ethernet and CAN communication using CAN XL
+L1 p.100: Folie 111: Interfaces: Interaction of Layers  Example “Data Transformation” (1) – Introduction
+L1 p.101: Folie 112: Interfaces: Interaction of Layers  Example “Data Transformation” (2) – Example and First Look
+L1 p.102: Folie 113: Interfaces: Interaction of Layers  Example “Data Transformation” (3) – Closer Look at Interfaces
+L1 p.103: Folie 114: Interfaces: Interaction of Layers  Example “Data Transformation” (4) – COM Based Transformation
+L1 p.104: Folie 115: Interfaces: Interaction of Layers  Signal-Service-Translation (1)
+L1 p.105: Folie 116: Interfaces: Interaction of Layers  Signal-Service-Translation (2)
+L1 p.106: Folie 117: Table of contents
+L1 p.107: Folie 118
+L1 p.108: Folie 119
+L1 p.109: Folie 120: <
+L1 p.110: Folie 121: Table of contents
+L1 p.111: Folie 122: Configuration Overview
+L1 p.112: Folie 123: Configuration Pre-compile time (1)
+L1 p.113: Folie 124: Configuration Pre-compile time (2)
+L1 p.114: Folie 125: Configuration Pre-compile time (3)
+L1 p.115: Folie 126: Configuration Link time (1)
+L1 p.116: Folie 127: Configuration Link time (2)
+L1 p.117: Folie 128: Configuration Link time (3)
+L1 p.118: Folie 129: Configuration Post-build time (1)
+L1 p.119: Folie 130: Configuration Post-build time (2)
+L1 p.120: Folie 131: Configuration Post-build time (3)
+L1 p.121: Folie 132: Configuration Variants
+L1 p.122: Folie 133: Configuration Memory Layout Example: Post-build configuration
+L1 p.123: Folie 134: Configuration Memory Layout Example: Multiple configuration sets
+L1 p.124: Folie 135: Table of contents
+L1 p.125: Folie 136: Integration and Runtime Aspects  Mapping of Runnables
+L1 p.126: Folie 137: Table of contents
+L1 p.127: Folie 138: Integration and Runtime Aspects - Partitioning  Introduction
+L1 p.128: Folie 139: Integration and Runtime Aspects - Partitioning  Example of restarting OS-Application
+L1 p.129: Folie 140: Integration and Runtime Aspects - Partitioning  Involved components
+L1 p.130: Folie 141: Integration and Runtime Aspects - Partitioning  Restart example
+L1 p.131: Folie 142: Integration and Runtime Aspects - Partitioning  Other examples
+L1 p.132: Folie 143: Table of contents
+L1 p.133: Folie 144: Integration and Runtime Aspects - Scheduling  General Architectural Aspects
+L1 p.134: Folie 145: Integration and Runtime Aspects - Scheduling Basic Scheduling Concepts of the BSW
+L1 p.135: Folie 146: Integration and Runtime Aspects - Scheduling Scheduling Objects, Triggers and Mode Disabling Dependencies
+L1 p.136: Folie 147: Integration and Runtime Aspects - Scheduling Transformation Process
+L1 p.137: Folie 148: Integration and Runtime Aspects - Scheduling Transformation Process – Example 1
+L1 p.138: Folie 149: Integration and Runtime Aspects - Scheduling Transformation Process – Example 2
+L1 p.139: Folie 150: Integration and Runtime Aspects - Scheduling Data Consistency – Motivation
+L1 p.140: Folie 151: Integration and Runtime Aspects - Scheduling Data Consistency – Example 1 – “Critical Sections” Approach
+L1 p.141: Folie 152: Integration and Runtime Aspects - Scheduling Data Consistency – Example 1 – “Critical Sections” Approach
+L1 p.142: Folie 153: Integration and Runtime Aspects Mode Communication / Mode Dependent Scheduling
+L1 p.143: Folie 154: Table of contents
+L1 p.144: Folie 155: Integration and Runtime Aspects  Vehicle and application mode management (1)
+L1 p.145: Folie 156: Integration and Runtime Aspects  Vehicle and application mode management (2)
+L1 p.146: Folie 157: Integration and Runtime Aspects  Vehicle and application mode management (3)
+L1 p.147: Folie 158: Integration and Runtime Aspects  Vehicle and application mode management (4)
+L1 p.148: Folie 159: Table of contents
+L1 p.149: Folie 160: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Error Classification (1)
+L1 p.150: Folie 161: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Error Reporting – Alternatives
+L1 p.151: Folie 162: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Mechanism in relation to AUTOSAR layers and system life time
+L1 p.152: Folie 163: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic Error Classification (2)
+L1 p.153: Folie 164
+L1 p.154: Folie 165
+L1 p.155: Folie 166: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Error Reporting via API
+L1 p.156: Folie 167: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Error Reporting – Introduction
+L1 p.157: Folie 168: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Diagnostic Event Manager – Diagnostic Error Reporting
+L1 p.158: Folie 169: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Default Error Tracer –  Example: Development Error Reporting
+L1 p.159: Folie 170: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Diagnostic Log and Trace (1)
+L1 p.160: Folie 171: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Diagnostic Log and Trace (2)
+L1 p.161: Folie 172: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic  Diagnostic Log and Trace (3)
+L1 p.162: Folie 173: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic Mirroring bus communication
+L1 p.163: Folie 174: Integration and Runtime Aspects - Error Handling, Reporting and Diagnostic Data collection during operation: VDP
+L1 p.164: Folie 175: Table of contents
+L1 p.165: Folie 176: Integration and Runtime Aspects - Measurement and Calibration XCP
+L1 p.166: Folie 177: Table of contents
+L1 p.167: Folie 178: Integration and Runtime Aspects – Secure Onboard Communication Overview - Message Authentication and Freshness Verification
+L1 p.168: Folie 179: Integration and Runtime Aspects – Secure Onboard Communication Integration as communication service
+L1 p.169: Folie 180: Integration and Runtime Aspects – Secure Onboard Communication Integration with other services
+L1 p.170: Folie 181: Integration and Runtime Aspects – MACsec Key Agreement Integration with other services
+L1 p.171: Folie 182: Table of contents
+L1 p.172: Folie 183: Energy Management Introduction
+L1 p.173: Folie 184: Energy Management – Partial Networking Example scenario of a partial network going to sleep
+L1 p.174: Folie 185: Energy Management – Partial Networking Conceptual terms
+L1 p.175: Folie 186: Energy Management – Partial Networking Restrictions
+L1 p.176: Folie 187: Energy Management – Partial Networking Mapping of Virtual Function Cluster to Partial Network Cluster
+L1 p.177: Folie 188: Energy Management – Partial Networking Involved modules – Solution for CAN
+L1 p.178: Folie 189: Energy Management – ECU Degradation Involved modules – Solution for I/O Drivers
+L1 p.179: Folie 190: Energy Management – ECU Degradation Restrictions
+L1 p.180: Folie 191: Table of contents
+L1 p.181: Folie 192: Integration and Runtime Aspects – Global Time Synchronization
+L1 p.182: Folie 193: Integration and Runtime Aspects – Secure Global Time Synchronization

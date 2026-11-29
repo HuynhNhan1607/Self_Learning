@@ -1,0 +1,98 @@
+=== AUTOSAR_CP_SWS_CRCLibrary.pdf (DocID 16, R25-11, 59 pages) ===
+Unique Req IDs: 66 | Defined blocks: 61
+
+L1 p.8: 1 Introduction and functional overview
+L1 p.9: 2 Acronyms and Abbreviations
+L1 p.10: 3 Related documentation
+L2 p.10: 3.1 Input documents & related standards and norms
+L2 p.10: 3.2 Related specification
+L1 p.11: 4 Constraints and assumptions
+L2 p.11: 4.1 Limitations
+L2 p.11: 4.2 Applicability to car domains
+L1 p.12: 5 Dependencies to other modules
+L1 p.13: 6 Requirements Tracing
+L1 p.14: 7 Functional specification
+L2 p.14: 7.1 Basic Concepts of CRC Codes
+L3 p.14: 7.1.1 Mathematical Description
+L3 p.16: 7.1.2 Euclidian Algorithm for Binary Polynomials and Bit-Sequences
+L3 p.17: 7.1.3 CRC calculation, Variations and Parameter
+L3 p.18: 7.1.4 Encoding of CRC polynomials
+L2 p.18: 7.2 Standard parameters
+L3 p.19: 7.2.1 8-bit CRC calculation
+L4 p.19: 7.2.1.1 8-bit SAE J1850 CRC Calculation
+L4 p.20: 7.2.1.2 8-bit 0x2F polynomial CRC Calculation
+L3 p.21: 7.2.2 16-bit CRC calculation
+L4 p.21: 7.2.2.1 16-bit CCITT-FALSE CRC16
+L4 p.22: 7.2.2.2 16-bit 0x8005 polynomial CRC calculation
+L3 p.23: 7.2.3 32-bit CRC calculation
+L4 p.23: 7.2.3.1 32-bit Ethernet CRC Calculation
+L4 p.24: 7.2.3.2 32-bit 0xF4ACFB13 polynomial CRC calculation
+L4 p.25: 7.2.3.3 32-bit SAE J1939-76 CRC Calculation
+L3 p.26: 7.2.4 64-bit CRC calculation
+L4 p.26: 7.2.4.1 64-bit ECMA polynomial CRC calculation
+L2 p.28: 7.3 General behavior
+L2 p.28: 7.4 Version check
+L2 p.28: 7.5 Debugging concept
+L2 p.28: 7.6 Error Classification
+L3 p.28: 7.6.1 Development Errors
+L3 p.28: 7.6.2 Runtime Errors
+L3 p.28: 7.6.3 Production Errors
+L3 p.28: 7.6.4 Extended Production Errors
+L1 p.29: 8 API specification
+L2 p.29: 8.1 Imported types
+L2 p.29: 8.2 Type definitions
+L2 p.29: 8.3 Function definitions
+L3 p.33: 8.3.1 8-bit CRC Calculation
+L4 p.33: 8.3.1.1 8-bit SAE J1850 CRC Calculation
+L4 p.34: 8.3.1.2 8-bit 0x2F polynomial CRC Calculation
+L3 p.35: 8.3.2 16-bit CRC Calculation
+L4 p.35: 8.3.2.1 16-bit CCITT-FALSE CRC16
+L4 p.36: 8.3.2.2 16-bit 0x8005 polynomial CRC calculation
+L3 p.37: 8.3.3 32-bit CRC Calculation
+L4 p.37: 8.3.3.1 32-bit Ethernet CRC Calculation
+L4 p.38: 8.3.3.2 32-bit 0xF4ACFB13 polynomial CRC calculation
+L4 p.39: 8.3.3.3 32-bit SAE J1939-76 CRC Calculation
+L3 p.40: 8.3.4 64-bit CRC Calculation
+L4 p.40: 8.3.4.1 64-bit 0x42F0E1EBA9EA3693 polynomial CRC calculation
+L3 p.41: 8.3.5 Crc_GetVersionInfo
+L2 p.41: 8.4 Callback notifications
+L2 p.42: 8.5 Scheduled functions
+L2 p.42: 8.6 Expected interfaces
+L3 p.42: 8.6.1 Mandatory interfaces
+L3 p.42: 8.6.2 Optional interfaces
+L3 p.42: 8.6.3 Configurable interfaces
+L2 p.42: 8.7 Service Interfaces
+L1 p.43: 9 Sequence diagrams
+L2 p.43: 9.1 Crc_CalculateCRC8()
+L2 p.43: 9.2 Crc_CalculateCRC8H2F()
+L2 p.44: 9.3 Crc_CalculateCRC16()
+L2 p.44: 9.4 Crc_CalculateCRC16ARC()
+L2 p.45: 9.5 Crc_CalculateCRC32()
+L2 p.45: 9.6 Crc_CalculateCRC32P4()
+L2 p.46: 9.7 Crc_CalculateCRC32P76()
+L2 p.47: 9.8 Crc_CalculateCRC64()
+L1 p.48: 10 Configuration specification
+L2 p.48: 10.1 How to read this chapter
+L3 p.48: 10.1.1 Configuration and configuration parameters
+L3 p.48: 10.1.2 Containers
+L2 p.50: 10.2 Containers and configuration parameters
+L3 p.50: 10.2.1 Crc
+L2 p.55: 10.3 Published Information
+L1 p.57: A Not applicable requirements
+L1 p.58: B Change History
+L2 p.58: B.1 Change History of this document according to AUTOSAR Release R22-11
+L3 p.58: B.1.1 Added Specification Items in R22-11
+L3 p.58: B.1.2 Changed Specification Items in R22-11
+L3 p.58: B.1.3 Deleted Specification Items in R22-11
+L2 p.58: B.2 Change History of this document according to AUTOSAR Release R23-11
+L3 p.58: B.2.1 Added Specification Items in R23-11
+L3 p.58: B.2.2 Changed Specification Items in R23-11
+L3 p.59: B.2.3 Deleted Specification Items in R23-11
+L2 p.59: B.3 Change History of this document according to AUTOSAR Release R24-11
+L3 p.59: B.3.1 Added Specification Items in R24-11
+L3 p.59: B.3.2 Changed Specification Items in R24-11
+L3 p.59: B.3.3 Deleted Specification Items in R24-11
+L2 p.59: B.4 Change History of this document according to AUTOSAR Release R25-11
+L3 p.59: B.4.1 Added Specification Items in R25-11
+L3 p.59: B.4.2 Changed Specification Items in R25-11
+L3 p.59: B.4.3 Deleted Specification Items in R25-11

@@ -1,0 +1,174 @@
+=== AUTOSAR_CP_SWS_PDURouter.pdf (DocID 35, R25-11, 159 pages) ===
+Unique Req IDs: 229 | Defined blocks: 228
+
+L1 p.14: 1 Introduction and functional overview
+L2 p.14: 1.1 AUTOSAR architecture
+L2 p.15: 1.2 PDU Router module function overview
+L2 p.16: 1.3 I-PDU handling
+L1 p.19: 2 Acronyms and abbreviations
+L1 p.21: 3 Related documentation
+L2 p.21: 3.1 Input documents & related standards and norms
+L2 p.21: 3.2 Related specification
+L1 p.22: 4 Constraints and assumptions
+L2 p.22: 4.1 Limitations
+L3 p.22: 4.1.1 Limitations on supported functionality
+L2 p.23: 4.2 Applicability to car domains
+L1 p.24: 5 Dependencies to other modules
+L2 p.24: 5.1 File structure
+L3 p.24: 5.1.1 Code file structure
+L3 p.25: 5.1.2 Header file structure
+L2 p.25: 5.2 Version check
+L1 p.26: 6 Requirements Tracing
+L1 p.32: 7 Functional Specification
+L2 p.33: 7.1 I-PDU handling
+L3 p.35: 7.1.1 Buffering concept
+L4 p.35: 7.1.1.1 Type of buffers
+L4 p.36: 7.1.1.2 Buffering strategies
+L4 p.37: 7.1.1.3 Buffer sharing
+L4 p.37: 7.1.1.4 Buffering in case of fan-in and multicast routings
+L3 p.38: 7.1.2 I-PDU Reception to upper layer module(s)
+L4 p.38: 7.1.2.1 Communication Interface
+L4 p.40: 7.1.2.2 Transport Protocol
+L3 p.43: 7.1.3 I-PDU Transmission from upper layer module(s)
+L4 p.43: 7.1.3.1 Multicast
+L4 p.44: 7.1.3.2 Communication Interface
+L4 p.46: 7.1.3.3 Transport Protocol
+L3 p.49: 7.1.4 I-PDU Gatewaying
+L4 p.51: 7.1.4.1 Communication interface
+L4 p.54: 7.1.4.2 Transport Protocol
+L4 p.59: 7.1.4.3 Forwarding to upper layers
+L4 p.60: 7.1.4.4 Error handling
+L2 p.62: 7.2 Cancel transmission
+L2 p.64: 7.3 Cancel reception
+L2 p.64: 7.4 Zero Copy Operation
+L2 p.65: 7.5 Zero Cost Operation
+L2 p.66: 7.6 State Management
+L2 p.68: 7.7 Routing path groups
+L3 p.68: 7.7.1 PduRRoutingPathGroup definitions
+L3 p.68: 7.7.2 Initialization of PduRRoutingPathGroups
+L3 p.69: 7.7.3 Switching of PduRRoutingPathGroups
+L2 p.70: 7.8 Complex Driver Interaction
+L2 p.71: 7.9 Error classification
+L3 p.72: 7.9.1 Development Errors
+L3 p.72: 7.9.2 Runtime Errors
+L3 p.72: 7.9.3 Production Errors
+L3 p.73: 7.9.4 Extended Production Errors
+L2 p.73: 7.10 API parameter checking
+L2 p.73: 7.11 Multicore Distribution
+L3 p.74: 7.11.1 Intra-partition Routing Path
+L3 p.74: 7.11.2 Inter-partition Routing Path
+L4 p.75: 7.11.2.1 Upper layer module interaction
+L4 p.76: 7.11.2.2 Lower layer Communication Interface module interaction
+L4 p.76: 7.11.2.3 Lower layer Transport Protocol module interaction
+L4 p.78: 7.11.2.4 Communication Interface Gatewaying
+L4 p.79: 7.11.2.5 Transport Protocol Gatewaying
+L1 p.80: 8 API specification
+L2 p.80: 8.1 Imported types
+L2 p.80: 8.2 Type definitions
+L3 p.80: 8.2.1 PduR_PBConfigType
+L3 p.81: 8.2.2 PduR_PBConfigIdType
+L3 p.81: 8.2.3 PduR_RoutingPathGroupIdType
+L3 p.82: 8.2.4 PduR_StateType
+L2 p.82: 8.3 Function definitions
+L3 p.82: 8.3.1 General functions provided by the PDU Router
+L4 p.82: 8.3.1.1 PduR_Init
+L4 p.83: 8.3.1.2 PduR_GetVersionInfo
+L4 p.84: 8.3.1.3 PduR_GetConfigurationId
+L4 p.84: 8.3.1.4 PduR_EnableRouting
+L4 p.85: 8.3.1.5 PduR_DisableRouting
+L3 p.86: 8.3.2 Configurable interfaces definitions for interaction with upper layer module
+L4 p.86: 8.3.2.1 PduR_<User:Up>Transmit
+L4 p.87: 8.3.2.2 PduR_<User:Up>CancelTransmit
+L4 p.87: 8.3.2.3 PduR_<User:Up>CancelReceive
+L4 p.88: 8.3.2.4 PduR_<User:Up>ReleaseRxBuffer
+L3 p.88: 8.3.3 Configurable interfaces definitions for lower layer communication interface module interaction
+L4 p.89: 8.3.3.1 PduR_<User:Lo>RxIndication
+L4 p.89: 8.3.3.2 PduR_<User:Lo>TxConfirmation
+L4 p.90: 8.3.3.3 PduR_<User:Lo>TriggerTransmit
+L3 p.90: 8.3.4 Configurable interfaces definitions for lower layer transport protocol module interaction
+L4 p.91: 8.3.4.1 PduR_<User:LoTp>CopyRxData
+L4 p.91: 8.3.4.2 PduR_<User:LoTp>RxIndication
+L4 p.92: 8.3.4.3 PduR_<User:LoTp>StartOfReception
+L4 p.93: 8.3.4.4 PduR_<User:LoTp>CopyTxData
+L4 p.94: 8.3.4.5 PduR_<User:LoTp>TxConfirmation
+L2 p.94: 8.4 Scheduled functions
+L2 p.95: 8.5 Expected Interfaces
+L3 p.95: 8.5.1 Mandatory Interfaces
+L3 p.95: 8.5.2 Optional Interfaces
+L1 p.97: 9 Sequence diagrams
+L2 p.97: 9.1 I-PDU Reception
+L3 p.97: 9.1.1 CanIf module I-PDU reception
+L3 p.98: 9.1.2 FrIf module I-PDU reception
+L3 p.98: 9.1.3 LinIf module I-PDU reception
+L3 p.98: 9.1.4 CanTp module I-PDU reception
+L2 p.100: 9.2 I-PDU transmission
+L3 p.100: 9.2.1 CanIf module I-PDU transmission
+L3 p.101: 9.2.2 FrIf module I-PDU transmission
+L3 p.102: 9.2.3 LinIf module I-PDU transmission
+L3 p.104: 9.2.4 CanTp module I-PDU transmission
+L3 p.105: 9.2.5 Multicast I-PDU transmission on Transport Protocol modules
+L2 p.106: 9.3 Gateway of I-PDU
+L3 p.106: 9.3.1 Gateway between two CanIfs
+L3 p.107: 9.3.2 Gateway from CAN to FlexRay
+L3 p.108: 9.3.3 Gateway from CAN to LIN
+L3 p.109: 9.3.4 Gateway from CAN to CAN and received by the COM module
+L3 p.110: 9.3.5 Singlecast Gateway TP I-PDU
+L3 p.111: 9.3.6 Multicast Gateway TP I-PDU with Forwarding to Upper Layer
+L3 p.112: 9.3.7 Gateway Single Frame TP I-PDU with Forwarding to Upper Layer
+L3 p.113: 9.3.8 Gateway Broadcast Announce Message of J1939Tp
+L1 p.114: 10 Configuration specification
+L2 p.114: 10.1 How to read this chapter
+L3 p.114: 10.1.1 Variants
+L2 p.115: 10.2 Containers and configuration parameters
+L3 p.117: 10.2.1 PduR
+L3 p.118: 10.2.2 PduRDemEventParameterRefs
+L3 p.120: 10.2.3 PduRBswModules
+L3 p.128: 10.2.4 PduRGeneral
+L3 p.130: 10.2.5 PduRRoutingPathGroup
+L3 p.134: 10.2.6 PduRRoutingPaths
+L3 p.136: 10.2.7 PduRRoutingPath
+L3 p.140: 10.2.8 PduRDestPdu
+L3 p.142: 10.2.9 PduRSrcPdu
+L3 p.144: 10.2.10 PduRDefaultValue
+L3 p.145: 10.2.11 PduRDefaultValueElement
+L3 p.146: 10.2.12 PduRBuffer
+L2 p.147: 10.3 Published Information
+L1 p.148: 11 PDU Router module design notes
+L2 p.148: 11.1 Configuration parameter considerations
+L2 p.148: 11.2 Generic interfaces concept
+L2 p.149: 11.3 Example structure of Routing tables
+L3 p.149: 11.3.1 Single and Multicast transmission via communication interface modules
+L3 p.150: 11.3.2 Reception and gatewaying via communication interface modules
+L2 p.150: 11.4 Configuration generator
+L3 p.151: 11.4.1 CanIf and Com routing path example
+L2 p.152: 11.5 Post-build considerations
+L1 p.153: A Not applicable requirements
+L1 p.154: B Change history of AUTOSAR traceable items
+L2 p.154: B.1 Traceable item history of this document according to AUTOSAR Release R22-11
+L3 p.154: B.1.1 Added Specification Items in R22-11
+L3 p.154: B.1.2 Changed Specification Items in R22-11
+L3 p.155: B.1.3 Deleted Specification Items in R22-11
+L3 p.155: B.1.4 Added Constraints in R22-11
+L3 p.155: B.1.5 Changed Constraints in R22-11
+L3 p.155: B.1.6 Deleted Constraints in R22-11
+L2 p.156: B.2 Traceable item history of this document according to AUTOSAR Release R23-11
+L3 p.156: B.2.1 Added Specification Items in R23-11
+L3 p.156: B.2.2 Changed Specification Items in R23-11
+L3 p.156: B.2.3 Deleted Specification Items in R23-11
+L3 p.156: B.2.4 Added Constraints in R23-11
+L3 p.156: B.2.5 Changed Constraints in R23-11
+L3 p.156: B.2.6 Deleted Constraints in R23-11
+L2 p.157: B.3 Traceable item history of this document according to AUTOSAR Release R24-11
+L3 p.157: B.3.1 Added Constraints in R24-11
+L3 p.157: B.3.2 Changed Constraints in R24-11
+L3 p.157: B.3.3 Deleted Constraints in R24-11
+L3 p.157: B.3.4 Added Specification Items in R24-11
+L3 p.158: B.3.5 Changed Specification Items in R24-11
+L3 p.158: B.3.6 Deleted Specification Items in R24-11
+L2 p.158: B.4 Traceable item history of this document according to AUTOSAR Release R25-11
+L3 p.158: B.4.1 Added Constraints in R25-11
+L3 p.158: B.4.2 Changed Constraints in R25-11
+L3 p.158: B.4.3 Deleted Constraints in R25-11
+L3 p.159: B.4.4 Added Specification Items in R25-11
+L3 p.159: B.4.5 Changed Specification Items in R25-11
+L3 p.159: B.4.6 Deleted Specification Items in R25-11

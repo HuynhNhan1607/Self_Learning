@@ -1,0 +1,219 @@
+=== AUTOSAR_CP_SWS_COM.pdf (DocID 15, R24-11, 242 pages) ===
+Unique Req IDs: 351 | Defined blocks: 351
+
+L1 p.12: 1 Introduction and functional overview
+L1 p.13: 2 Acronyms, Abbreviations, and Definitions
+L2 p.13: 2.1 Acronyms and Abbreviations
+L2 p.14: 2.2 Definitions
+L1 p.15: 3 Related documentation
+L2 p.15: 3.1 Input documents & related standards and norms
+L2 p.16: 3.2 Related specification
+L1 p.17: 4 Constraints and assumptions
+L2 p.17: 4.1 Limitations
+L2 p.17: 4.2 Applicability to car domains
+L1 p.18: 5 Dependencies to other modules
+L2 p.18: 5.1 PDU Router
+L2 p.19: 5.2 Com Users
+L3 p.19: 5.2.1 Runtime Environment (RTE)
+L3 p.19: 5.2.2 SwCluC
+L1 p.20: 6 Requirements Tracing
+L1 p.26: 7 Functional specification
+L2 p.26: 7.1 Introduction
+L2 p.26: 7.2 General Functionality
+L3 p.26: 7.2.1 AUTOSAR COM basis
+L3 p.28: 7.2.2 Signal Values
+L3 p.28: 7.2.3 Endianness Conversion and Sign Extension
+L3 p.31: 7.2.4 Filtering
+L3 p.35: 7.2.5 Signal Gateway
+L2 p.36: 7.3 Normal Operation
+L3 p.36: 7.3.1 Start-Up Behavior
+L4 p.36: 7.3.1.1 Preconditions
+L4 p.36: 7.3.1.2 Initialization
+L4 p.36: 7.3.1.3 Initialization of Not Used Areas of an I-PDU
+L4 p.37: 7.3.1.4 Initialization of Signals and Update-Bits
+L4 p.37: 7.3.1.5 Initialization of I-PDU Groups
+L3 p.37: 7.3.2 De-Initialization
+L3 p.37: 7.3.3 Communication Modes
+L4 p.38: 7.3.3.1 Transfer Properties and I-PDU Transmission Mode
+L4 p.41: 7.3.3.2 Selection of the Transmission Mode for one specific I-PDU
+L4 p.44: 7.3.3.3 Signal Flow and Transmission Mode Selection
+L4 p.46: 7.3.3.4 Replication of Signal Transmission Requests
+L4 p.47: 7.3.3.5 Retry Failed Transmission Requests
+L3 p.48: 7.3.4 Signal Invalidation
+L4 p.49: 7.3.4.1 Transmission of an Invalidated Signal
+L4 p.49: 7.3.4.2 Reception of an Invalidated Signal
+L3 p.51: 7.3.5 Handling of I-PDUs
+L4 p.51: 7.3.5.1 I-PDU Group Definitions
+L4 p.52: 7.3.5.2 Starting of I-PDU Groups
+L4 p.54: 7.3.5.3 Stopping of I-PDU Groups
+L4 p.56: 7.3.5.4 Signal Indication (Unpacking of I-PDUs)
+L4 p.58: 7.3.5.5 Minimum Delay Timer (MDT)
+L3 p.60: 7.3.6 Deadline Monitoring
+L4 p.60: 7.3.6.1 Reception Deadline Monitoring
+L4 p.64: 7.3.6.2 Transmission Deadline Monitoring
+L3 p.67: 7.3.7 Notification handling
+L2 p.68: 7.4 Signal Groups - Complex Data Types
+L3 p.68: 7.4.1 Initialization
+L3 p.68: 7.4.2 Transmission
+L3 p.69: 7.4.3 Reception
+L3 p.70: 7.4.4 Notifications
+L3 p.70: 7.4.5 Attributes of a Signal Group
+L3 p.70: 7.4.6 UINT8-array based access to signal groups
+L4 p.72: 7.4.6.1 Basic functionality
+L4 p.73: 7.4.6.2 Initialization
+L4 p.73: 7.4.6.3 Transmission
+L4 p.73: 7.4.6.4 Reception
+L2 p.74: 7.5 Large Data Types
+L3 p.74: 7.5.1 Transmission of Large Signals / I-PDUs
+L3 p.75: 7.5.2 Reception of Large Signals / I-PDUs
+L2 p.76: 7.6 Dynamic Length Signals
+L3 p.77: 7.6.1 Transmission of Dynamic Length Signals / I-PDUs
+L3 p.77: 7.6.2 Reception of Dynamic Length Signals / I-PDUs
+L2 p.78: 7.7 MetaData Handling
+L2 p.78: 7.8 Interface between AUTOSAR COM Module and the PDU Router
+L2 p.80: 7.9 Update-Bits
+L3 p.80: 7.9.1 Sender Side
+L3 p.81: 7.9.2 Receiver Side
+L2 p.82: 7.10 Signal Gateway
+L3 p.83: 7.10.1 Dealing with Signals
+L3 p.84: 7.10.2 Dealing with Group Signals
+L3 p.85: 7.10.3 Routing of Out-Timed Signals and Signal Groups
+L3 p.85: 7.10.4 Handling of Update-Bits
+L3 p.86: 7.10.5 Decoupling Signal Gateway
+L2 p.87: 7.11 Error Classification
+L3 p.88: 7.11.1 Development Errors
+L3 p.88: 7.11.2 Runtime Errors
+L3 p.88: 7.11.3 Production Errors
+L3 p.88: 7.11.4 Extended Production Errors
+L2 p.89: 7.12 AUTOSAR COM Module's Interaction Model
+L2 p.92: 7.13 Multicore Distribution
+L2 p.93: 7.14 Software Cluster Connection Layer (SwCluC)
+L2 p.95: 7.15 Security Events
+L1 p.97: 8 API specification
+L2 p.97: 8.1 Imported types
+L2 p.97: 8.2 Type definitions
+L3 p.97: 8.2.1 Com_StatusType
+L3 p.98: 8.2.2 Com_SignalIdType
+L3 p.98: 8.2.3 Com_SignalGroupIdType
+L3 p.99: 8.2.4 Com_IpduGroupIdType
+L3 p.99: 8.2.5 Com_ConfigType
+L2 p.99: 8.3 Function definitions
+L3 p.100: 8.3.1 Return Codes
+L3 p.101: 8.3.2 Start-Up and Control Services
+L4 p.101: 8.3.2.1 Com_Init
+L4 p.102: 8.3.2.2 Com_DeInit
+L4 p.103: 8.3.2.3 Com_IpduGroupStart
+L4 p.103: 8.3.2.4 Com_IpduGroupStop
+L4 p.104: 8.3.2.5 Com_EnableReceptionDM
+L4 p.104: 8.3.2.6 Com_DisableReceptionDM
+L4 p.105: 8.3.2.7 Com_GetStatus
+L4 p.106: 8.3.2.8 Com_GetVersionInfo
+L3 p.106: 8.3.3 Communication Services
+L4 p.106: 8.3.3.1 Com_SendSignal
+L4 p.107: 8.3.3.2 Com_SendDynSignal
+L4 p.109: 8.3.3.3 Com_ReceiveSignal
+L4 p.110: 8.3.3.4 Com_ReceiveDynSignal
+L4 p.111: 8.3.3.5 Com_SendSignalGroup
+L4 p.112: 8.3.3.6 Com_ReceiveSignalGroup
+L4 p.113: 8.3.3.7 Com_SendSignalGroupArray
+L4 p.114: 8.3.3.8 Com_ReceiveSignalGroupArray
+L4 p.115: 8.3.3.9 Com_ReceiveSignalWithMetaData
+L4 p.115: 8.3.3.10 Com_ReceiveDynSignalWithMetaData
+L4 p.116: 8.3.3.11 Com_ReceiveSignalGroupWithMetaData
+L4 p.117: 8.3.3.12 Com_ReceiveSignalGroupArrayWithMetaData
+L4 p.117: 8.3.3.13 Com_SendSignalWithMetaData
+L4 p.118: 8.3.3.14 Com_SendDynSignalWithMetaData
+L4 p.119: 8.3.3.15 Com_SendSignalGroupWithMetaData
+L4 p.120: 8.3.3.16 Com_SendSignalGroupArrayWithMetaData
+L4 p.120: 8.3.3.17 Com_InvalidateSignal
+L4 p.121: 8.3.3.18 Com_InvalidateSignalGroup
+L4 p.122: 8.3.3.19 Com_TriggerIPDUSend
+L4 p.124: 8.3.3.20 Com_TriggerIPDUSendWithMetaData
+L4 p.125: 8.3.3.21 Com_SwitchIpduTxMode
+L2 p.126: 8.4 Callback Functions and Notifications
+L3 p.126: 8.4.1 Com_TriggerTransmit
+L3 p.127: 8.4.2 Com_RxIndication
+L3 p.128: 8.4.3 Com_TpRxIndication
+L3 p.129: 8.4.4 Com_TxConfirmation
+L3 p.129: 8.4.5 Com_TpTxConfirmation
+L3 p.130: 8.4.6 Com_StartOfReception
+L3 p.132: 8.4.7 Com_CopyRxData
+L3 p.133: 8.4.8 Com_CopyTxData
+L2 p.134: 8.5 Scheduled functions
+L3 p.134: 8.5.1 Com_MainFunctionRx
+L3 p.135: 8.5.2 Com_MainFunctionTx
+L3 p.136: 8.5.3 Com_MainFunctionRouteSignals
+L2 p.136: 8.6 Expected interfaces
+L3 p.136: 8.6.1 Mandatory interfaces
+L3 p.137: 8.6.2 Optional interfaces
+L3 p.138: 8.6.3 Configurable interfaces
+L4 p.138: 8.6.3.1 Callback / Notification Functions
+L4 p.142: 8.6.3.2 I-PDU Callout Functions
+L1 p.146: 9 Sequence diagrams
+L2 p.146: 9.1 Interface between the AUTOSAR COM Module and the PDU Router
+L2 p.147: 9.2 Confirmation Handling between the PDU Router, the AUTOSAR COM Module and the RTE
+L2 p.148: 9.3 Indication Handling between the PDU Router, the AUTOSAR COM Module and the RTE
+L1 p.149: 10 Configuration specification
+L2 p.149: 10.1 How to read this chapter
+L2 p.149: 10.2 Containers and configuration parameters
+L3 p.149: 10.2.1 Configuration of the AUTOSAR COM Module
+L3 p.151: 10.2.2 Com
+L3 p.152: 10.2.3 ComGeneral
+L3 p.158: 10.2.4 ComSecurityEventRefs
+L3 p.159: 10.2.5 ComConfig
+L3 p.160: 10.2.6 ComMainFunctionRx
+L3 p.162: 10.2.7 ComMainFunctionTx
+L3 p.164: 10.2.8 ComMainFunctionRouteSignals
+L3 p.166: 10.2.9 ComFilter
+L3 p.171: 10.2.10 ComIPdu
+L3 p.179: 10.2.11 ComTxIPdu
+L3 p.182: 10.2.12 ComMetaDataDefaultItem
+L3 p.183: 10.2.13 ComIPduGroup
+L3 p.187: 10.2.14 ComSignal
+L3 p.192: 10.2.15 ComSignalGroup
+L3 p.195: 10.2.16 ComGroupSignal
+L3 p.202: 10.2.17 ComTxMode
+L3 p.206: 10.2.18 ComTxModeTrue
+L3 p.206: 10.2.19 ComTxModeFalse
+L3 p.207: 10.2.20 ComGwMapping
+L3 p.208: 10.2.21 ComGwSource
+L3 p.209: 10.2.22 ComGwSourceDescription
+L3 p.210: 10.2.23 ComGwDestination
+L3 p.210: 10.2.24 ComGwDestinationDescription
+L3 p.213: 10.2.25 ComGwSignal
+L3 p.214: 10.2.26 ComUserModule
+L3 p.215: 10.2.27 ComUserUriDefSet
+L3 p.215: 10.2.28 ComUserModuleCnf
+L3 p.217: 10.2.29 ComUserSignal
+L3 p.218: 10.2.30 ComUserSignalGroup
+L3 p.220: 10.2.31 ComUserCallback
+L2 p.222: 10.3 Configuration Rules
+L3 p.222: 10.3.1 General Rules
+L3 p.223: 10.3.2 Signal Configuration
+L3 p.225: 10.3.3 Signal Group Configuration
+L3 p.225: 10.3.4 Transmission Mode Configuration
+L3 p.225: 10.3.5 Signal Gateway Configuration
+L3 p.226: 10.3.6 Filter Configuration
+L3 p.226: 10.3.7 Post Build Configuration
+L3 p.226: 10.3.8 Dynamic Length I-PDU Configuration
+L3 p.227: 10.3.9 Meta Data Configuration
+L3 p.227: 10.3.10 I-PDU Group Configuration
+L3 p.227: 10.3.11 Configuration of Com Users
+L4 p.229: 10.3.11.1 ECUC Partition Specific Com User
+L4 p.229: 10.3.11.2 ECUC Partition Unspecific Com User
+L4 p.230: 10.3.11.3 Relation to SwCluC Com Proxy
+L2 p.230: 10.4 Published Information
+L1 p.231: A Not applicable requirements
+L1 p.232: B Appendix
+L2 p.232: B.1 Use Case 1
+L2 p.233: B.2 Use Case 2
+L2 p.234: B.3 Use Case 3
+L2 p.235: B.4 Use Case 4
+L2 p.237: B.5 Use Case 5
+L2 p.238: B.6 Use Case 6
+L2 p.239: B.7 Use Case 7
+L1 p.241: C Change history of AUTOSAR traceable items
+L2 p.241: C.1 Traceable item history of this document according to AUTOSAR Release R24-11
+L3 p.241: C.1.1 Added Specification Items in R24-11
+L3 p.241: C.1.2 Changed Specification Items in R24-11
+L3 p.242: C.1.3 Deleted Specification Items in R24-11

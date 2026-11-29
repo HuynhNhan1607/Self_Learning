@@ -1,0 +1,35 @@
+=== AUTOSAR_FO_RS_E2E.pdf (DocID 847, R25-11, 28 pages) ===
+Unique Req IDs: 23 | Defined blocks: 23
+
+L1 p.5: 1 Scope of this document
+L1 p.6: 2 How to read this document
+L1 p.7: 3 Acronyms and Abbreviations
+L1 p.8: 4 Functional Overview
+L2 p.8: 4.1 Functional safety and communication
+L2 p.9: 4.2 Sources of faults in E2E communication
+L3 p.9: 4.2.1 Software faults
+L3 p.9: 4.2.2 Random hardware faults
+L3 p.9: 4.2.3 Transient faults
+L2 p.10: 4.3 Safe End-to-End communication in AUTOSAR
+L3 p.10: 4.3.1 E2E protection concepts
+L3 p.12: 4.3.2 Integrity of a communication channel
+L1 p.14: 5 Requirements tracing
+L1 p.15: 6 Requirements Specification
+L2 p.15: 6.1 Functional Requirements
+L3 p.15: 6.1.1 Supported communication models and features
+L3 p.16: 6.1.2 E2E detected faults
+L3 p.19: 6.1.3 E2E Algorithms and Profiles
+L2 p.23: 6.2 Safety applicability and overall safety assumptions
+L2 p.23: 6.3 E2E Transformer
+L2 p.24: 6.4 E2E Library
+L1 p.26: 7 Moved Requirements
+L1 p.27: 8 References
+L1 p.28: A Changehistory of AUTOSAR traceable items
+L2 p.28: A.1 Traceable item history of this document according to AUTOSAR Release R25-11
+L3 p.28: A.1.1 Added Requirements in R25-11
+L3 p.28: A.1.2 Changed Requirements in R25-11
+L3 p.28: A.1.3 Deleted Requirements in R25-11
+L2 p.28: A.2 Traceable item history of this document according to AUTOSAR Release R24-11
+L3 p.28: A.2.1 Added Requirements in R24-11
+L3 p.28: A.2.2 Changed Requirements in R24-11
+L3 p.28: A.2.3 Deleted Requirements in R24-11
