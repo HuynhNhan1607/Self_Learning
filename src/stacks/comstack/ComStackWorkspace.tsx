@@ -5,6 +5,7 @@ import { ModuleDeepDiveView } from '../../views/ModuleDeepDiveView';
 import { PipelineSimView } from '../../views/PipelineSimView';
 import { BitPackingLabView } from '../../views/BitPackingLabView';
 import { QuizView } from '../../views/QuizView';
+import { CanNmStudioView } from './CanNmStudioView';
 
 export const ComStackWorkspace: React.FC = () => {
   const { state } = useWorkbench();
@@ -15,6 +16,8 @@ export const ComStackWorkspace: React.FC = () => {
       return <OverviewView />;
     case 'modules':
       return <ModuleDeepDiveView />;
+    case 'cannm':
+      return <CanNmStudioView />;
     case 'simulator':
       return <PipelineSimView />;
     case 'lab':

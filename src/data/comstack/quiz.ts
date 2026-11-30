@@ -253,4 +253,40 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
     swsRefs: ['ISO14229_SubFunctionServices'],
     specTarget: { docId: 'layered-arch', page: 71 },
   },
+  {
+    id: 'q15-com-cannm-states',
+    module: 'ComStack · CanNm',
+    difficulty: 'Senior',
+    question:
+      'Trong máy trạng thái chuẩn AUTOSAR CanNm, khi một ECU đang ngủ ở Bus-Sleep Mode được đánh thức thụ động bằng `CanNm_PassiveStartUp()` (chưa gọi `CanNm_NetworkRequest()`), ECU sẽ đi qua chuỗi trạng thái nào khi hết `CanNmRepeatMessageTime`?',
+    options: [
+      'Repeat Message State → Normal Operation State (vẫn phát NM PDU liên tục).',
+      'Repeat Message State → Ready Sleep State (dừng phát NM PDU, đếm ngược CanNmTimeoutTime → Prepare Bus-Sleep → Bus-Sleep).',
+      'Bus-Sleep Mode → Prepare Bus-Sleep Mode → Normal Operation State.',
+      'Nhảy thẳng từ Bus-Sleep vào Ready Sleep mà không qua Repeat Message.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo SWS_CanNm, mọi lần vào NM_MODE_NETWORK đều qua Repeat Message State. Nếu chỉ gọi CanNm_PassiveStartUp() mà NetworkRequested vẫn là FALSE, khi hết CanNmRepeatMessageTime ECU sẽ sang Ready Sleep State (ngừng phát NM PDU) và chờ hết CanNmTimeoutTime để rơi xuống Prepare Bus-Sleep.',
+    swsRefs: ['SWS_CanNm_00102', 'SWS_CanNm_00128'],
+    specTarget: { docId: 'layered-arch', page: 41 },
+  },
+  {
+    id: 'q16-com-cannm-layer',
+    module: 'ComStack · CanNm',
+    difficulty: 'Architect',
+    question:
+      'Theo AUTOSAR Layered Software Architecture (Doc ID 53 p.41 & p.177), vị trí và đường truyền của `CanNm` & `Nm` (Generic NM Interface) trong kiến trúc BSW là gì?',
+    options: [
+      'Là một Stack độc lập hoàn toàn nằm trên PduR giống Dcm.',
+      'Thuộc Communication Services Layer (trong ComStack); `Nm` làm dispatcher chung cho ECU còn `CanNm` (per CAN bus) gọi TRỰC TIẾP xuống `CanIf` mà KHÔNG đi qua `PduR`.',
+      'Nằm tại tầng MCAL cùng với CanDrv.',
+      'Nằm trong Application Layer như một SW-C.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo Doc ID 53 p.41, Generic Nm Interface và CanNm nằm ở tầng Communication Services thuộc ComStack (cạnh ComM & CanSM). Khác với COM/Dcm đi qua PduR, CanNm gửi/nhận NM PDU trực tiếp qua CanIf (CanIf_Transmit / CanNm_RxIndication).',
+    swsRefs: ['DocID53_p41', 'SWS_CanNm_00072'],
+    specTarget: { docId: 'layered-arch', page: 41 },
+  },
 ];

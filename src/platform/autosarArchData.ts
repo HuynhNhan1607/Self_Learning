@@ -20,6 +20,7 @@ export type ArchPillarId =
 export type ArchFlowLens =
   | 'all'
   | 'comstack'
+  | 'cannm'
   | 'diagstack-uds'
   | 'uds-did-dtc'
   | 'uds-sec-flash'
@@ -86,6 +87,21 @@ export const ARCH_FLOW_LENSES: ArchLensSpec[] = [
       'PduR (Services) định tuyến theo Routing Table xuống CanIf_Transmit() (kèm SecOC / IpduM nếu cấu hình).',
       'CanIf (ECUAL) ánh xạ PduId → HTH Mailbox của CanDrv & gọi Can_Write().',
       'CanDrv (MCAL) ghi thanh ghi Hardware Object → CanTrcv (ECUAL) đẩy ra Physical CAN Bus.',
+    ],
+  },
+  {
+    id: 'cannm',
+    label: 'Luồng CAN Network Management (CanNm · Nm)',
+    badge: 'ComM ↔ Nm ↔ CanNm ↔ CanIf (Bypass PduR)',
+    description:
+      'CanNm KHÔNG phải Stack riêng mà thuộc Communication Services trong ComStack (Doc ID 53 p.41, 177): Nm là 1 dispatcher/coordinator chung cho ECU, còn CanNm tạo theo từng kênh CAN và gọi TRỰC TIẾP xuống CanIf (không đi qua PduR!).',
+    highlightedIds: ['swc', 'rte', 'bswm', 'comm', 'canif', 'candrv', 'ecum'],
+    flowSteps: [
+      'SW-C / Dcm yêu cầu truyền thông qua ComM_RequestComMode(FULL_COM).',
+      'ComM gọi qua Generic Nm Interface (Nm_NetworkRequest) xuống CanNm_NetworkRequest().',
+      'CanNm (Services Layer) chạy máy trạng thái 5 State (Bus-Sleep ↔ RepeatMessage ↔ NormalOp ↔ ReadySleep ↔ PrepareBusSleep).',
+      'CanNm gọi TRỰC TIẾP CanIf_Transmit() (không qua PduR!) → CanDrv (MCAL) đẩy NM PDU 8-byte (NID + CBV + PNC) ra CAN Bus.',
+      'Khi toàn cụm hết Timeout + WaitBusSleepTime, CanNm báo Nm → ComM (NO_COM) → BswM/CanSM đưa CanTrcv PHY về chế độ Sleep.',
     ],
   },
   {
@@ -357,16 +373,16 @@ export const ARCH_MODULES: ArchModuleNode[] = [
   },
   {
     id: 'comm',
-    shortName: 'ComM · CanSM · CanNm',
-    fullName: 'Communication, State & Network Management',
+    shortName: 'ComM · Nm · CanNm · CanSM',
+    fullName: 'Communication, Generic NM Interface, CAN NM & CAN State Manager',
     tier: 'services',
     pillar: 'comm',
     stackOwner: 'comstack',
-    stackTab: 'modules',
-    roleSummary: 'ComM nhận yêu cầu Full/Silent/NoComm (kể cả ActiveDiagnostic từ Dcm); CanNm đồng bộ ngủ/thức toàn mạng; CanSM xử lý Bus-Off recovery.',
-    layerRule: 'Communication Services Layer — điều khiển trạng thái kênh truyền thông độc lập controller phần cứng.',
-    interfaces: 'ComM_DCM_ActiveDiagnostic(), CanSM_ControllerBusOff(), CanNm_NetworkRequest().',
-    docPage: 18,
+    stackTab: 'cannm',
+    roleSummary: 'ComM quản lý yêu cầu Full/Silent/NoComm; Generic Nm phân phối xuống CanNm đồng bộ 5 trạng thái thức/ngủ toàn mạng (hỗ trợ Partial Networking PNC); CanSM xử lý Bus-Off recovery.',
+    layerRule: 'Thuộc Communication Services Layer trong ComStack (Doc ID 53 p.41 & p.177): CanNm gọi thẳng xuống CanIf mà không qua PduR.',
+    interfaces: 'ComM → Nm → CanNm_NetworkRequest/Release/PassiveStartUp() → CanIf_Transmit(); Nm_StateChangeNotification().',
+    docPage: 41,
   },
   {
     id: 'io-srv',

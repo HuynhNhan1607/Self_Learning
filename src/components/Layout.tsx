@@ -9,6 +9,7 @@ import {
   Home,
   Layers,
   Menu,
+  Radio,
   ShieldCheck,
   Sliders,
   Stethoscope,
@@ -24,6 +25,7 @@ function getNavIcon(stackId: StackId, navId: string): React.ReactNode {
   if (stackId === 'comstack') {
     if (navId === 'overview') return <Layers size={17} />;
     if (navId === 'modules') return <Cpu size={17} />;
+    if (navId === 'cannm') return <Radio size={17} />;
     if (navId === 'simulator') return <GitBranch size={17} />;
     return <Sliders size={17} />;
   }

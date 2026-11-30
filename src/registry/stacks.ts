@@ -41,14 +41,15 @@ export const STACK_REGISTRY: StackDefinition[] = [
     accent: 'blue',
     status: 'ready',
     specCountLabel: '4 SWS + EXP (968p)',
-    modules: ['COM', 'PduR', 'CanIf', 'CanDrv', 'CanSM', 'ComM', 'CanNm', 'IpduM', 'SecOC', 'CanTrcv'],
+    modules: ['COM', 'PduR', 'CanIf', 'CanDrv', 'CanSM', 'ComM', 'Nm', 'CanNm', 'IpduM', 'SecOC', 'CanTrcv'],
     defaultTab: 'overview',
     navItems: [
       { id: 'overview', label: 'Tổng quan ComStack', sub: 'Layers & PDU' },
       { id: 'modules', label: 'Module Deep-Dive', sub: 'COM·PduR·CanIf·Can' },
+      { id: 'cannm', label: 'CAN Network Mgmt (CanNm)', sub: '5 States · Lab' },
       { id: 'simulator', label: 'Mô phỏng Call-Stack', sub: '10 kịch bản' },
       { id: 'lab', label: 'Lab Bit-Pack & Modes', sub: 'Interactive' },
-      { id: 'quiz', label: 'ComStack Quiz', sub: '8 bài' },
+      { id: 'quiz', label: 'ComStack Quiz', sub: '10 bài' },
     ],
   },
   {
