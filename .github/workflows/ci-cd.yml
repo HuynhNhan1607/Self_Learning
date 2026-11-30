@@ -1,4 +1,4 @@
-name: Build & Deploy AUTOSAR Workbench
+name: CI Build & Offline HTML Release
 
 on:
   push:
@@ -9,11 +9,9 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-and-release
+  group: ci-build
   cancel-in-progress: true
 
 jobs:
@@ -34,19 +32,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build static web bundle (GitHub Pages base path)
-        env:
-          VITE_BASE_PATH: /Self_Learning/
+      - name: TypeScript & Web bundle check
         run: npm run build
 
       - name: Build single-file offline HTML
         run: npm run build:offline
-
-      - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
 
       - name: Upload offline HTML artifact
         uses: actions/upload-artifact@v4
@@ -70,16 +60,3 @@ jobs:
               --title "AUTOSAR Classic Workbench (Offline Latest)" \
               --notes "$NOTES"
           fi
-
-  deploy-pages:
-    name: Deploy to GitHub Pages
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
