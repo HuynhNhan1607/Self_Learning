@@ -5,6 +5,21 @@ import type { SpecDocId, SpecDocument, SpecManifestEntry } from '../data/comstac
 
 const specCache = new Map<SpecDocId, SpecDocument>();
 
+interface EmbeddedSpecsPayload {
+  manifest: SpecManifestEntry[];
+  docs: Partial<Record<SpecDocId, SpecDocument>>;
+}
+
+function getEmbeddedSpecs(): EmbeddedSpecsPayload | undefined {
+  return (window as unknown as { __EMBEDDED_SPECS__?: EmbeddedSpecsPayload }).__EMBEDDED_SPECS__;
+}
+
+function specAssetUrl(relativePath: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${relativePath.replace(/^\/+/, '')}`;
+}
+
 function renderHighlightedText(text: string, query: string): React.ReactNode {
   const q = query.trim();
   if (q.length < 2) return text;
@@ -29,7 +44,12 @@ export const SpecExplorerView: React.FC = () => {
   const [swsQuery, setSwsQuery] = useState('');
 
   useEffect(() => {
-    fetch('/specs/manifest.json')
+    const embedded = getEmbeddedSpecs();
+    if (embedded?.manifest) {
+      setManifest(embedded.manifest);
+      return;
+    }
+    fetch(specAssetUrl('specs/manifest.json'))
       .then((r) => r.json())
       .then((data: SpecManifestEntry[]) => setManifest(data))
       .catch(() => setManifest([]));
@@ -50,9 +70,17 @@ export const SpecExplorerView: React.FC = () => {
       setError(null);
       return;
     }
+    const embeddedDoc = getEmbeddedSpecs()?.docs?.[docId];
+    if (embeddedDoc) {
+      specCache.set(docId, embeddedDoc);
+      setDocData(embeddedDoc);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
-    fetch(`/specs/${docId}.json`)
+    fetch(specAssetUrl(`specs/${docId}.json`))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

@@ -1,7 +1,9 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist-offline/
 dist-ssr/
+release/
 *.tsbuildinfo
 
 # Logs & local caches

@@ -1,0 +1,85 @@
+name: Build & Deploy AUTOSAR Workbench
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Web & Offline Single-File HTML
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static web bundle (GitHub Pages base path)
+        env:
+          VITE_BASE_PATH: /Self_Learning/
+        run: npm run build
+
+      - name: Build single-file offline HTML
+        run: npm run build:offline
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Upload offline HTML artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autosar-workbench-offline
+          path: release/AUTOSAR_Classic_Workbench_Offline.html
+          retention-days: 30
+
+      - name: Publish offline HTML to GitHub Release (offline-latest)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="offline-latest"
+          NOTES="Auto-built from commit ${GITHUB_SHA::7} — Download AUTOSAR_Classic_Workbench_Offline.html and open directly in Chrome/Edge (zero Node.js required)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/AUTOSAR_Classic_Workbench_Offline.html --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" release/AUTOSAR_Classic_Workbench_Offline.html \
+              --title "AUTOSAR Classic Workbench (Offline Latest)" \
+              --notes "$NOTES"
+          fi
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
