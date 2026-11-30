@@ -112,7 +112,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               }}
             >
               <ArrowLeft size={15} />
-              <span>{backLabel ? `Back: ${backLabel}` : 'Back'}</span>
+              <span className="topbar-back-text">{backLabel ? `Back: ${backLabel}` : 'Back'}</span>
             </button>
             <button
               type="button"
@@ -130,11 +130,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </button>
           </div>
 
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#cbd5e1' }}>
-            <span>Workspace:</span>
+          <label className="topbar-ws-wrap" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: '#cbd5e1', minWidth: 0 }}>
+            <span className="topbar-ws-label">Workspace:</span>
             <select
               aria-label="Chọn Stack Workspace"
-              className="select"
+              className="select topbar-ws-select"
               style={{
                 background: '#1e293b',
                 color: '#f8fafc',
@@ -173,7 +173,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             }}
           >
             <Layers size={15} />
-            <span>Kiến trúc AUTOSAR</span>
+            <span className="topbar-arch-label">Kiến trúc AUTOSAR</span>
           </button>
 
           <button
@@ -191,7 +191,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </header>
 
       <div className="workspace-grid">
+        {mobileOpen ? (
+          <div className="mobile-backdrop" aria-hidden="true" onClick={handleCloseMobile} />
+        ) : null}
         <aside className={`sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Điều hướng">
+          <button
+            type="button"
+            className="btn sidebar-mobile-close"
+            onClick={handleCloseMobile}
+          >
+            <X size={15} /> Đóng menu
+          </button>
           {state.route === 'stack' ? (
             <div>
               <button
