@@ -4,7 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Code2,
   Cpu,
+  Database,
   GitBranch,
   Home,
   Layers,
@@ -34,6 +36,15 @@ function getNavIcon(stackId: StackId, navId: string): React.ReactNode {
     if (navId === 'profiles') return <Layers size={17} />;
     if (navId === 'statemachine') return <GitBranch size={17} />;
     return <Sliders size={17} />;
+  }
+  if (stackId === 'diagstack') {
+    if (navId === 'arch') return <Layers size={17} />;
+    if (navId === 'dem') return <Sliders size={17} />;
+    if (navId === 'dtc') return <Database size={17} />;
+    if (navId === 'appbase') return <Code2 size={17} />;
+    if (navId === 'errors') return <ShieldCheck size={17} />;
+    if (navId === 'isotp') return <GitBranch size={17} />;
+    return <Stethoscope size={17} />;
   }
   return <Stethoscope size={17} />;
 }
@@ -253,22 +264,51 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </div>
               </div>
 
-              <div className="nav-section-title">Nội dung {activeStack.code}</div>
-              {activeStack.navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nav-btn ${currentTab === item.id ? 'active' : ''}`}
-                  onClick={() => {
-                    setStackTab(item.id);
-                    handleCloseMobile();
-                  }}
-                >
-                  {getNavIcon(activeStack.id, item.id)}
-                  <span>{item.label}</span>
-                  {item.sub ? <span className="nav-sub">{item.sub}</span> : null}
-                </button>
-              ))}
+              {activeStack.navItems.some((item) => item.group) ? (
+                Array.from(new Set(activeStack.navItems.map((i) => i.group ?? `Nội dung ${activeStack.code}`))).map(
+                  (grp) => (
+                    <div key={grp} style={{ marginBottom: 10 }}>
+                      <div className="nav-section-title">{grp}</div>
+                      {activeStack.navItems
+                        .filter((item) => (item.group ?? `Nội dung ${activeStack.code}`) === grp)
+                        .map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`nav-btn ${currentTab === item.id ? 'active' : ''}`}
+                            onClick={() => {
+                              setStackTab(item.id);
+                              handleCloseMobile();
+                            }}
+                          >
+                            {getNavIcon(activeStack.id, item.id)}
+                            <span>{item.label}</span>
+                            {item.sub ? <span className="nav-sub">{item.sub}</span> : null}
+                          </button>
+                        ))}
+                    </div>
+                  )
+                )
+              ) : (
+                <>
+                  <div className="nav-section-title">Nội dung {activeStack.code}</div>
+                  {activeStack.navItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`nav-btn ${currentTab === item.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setStackTab(item.id);
+                        handleCloseMobile();
+                      }}
+                    >
+                      {getNavIcon(activeStack.id, item.id)}
+                      <span>{item.label}</span>
+                      {item.sub ? <span className="nav-sub">{item.sub}</span> : null}
+                    </button>
+                  ))}
+                </>
+              )}
             </div>
           ) : (
             <div>

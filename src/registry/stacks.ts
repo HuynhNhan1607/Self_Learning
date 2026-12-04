@@ -8,6 +8,7 @@ export interface StackNavItem {
   id: string;
   label: string;
   sub?: string;
+  group?: string;
 }
 
 export interface StackDefinition {
@@ -56,19 +57,21 @@ export const STACK_REGISTRY: StackDefinition[] = [
     id: 'diagstack',
     code: 'DIAG',
     name: 'Diagnostic & Error Stack (DiagStack)',
-    subtitle: 'UDS (ISO 14229-1 · 27 SIDs), ISO-TP (CanTp), Error Memory (Dem), Function Inhibition (FiM), Det & Dlt',
+    subtitle: 'UDS (ISO 14229-1), ISO-TP (CanTp), DEM (Event · Debounce · DTC Mapping · Attributes), App SW-C/CDD Base, FiM, Det & Dlt',
     accent: 'violet',
     status: 'ready',
-    specCountLabel: 'EXP + PduR TP + UDS',
-    modules: ['Dcm', 'UDS 14229', 'CanTp', 'Dem', 'FiM', 'Det', 'Dlt'],
+    specCountLabel: 'EXP + PduR TP + UDS + DEM',
+    modules: ['Dcm', 'UDS 14229', 'CanTp', 'Dem Event/DTC', 'App SW-C/CDD', 'FiM', 'Det', 'Dlt'],
     defaultTab: 'arch',
     navItems: [
-      { id: 'arch', label: 'Kiến trúc & 6 Modules', sub: 'Dcm·Dem·FiM' },
-      { id: 'uds', label: 'UDS Studio (ISO 14229)', sub: '27 SIDs · Lab' },
-      { id: 'isotp', label: 'Lab ISO-TP (CanTp)', sub: 'SF·FF·FC·CF' },
-      { id: 'dem', label: 'Lab Dem DTC & FiM', sub: 'Status Byte' },
-      { id: 'errors', label: 'Ma trận Lỗi & Bẫy', sub: 'Doc ID 53' },
-      { id: 'quiz', label: 'DiagStack Quiz', sub: '6 bài' },
+      { id: 'arch', label: 'Kiến trúc & 6 Modules', sub: 'Dcm·Dem·FiM', group: 'Tổng quan & Giao thức' },
+      { id: 'uds', label: 'UDS Studio (ISO 14229)', sub: '27 SIDs · Lab', group: 'Tổng quan & Giao thức' },
+      { id: 'isotp', label: 'Lab ISO-TP (CanTp)', sub: 'SF·FF·FC·CF', group: 'Tổng quan & Giao thức' },
+      { id: 'dem', label: 'DEM · Tạo & Set Event', sub: 'Debounce · Status', group: 'DEM Event · DTC · App' },
+      { id: 'dtc', label: 'DEM · Map DTC & Attrs', sub: '0x19 · [Dem441]', group: 'DEM Event · DTC · App' },
+      { id: 'appbase', label: 'App · SW-C & CDD Base', sub: '5 Bases · Code C', group: 'DEM Event · DTC · App' },
+      { id: 'errors', label: 'Ma trận Lỗi & Bẫy', sub: 'Doc ID 53', group: 'Thực chiến & Quiz' },
+      { id: 'quiz', label: 'DiagStack Quiz', sub: '10 bài', group: 'Thực chiến & Quiz' },
     ],
   },
   {

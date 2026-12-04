@@ -289,4 +289,76 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
     swsRefs: ['DocID53_p41', 'SWS_CanNm_00072'],
     specTarget: { docId: 'layered-arch', page: 41 },
   },
+  {
+    id: 'q17-diag-dem-event-conditions',
+    module: 'DiagStack · Dem Event',
+    difficulty: 'Senior',
+    question:
+      'Trong cấu hình DemEventParameter, sự khác biệt cốt lõi giữa `DemEnableCondition` và `DemStorageCondition` khi điều kiện đang FALSE là gì?',
+    options: [
+      'Cả hai đều đóng băng hoàn toàn việc đếm debounce và không đổi bất kỳ bit nào.',
+      'Khi EnableCondition = FALSE, Dem bỏ qua hẳn lời gọi SetEventStatus (debounce & status không đổi); còn khi StorageCondition = FALSE, Event vẫn debounce & cập nhật testFailed (FiM vẫn khóa được FID) nhưng bị chặn ghi vào Event Memory / NvM.',
+      'EnableCondition chỉ áp dụng cho BSW, còn StorageCondition chỉ áp dụng cho SW-C.',
+      'StorageCondition = FALSE tự động xóa DTC đã confirm trước đó.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'EnableCondition quyết định monitor có được phép đánh giá Event hay không (FALSE → bỏ qua hoàn toàn). StorageCondition chỉ quyết định kết quả lỗi có được phép lưu vào Event Memory / NvM (Snapshot, Pending/Confirmed) hay không, trong khi đánh giá runtime & FiM vẫn chạy.',
+    swsRefs: ['SWS_Dem_EnableCondition', 'SWS_Dem_StorageCondition'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q18-diag-dem-dtc-mapping',
+    module: 'DiagStack · Dem DTC',
+    difficulty: 'Intermediate',
+    question:
+      'Trong ARXML của DEM, thuộc tính `DemDTCRef` bên trong `DemEventParameter` có multiplicity là `0..1`. Nếu một Event cố tình KHÔNG trỏ `DemDTCRef` vào `DemDTC` nào thì điều gì xảy ra?',
+    options: [
+      'Code sinh ra bị lỗi compile vì mọi Event bắt buộc phải có mã DTC.',
+      'Dem vẫn xử lý Event (debounce, Event Status Byte, FiM Function Inhibition), nhưng Event đó không tạo mã DTC lộ ra ngoài cho Tester đọc qua Dcm UDS 0x19.',
+      'Dcm tự sinh một mã DTC ngẫu nhiên 3-byte khi nhận 0x19 02.',
+      'Event đó tự động biến thành Development Error gửi sang Det.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'DemDTCRef có multiplicity 0..1: nhiều Event nội bộ (ví dụ khóa an toàn nội bộ qua FiM hoặc điều phối BswM/SW-C) không cần lộ mã DTC ra gara qua Dcm 0x19, nên chỉ cần cấu hình DemEventParameter mà bỏ trống DemDTCRef.',
+    swsRefs: ['SWS_Dem_DemDTCRef'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q19-diag-dem-evcomb-bits',
+    module: 'DiagStack · Dem DTC',
+    difficulty: 'Architect',
+    question:
+      'Khi nhiều Event (Event A & Event B) cùng map vào 1 DemDTC (Event Combination, [Dem441]), giả sử Event A đã test FAILED (0x2F), còn Event B chưa chạy xong test trong cycle hiện tại (bit6 = 1, bit4 = 1). Bit 0 (`testFailed`) và Bit 6 (`testNotCompletedThisOperationCycle`) của DTC tổng hợp bằng bao nhiêu?',
+    options: [
+      'Bit 0 = 0, Bit 6 = 0',
+      'Bit 0 = 1 (vì dùng phép OR) và Bit 6 = 0 (vì Event A đã test xong nên phép AND giữa 0 và 1 bằng 0 — chỉ cần 1 event xong là DTC coi như đã test xong).',
+      'Bit 0 = 1 (OR) và Bit 6 = 1 (vì dùng OR giống các bit khác).',
+      'Bit 0 = 0 (AND) và Bit 6 = 1 (AND).',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo [Dem441], 6 bit báo lỗi/trạng thái (0,1,2,3,5,7) dùng phép OR across sub-events, còn 2 bit "NotCompleted" (bit4 testNotCompletedSinceLastClear và bit6 testNotCompletedThisOperationCycle) dùng phép AND! Lưu ý: AND giữa bit6(Event A)=0 và bit6(Event B)=1 cho kết quả 0 — tức chỉ cần ÍT NHẤT 1 sub-event hoàn thành test thì bit NotCompleted của DTC đã về 0 (chỉ giữ = 1 khi TẤT CẢ sub-event đều chưa hoàn thành).',
+    swsRefs: ['SWS_Dem_00441'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q20-diag-dem-recoverable-cycle',
+    module: 'DiagStack · Dem Event',
+    difficulty: 'Senior',
+    question:
+      'Thuộc tính `DemEventRecoverableInSameOperationCycle` được đặt thành `FALSE`. Nếu trong cùng một Operation Cycle, Event đã từng chạm `FAILED` (bit1 `testFailedThisOperationCycle = 1`), sau đó điều kiện lỗi hết và SW-C gọi `Dem_SetEventStatus(PASSED)`, trạng thái `testFailed` (bit0) của Event sẽ như thế nào?',
+    options: [
+      'Bit 0 lập tức về 0 để báo hết lỗi.',
+      'Bit 0 vẫn giữ nguyên = 1 trong suốt phần còn lại của Operation Cycle đó (lời gọi PASSED bị Dem bỏ qua cho tới khi sang Operation Cycle mới).',
+      'Dem tự động tăng Trip Counter lên Confirmed.',
+      'Event bị xóa khỏi NvM.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Khi DemEventRecoverableInSameOperationCycle = FALSE, một khi testFailedThisOperationCycle (bit1) đã set = 1 trong cycle hiện tại, mọi cập nhật hồi phục sang PASSED trong cùng cycle đều bị Dem bỏ qua (latch lỗi cho tới Operation Cycle tiếp theo).',
+    swsRefs: ['SWS_Dem_RecoverableInSameOpCycle'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
 ];

@@ -106,16 +106,22 @@ export const StacksHubView: React.FC = () => {
               >
                 Mở {stack.code} Workspace <ArrowRight size={15} />
               </button>
-              {stack.navItems.slice(1, 3).map((nav) => (
-                <button
-                  key={nav.id}
-                  type="button"
-                  className="btn"
-                  onClick={() => openStack(stack.id, nav.id)}
-                >
-                  {nav.label}
-                </button>
-              ))}
+              {stack.navItems
+                .filter((nav) =>
+                  stack.id === 'diagstack'
+                    ? ['dem', 'dtc', 'appbase', 'uds'].includes(nav.id)
+                    : stack.navItems.indexOf(nav) >= 1 && stack.navItems.indexOf(nav) <= 2
+                )
+                .map((nav) => (
+                  <button
+                    key={nav.id}
+                    type="button"
+                    className="btn"
+                    onClick={() => openStack(stack.id, nav.id)}
+                  >
+                    {nav.label}
+                  </button>
+                ))}
             </div>
           </div>
         ))}

@@ -3,13 +3,12 @@ import { AlertTriangle, BookOpen, ShieldAlert } from 'lucide-react';
 import {
   DIAG_MODULES,
   DIAG_TRAPS,
-  DTC_STATUS_BITS,
   ERROR_CLASS_MATRIX,
   UDS_SERVICES,
 } from '../data/comstack/diagstack';
 import { useWorkbench } from '../context/WorkbenchContext';
 
-type DiagTab = 'arch' | 'isotp' | 'dem' | 'errors';
+type DiagTab = 'arch' | 'isotp' | 'errors';
 
 interface DiagStackViewProps {
   activeTab?: DiagTab;
@@ -127,14 +126,9 @@ function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: numb
   return frames;
 }
 
-export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab }) => {
-  const { jumpToSpec, setStackTab } = useWorkbench();
-  const [internalTab, setInternalTab] = useState<DiagTab>('arch');
-  const tab = activeTab ?? internalTab;
-  const setTab = (next: DiagTab) => {
-    setInternalTab(next);
-    if (activeTab) setStackTab(next);
-  };
+export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch' }) => {
+  const { jumpToSpec } = useWorkbench();
+  const tab = activeTab;
   const [selectedModId, setSelectedModId] = useState<string>('dcm');
 
   // ISO-TP Lab state
@@ -143,10 +137,6 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab }) => {
   const [blockSize, setBlockSize] = useState<number>(2);
   const [stMin, setStMin] = useState<number>(10);
 
-  // Dem DTC Status Byte state (default 0x09 = testFailed + confirmedDTC)
-  const [dtcMask, setDtcMask] = useState<number>(0x09);
-  const [testerMask, setTesterMask] = useState<number>(0x09);
-
   const selectedMod = DIAG_MODULES.find((m) => m.id === selectedModId) ?? DIAG_MODULES[0];
   const parsedBytes = useMemo(() => parseHexBytes(hexInput), [hexInput]);
   const isoFrames = useMemo(
@@ -154,34 +144,22 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab }) => {
     [parsedBytes, frameMax, blockSize, stMin]
   );
 
-  const toggleBit = (bit: number) => {
-    setDtcMask((prev) => prev ^ (1 << bit));
-  };
+  const pageTitle =
+    tab === 'isotp'
+      ? 'CanTp (ISO-TP) Segmentation & Bảng UDS Services'
+      : tab === 'errors'
+        ? 'Ma trận Phân loại Lỗi (Det / Dem) & Bẫy DiagStack'
+        : 'AUTOSAR Classic DiagStack (Dcm · CanTp · Dem · FiM · Det · Dlt)';
 
   return (
     <div>
       <div className="page-header">
-        <h1>AUTOSAR Classic DiagStack (Dcm · CanTp · Dem · FiM · Det · Dlt)</h1>
+        <h1>{pageTitle}</h1>
         <p>
-          Kiến trúc đầy đủ của cụm Chẩn đoán & Quản lý lỗi trên ECU: kết hợp tài liệu{' '}
+          Kiến trúc đầy đủ của cụm Chẩn đoán &amp; Quản lý lỗi trên ECU: kết hợp tài liệu{' '}
           <code>AUTOSAR_CP_EXP_LayeredSoftwareArchitecture</code> (Doc ID 53 · R25-11),{' '}
           <code>AUTOSAR_CP_SWS_PDURouter</code> (Doc ID 35 · TP APIs) và giao thức chuẩn UDS / ISO-TP.
         </p>
-      </div>
-
-      <div className="tab-bar">
-        <button type="button" className={`tab-btn ${tab === 'arch' ? 'active' : ''}`} onClick={() => setTab('arch')}>
-          1. Kiến trúc & 6 Modules DiagStack
-        </button>
-        <button type="button" className={`tab-btn ${tab === 'isotp' ? 'active' : ''}`} onClick={() => setTab('isotp')}>
-          2. Lab ISO-TP (CanTp) & UDS Services
-        </button>
-        <button type="button" className={`tab-btn ${tab === 'dem' ? 'active' : ''}`} onClick={() => setTab('dem')}>
-          3. Lab Dem DTC Status Byte & FiM
-        </button>
-        <button type="button" className={`tab-btn ${tab === 'errors' ? 'active' : ''}`} onClick={() => setTab('errors')}>
-          4. Ma trận Phân loại Lỗi & Bẫy Thực chiến
-        </button>
       </div>
 
       {tab === 'arch' ? (
@@ -457,135 +435,6 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab }) => {
                   ))}
                 </tbody>
               </table>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {tab === 'dem' ? (
-        <div className="grid-2" style={{ alignItems: 'start' }}>
-          <div className="card">
-            <div className="card-header">
-              <h2 className="card-title">Lab B · Dem DTC Status Byte (ISO 14229 8-bit)</h2>
-              <button type="button" className="btn" onClick={() => jumpToSpec('layered-arch', 157)}>
-                <BookOpen size={14} /> Xem Dem p.168
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setDtcMask((m) => (m | 0x0f | 0x20) & ~0x50)}
-              >
-                Dem_SetEventStatus(FAILED)
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setDtcMask((m) => m & ~0x01 & ~0x40 & ~0x10)}
-              >
-                Dem_SetEventStatus(PASSED)
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setDtcMask((m) => (m & ~0x02) | 0x40)}
-              >
-                New Operation Cycle
-              </button>
-              <button type="button" className="btn primary" onClick={() => setDtcMask(0x50)}>
-                UDS 0x14 ClearDTC
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {DTC_STATUS_BITS.map((b) => {
-                const on = ((dtcMask >> b.bit) & 1) === 1;
-                return (
-                  <button
-                    key={b.bit}
-                    type="button"
-                    onClick={() => toggleBit(b.bit)}
-                    style={{
-                      textAlign: 'left',
-                      padding: '8px 12px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${on ? 'var(--blue)' : 'var(--border)'}`,
-                      background: on ? 'var(--blue-soft)' : 'var(--surface-alt)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                    }}
-                  >
-                    <span className="mono" style={{ fontWeight: 700, minWidth: 46 }}>
-                      Bit {b.bit}
-                    </span>
-                    <span className={`badge ${on ? 'blue' : ''}`} style={{ minWidth: 28, justifyContent: 'center' }}>
-                      {on ? '1' : '0'}
-                    </span>
-                    <div style={{ flex: 1 }}>
-                      <code style={{ fontWeight: 700, fontSize: '0.82rem' }}>{b.name}</code>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{b.desc}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="card">
-              <div className="card-header">
-                <h2 className="card-title">Giá trị tổng hợp & Đánh giá Dcm 0x19 02 / FiM</h2>
-              </div>
-              <pre className="code-block" style={{ marginBottom: 14 }}>
-                {`DTCStatusByte = 0x${dtcMask.toString(16).toUpperCase().padStart(2, '0')} (0b${dtcMask.toString(2).padStart(8, '0')})\n` +
-                  `testFailed (bit0) = ${(dtcMask & 1) !== 0}\n` +
-                  `pendingDTC (bit2) = ${(dtcMask & 4) !== 0}\n` +
-                  `confirmedDTC (bit3) = ${(dtcMask & 8) !== 0}\n` +
-                  `MIL Requested (bit7) = ${(dtcMask & 128) !== 0}`}
-              </pre>
-
-              <label style={{ display: 'block', fontSize: '0.84rem', marginBottom: 10 }}>
-                <span style={{ fontWeight: 600 }}>
-                  Tester gửi <code>19 02 {testerMask.toString(16).toUpperCase().padStart(2, '0')}</code> (StatusMask lọc):
-                </span>
-                <select
-                  className="select"
-                  style={{ width: '100%', marginTop: 4 }}
-                  value={testerMask}
-                  onChange={(e) => setTesterMask(Number(e.target.value))}
-                >
-                  <option value={0x01}>0x01 — Chỉ lỗi đang Active (testFailed)</option>
-                  <option value={0x08}>0x08 — Chỉ lỗi Confirmed</option>
-                  <option value={0x09}>0x09 — Active hoặc Confirmed (phổ biến)</option>
-                  <option value={0x0c}>0x0C — Pending hoặc Confirmed</option>
-                  <option value={0xff}>0xFF — Toàn bộ mọi trạng thái</option>
-                </select>
-              </label>
-
-              <div className={`callout ${(dtcMask & testerMask) !== 0 ? 'teal' : 'amber'}`} style={{ marginBottom: 12 }}>
-                <strong>
-                  {(dtcMask & testerMask) !== 0
-                    ? 'KHỚP: Dcm 0x19 02 sẽ trả về DTC này cho Tester!'
-                    : 'KHÔNG KHỚP: Dcm 0x19 02 sẽ bỏ qua DTC này.'}
-                </strong>
-                <div style={{ fontSize: '0.83rem' }}>
-                  Phép kiểm tra bit: <code>(0x{dtcMask.toString(16).toUpperCase().padStart(2, '0')} &amp; 0x{testerMask.toString(16).toUpperCase().padStart(2, '0')}) != 0</code>
-                </div>
-              </div>
-
-              <div className={`callout ${(dtcMask & 0x01) !== 0 ? 'crimson' : 'teal'}`} style={{ margin: 0 }}>
-                <strong>
-                  FiM (Function Inhibition Manager):{' '}
-                  {(dtcMask & 0x01) !== 0 ? 'KHÓA FID (Permission = FALSE)' : 'CHO PHÉP FID (Permission = TRUE)'}
-                </strong>
-                <div style={{ fontSize: '0.83rem' }}>
-                  Ví dụ với cấu hình Inhibition Mask <code>FIM_LAST_FAILED</code> (kiểm tra bit 0 <code>testFailed</code>):
-                  SW-C gọi <code>FiM_GetFunctionPermission(FID, &amp;perm)</code> sẽ nhận kết quả tương ứng để kích hoạt chế độ Limp-Home.
-                </div>
-              </div>
             </div>
           </div>
         </div>
