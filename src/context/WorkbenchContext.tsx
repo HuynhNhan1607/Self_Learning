@@ -20,6 +20,7 @@ export interface NavSnapshot {
 interface WorkbenchState extends NavSnapshot {
   studiedPages: Record<string, boolean>;
   completedQuizIds: Record<string, boolean>;
+  completedLabIds: Record<string, boolean>;
 }
 
 interface HistoryStore {
@@ -43,8 +44,10 @@ interface WorkbenchContextValue {
   jumpToSpec: (docId: SpecDocId, page: number, highlight?: string) => void;
   toggleStudiedPage: (docId: SpecDocId, page: number) => void;
   markQuizSolved: (quizId: string) => void;
+  markLabCompleted: (labId: string) => void;
   studiedCount: number;
   quizSolvedCount: number;
+  labCompletedCount: number;
 }
 
 const STORAGE_KEY = 'autosar_workbench_v2';
@@ -65,6 +68,7 @@ const defaultState: WorkbenchState = {
   specJump: null,
   studiedPages: {},
   completedQuizIds: {},
+  completedLabIds: {},
 };
 
 function toSnapshot(s: WorkbenchState): NavSnapshot {
@@ -155,6 +159,7 @@ export const WorkbenchProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           archLens: state.archLens,
           studiedPages: state.studiedPages,
           completedQuizIds: state.completedQuizIds,
+          completedLabIds: state.completedLabIds,
         })
       );
     } catch {
@@ -168,6 +173,7 @@ export const WorkbenchProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     state.archLens,
     state.studiedPages,
     state.completedQuizIds,
+    state.completedLabIds,
   ]);
 
   // Seed browser history & handle browser Back/Forward (Alt+Left / Alt+Right)
@@ -353,8 +359,16 @@ export const WorkbenchProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, []);
 
+  const markLabCompleted = useCallback((labId: string) => {
+    setState((prev) => ({
+      ...prev,
+      completedLabIds: { ...prev.completedLabIds, [labId]: true },
+    }));
+  }, []);
+
   const studiedCount = Object.keys(state.studiedPages).length;
   const quizSolvedCount = Object.keys(state.completedQuizIds).length;
+  const labCompletedCount = Object.keys(state.completedLabIds).length;
 
   const canGoBack = history.past.length > 0;
   const canGoForward = history.future.length > 0;
@@ -379,8 +393,10 @@ export const WorkbenchProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         jumpToSpec,
         toggleStudiedPage,
         markQuizSolved,
+        markLabCompleted,
         studiedCount,
         quizSolvedCount,
+        labCompletedCount,
       }}
     >
       {children}

@@ -25,7 +25,7 @@ import {
 import { useWorkbench } from '../../context/WorkbenchContext';
 
 type UdsTab = 'simulator' | 'catalog' | 'nrc';
-type CatalogSubTab = 'inspector' | 'dtc19' | 'timing';
+type CatalogSubTab = 'inspector' | 'matrix' | 'dtc19' | 'timing';
 type SessionMode = 0x01 | 0x02 | 0x03 | 0x04;
 type PolicyProfile = 'iso-base' | 'oem-strict';
 
@@ -404,25 +404,35 @@ export const UdsStudioView: React.FC = () => {
         result = makeNeg(0x13, 'IMLOIF: 0x22 ReadDataByIdentifier cần N cặp 2-byte DID (ví dụ: 22 F1 90 hoặc 22 F1 90 F1 86).');
       } else {
         const outPayload: number[] = [];
-        let missingDid: number | null = null;
+        const supportedDids: string[] = [];
+        const skippedDids: string[] = [];
         for (let i = 1; i < bytes.length; i += 2) {
           const did = (bytes[i] << 8) | bytes[i + 1];
+          const didHex = `0x${did.toString(16).toUpperCase().padStart(4, '0')}`;
           if (did === 0xf190) {
             outPayload.push(0xf1, 0x90, ...parseHex(ecu.vinHex));
+            supportedDids.push(didHex);
           } else if (did === 0xf186) {
             outPayload.push(0xf1, 0x86, ecu.session);
+            supportedDids.push(didHex);
           } else {
-            missingDid = did;
-            break;
+            skippedDids.push(didHex);
           }
         }
-        if (missingDid !== null) {
+        if (outPayload.length === 0) {
           result = makeNeg(
             0x31,
-            `ROOR: DID 0x${missingDid.toString(16).toUpperCase().padStart(4, '0')} không có (thử F1 90 hoặc F1 86). Chú ý 0x22 không có Sub-Function byte!`
+            `ROOR: Không có DID nào được hỗ trợ trong [${skippedDids.join(', ')}] (thử F1 90 hoặc F1 86). [SWS_Dcm_00438]: chỉ trả 0x31 khi tất cả DID đều không hợp lệ.`
           );
         } else {
-          result = makePos(outPayload, 'Đọc DID thành công (0x22 hỗ trợ ghép nhiều DID trong cùng 1 request chuẩn ISO 14229-1).');
+          const skipNote =
+            skippedDids.length > 0
+              ? ` Đã bỏ qua DID không hỗ trợ (${skippedDids.join(', ')}) theo [SWS_Dcm_00438].`
+              : '';
+          result = makePos(
+            outPayload,
+            `Đọc thành công ${supportedDids.join(' + ')} (0x22 hỗ trợ ghép nhiều DID).${skipNote}`
+          );
         }
       }
     } else if (sid === 0x2e) {
@@ -476,8 +486,31 @@ export const UdsStudioView: React.FC = () => {
       if (bytes.length < 4 || bytes.length > 5) {
         result = makeNeg(0x13, 'IMLOIF: 0x14 ClearDiagnosticInformation cần 3 bytes groupOfDTC [+1B MemorySelection ở bản 2020].');
       } else {
-        setEcu((prev) => ({ ...prev, dtcList: prev.dtcList.map((d) => ({ ...d, status: 0x00 })) }));
-        result = makePos([], 'CDTCI (0x14): Dem_ClearDTC() đã xóa trạng thái bộ nhớ lỗi (chạy được ngay ở Default Session).');
+        const groupOfDtc = (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+        const isAllGroup = groupOfDtc === 0xffffff;
+        const isPowertrainGroup = groupOfDtc === 0xffff33;
+        const matchesDtc = (code: [number, number, number]) => {
+          if (isAllGroup) return true;
+          if (isPowertrainGroup) return (code[0] & 0xc0) === 0x00;
+          return code[0] === bytes[1] && code[1] === bytes[2] && code[2] === bytes[3];
+        };
+        const matchedCount = ecu.dtcList.filter((d) => matchesDtc(d.code)).length;
+        if (matchedCount === 0 && !isAllGroup && !isPowertrainGroup) {
+          result = makeNeg(
+            0x31,
+            `ROOR: groupOfDTC 0x${groupOfDtc.toString(16).toUpperCase().padStart(6, '0')} không khớp DTC hay nhóm hợp lệ (thử FF FF FF, FF FF 33 hoặc C1 00 87 / 01 15 16).`
+          );
+        } else {
+          // [SWS_Dem_00385]: ClearDTC reset status byte về 0x50 (bit 4 TNCSLC = 1, bit 6 TNCTOC = 1) chỉ cho các DTC khớp groupOfDTC
+          setEcu((prev) => ({
+            ...prev,
+            dtcList: prev.dtcList.map((d) => (matchesDtc(d.code) ? { ...d, status: 0x50 } : d)),
+          }));
+          result = makePos(
+            [],
+            `CDTCI (0x14): Dem_ClearDTC(0x${groupOfDtc.toString(16).toUpperCase().padStart(6, '0')}) đã xóa ${matchedCount} DTC khớp nhóm về Status=0x50 (bit4=TNCSLC, bit6=TNCTOC) theo [SWS_Dem_00385].`
+          );
+        }
       }
     } else if (sid === 0x85) {
       if (ecu.session === 0x01) {
@@ -680,6 +713,13 @@ export const UdsStudioView: React.FC = () => {
                 onClick={() => setCatalogSubTab('inspector')}
               >
                 Spec Sheet từng SID (27 SIDs)
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${catalogSubTab === 'matrix' ? 'active' : ''}`}
+                onClick={() => setCatalogSubTab('matrix')}
+              >
+                Ma trận Năng lực 27 SIDs &amp; Coverage (§2/§4)
               </button>
               <button
                 type="button"
@@ -1009,6 +1049,70 @@ export const UdsStudioView: React.FC = () => {
             </div>
           ) : null}
 
+          {catalogSubTab === 'matrix' ? (
+            <div className="card">
+              <div className="card-header">
+                <h2 className="card-title">Bảng Năng lực Toàn diện 27 Dịch vụ UDS (ISO 14229-1 &amp; AUTOSAR Dcm R25-11)</h2>
+                <span className="badge teal">{ALL_UDS_SERVICES.length} / 27 SIDs Mapped</span>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SID · Tên</th>
+                      <th>Wire Request Layout</th>
+                      <th>ISO Edition &amp; AUTOSAR Dcm Ref</th>
+                      <th>Configured Access</th>
+                      <th>Coverage Status</th>
+                      <th>Thực hành</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ALL_UDS_SERVICES.map((svc) => {
+                      const isInteractiveCore = [
+                        '0x10', '0x11', '0x14', '0x19', '0x22', '0x27', '0x28', '0x29',
+                        '0x2E', '0x31', '0x34', '0x35', '0x36', '0x37', '0x38', '0x3E', '0x85',
+                      ].includes(svc.sid);
+                      return (
+                        <tr key={svc.sid}>
+                          <td>
+                            <code>{svc.sid}</code> <strong>{svc.mnemonic}</strong>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>{svc.name}</div>
+                          </td>
+                          <td><code style={{ fontSize: '0.74rem' }}>{svc.requestLayout}</code></td>
+                          <td style={{ fontSize: '0.77rem' }}>
+                            <span className={`badge ${svc.isoEdition.includes('Withdrawn') ? 'crimson' : 'blue'}`}>
+                              {svc.isoEdition}
+                            </span>
+                            <div style={{ marginTop: 2 }}>{svc.autosarDcm}</div>
+                          </td>
+                          <td style={{ fontSize: '0.76rem' }}>
+                            Default: {svc.sessionMatrix.defaultSess} · Ext: {svc.sessionMatrix.extendedSess ? 'Yes' : 'No'} · Prog: {svc.sessionMatrix.programmingSess ? 'Yes' : 'No'}
+                          </td>
+                          <td>
+                            <span className={`badge ${isInteractiveCore ? 'teal' : 'amber'}`}>
+                              {isInteractiveCore ? 'Interactive Simulator' : 'Worked Example / Ref'}
+                            </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn"
+                              style={{ padding: '2px 8px', fontSize: '0.74rem' }}
+                              onClick={() => launchInSimulator(svc.exampleTx)}
+                            >
+                              Thử {svc.sid}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
           {catalogSubTab === 'dtc19' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="card">
@@ -1188,10 +1292,9 @@ export const UdsStudioView: React.FC = () => {
                 </code>
               </div>
               <div style={{ padding: 8, borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700 }}>DTC / Transfer</div>
-                <code style={{ fontWeight: 700, fontSize: '0.76rem' }}>
-                  {ecu.dtcSettingOn ? 'DTC:ON' : 'DTC:OFF'} ·{' '}
-                  {ecu.downloadActive ? `DL#${ecu.expectedBlockSeq}` : ecu.fileTransferActive ? `FT#${ecu.expectedBlockSeq}` : 'Idle'}
+                <div style={{ fontSize: '0.72rem', fontWeight: 700 }}>P2 / P2* / S3_Server Clocks</div>
+                <code style={{ fontWeight: 700, fontSize: '0.74rem' }}>
+                  P2=50ms · P2*=5000ms · S3={ecu.session === 0x01 ? 'OFF (Default)' : '5000ms (Active)'}
                 </code>
               </div>
             </div>

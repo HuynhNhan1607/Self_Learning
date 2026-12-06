@@ -137,6 +137,8 @@ export interface QuizQuestion {
   explanation: string;
   swsRefs: string[];
   specTarget: { docId: SpecDocId; page: number };
+  hiddenConfig?: string;
+  followUpQuestion?: string;
 }
 
 export interface SpecManifestEntry {

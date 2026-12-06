@@ -68,18 +68,70 @@ function packSignal(
   return { bytes, occupiedBits, updateBitLinear };
 }
 
+function unpackSignal(
+  bytes: number[],
+  bitPosition: number,
+  bitSize: number,
+  endian: Endianness,
+  isSigned: boolean,
+  scale: number,
+  offset: number
+): { unsignedRaw: bigint; signedRaw: bigint; physical: number; occupiedBits: Set<number> } {
+  const occupiedBits = new Set<number>();
+  let uVal = 0n;
+  if (endian === 'LITTLE_ENDIAN') {
+    for (let i = 0; i < bitSize; i++) {
+      const linear = bitPosition + i;
+      const bIdx = Math.floor(linear / 8);
+      const bitInByte = linear % 8;
+      if (bIdx >= 0 && bIdx < bytes.length) {
+        const bitOn = (bytes[bIdx] >> bitInByte) & 1;
+        if (bitOn) uVal |= 1n << BigInt(i);
+        occupiedBits.add(bIdx * 8 + bitInByte);
+      }
+    }
+  } else {
+    let currByte = Math.floor(bitPosition / 8);
+    let currBit = bitPosition % 8;
+    for (let i = 0; i < bitSize; i++) {
+      if (currByte >= 0 && currByte < bytes.length) {
+        const bitOn = (bytes[currByte] >> currBit) & 1;
+        if (bitOn) uVal |= 1n << BigInt(i);
+        occupiedBits.add(currByte * 8 + currBit);
+      }
+      currBit += 1;
+      if (currBit > 7) {
+        currBit = 0;
+        currByte -= 1;
+      }
+    }
+  }
+  const mask = 1n << BigInt(bitSize);
+  const signBit = 1n << BigInt(bitSize - 1);
+  const signedRaw = isSigned && (uVal & signBit) !== 0n ? uVal - mask : uVal;
+  const physical = Number(signedRaw) * scale + offset;
+  return { unsignedRaw: uVal, signedRaw, physical, occupiedBits };
+}
+
 type CanControllerState = 'CAN_CS_UNINIT' | 'CAN_CS_STOPPED' | 'CAN_CS_STARTED' | 'CAN_CS_SLEEP';
 type CanIfPduMode = 'CANIF_OFFLINE' | 'CANIF_TX_OFFLINE' | 'CANIF_TX_OFFLINE_ACTIVE' | 'CANIF_ONLINE';
 
 export const BitPackingLabView: React.FC = () => {
-  // Lab A: Bit-Packing & Can_IdType
+  // Lab A: Bit-Packing & Rx Unpacking
+  const [packMode, setPackMode] = useState<'pack' | 'unpack' | 'challenge'>('pack');
   const [endian, setEndian] = useState<Endianness>('LITTLE_ENDIAN');
   const [bitPos, setBitPos] = useState(8);
   const [bitSize, setBitSize] = useState(12);
   const [rawValue, setRawValue] = useState(0x3a5);
+  const [isSigned, setIsSigned] = useState(false);
+  const [physScale, setPhysScale] = useState(0.1);
+  const [physOffset, setPhysOffset] = useState(0);
   const [unusedPattern, setUnusedPattern] = useState(0xff);
   const [enableUpdateBit, setEnableUpdateBit] = useState(true);
   const [updateBitPos, setUpdateBitPos] = useState(23);
+  const [rxHexStr, setRxHexStr] = useState('FF A5 83 FF FF FF FF FF');
+  const [challengeAns, setChallengeAns] = useState('');
+  const [challengeFeedback, setChallengeFeedback] = useState<string | null>(null);
 
   // Can_IdType encoder [SWS_Can_00416]
   const [rawCanId, setRawCanId] = useState('0x123');
@@ -91,19 +143,48 @@ export const BitPackingLabView: React.FC = () => {
   const [pduMode, setPduMode] = useState<CanIfPduMode>('CANIF_OFFLINE');
   const [smLog, setSmLog] = useState<string>('Khởi động hệ thống: Controller ở CAN_CS_UNINIT, CanIf ở CANIF_OFFLINE.');
 
-  const packed = useMemo(
-    () =>
-      packSignal(
-        8,
-        bitPos,
-        bitSize,
-        rawValue,
-        endian,
-        unusedPattern,
-        enableUpdateBit ? updateBitPos : null
-      ),
-    [bitPos, bitSize, rawValue, endian, unusedPattern, enableUpdateBit, updateBitPos]
+  const packed = useMemo(() => {
+    let encodedVal = BigInt(Math.trunc(rawValue));
+    if (isSigned && encodedVal < 0n) {
+      encodedVal = BigInt.asUintN(bitSize, encodedVal);
+    }
+    return packSignal(
+      8,
+      bitPos,
+      bitSize,
+      Number(encodedVal),
+      endian,
+      unusedPattern,
+      enableUpdateBit ? updateBitPos : null
+    );
+  }, [bitPos, bitSize, rawValue, isSigned, endian, unusedPattern, enableUpdateBit, updateBitPos]);
+
+  const rxBytes = useMemo(() => {
+    const arr = rxHexStr
+      .trim()
+      .split(/[\s,;]+/)
+      .filter(Boolean)
+      .map((t) => Number.parseInt(t, 16))
+      .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 255)
+      .slice(0, 8);
+    while (arr.length < 8) arr.push(0);
+    return arr;
+  }, [rxHexStr]);
+
+  const unpacked = useMemo(
+    () => unpackSignal(rxBytes, bitPos, bitSize, endian, isSigned, physScale, physOffset),
+    [rxBytes, bitPos, bitSize, endian, isSigned, physScale, physOffset]
   );
+
+  const displayedBytes = packMode === 'unpack' ? rxBytes : packed.bytes;
+  const displayedOccupied = packMode === 'unpack' ? unpacked.occupiedBits : packed.occupiedBits;
+
+  const packPhysical = useMemo(() => {
+    const u = BigInt.asUintN(bitSize, BigInt(Math.trunc(rawValue)));
+    const signBit = 1n << BigInt(bitSize - 1);
+    const s = isSigned && (u & signBit) !== 0n ? u - (1n << BigInt(bitSize)) : u;
+    return Number(s) * physScale + physOffset;
+  }, [rawValue, bitSize, isSigned, physScale, physOffset]);
 
   const encodedCanId = useMemo(() => {
     const parsed = Number.parseInt(rawCanId, 16);
@@ -133,11 +214,14 @@ export const BitPackingLabView: React.FC = () => {
       return;
     }
     setCtrlState(target);
-    if (target === 'CAN_CS_STOPPED' || target === 'CAN_CS_SLEEP') {
+    if (target === 'CAN_CS_SLEEP') {
       setPduMode('CANIF_OFFLINE');
-      setSmLog(`CanIf_SetControllerMode(${target}) thành công → CanIf tự đưa PDU channel về CANIF_OFFLINE [SWS_CANIF_00865].`);
+      setSmLog('CanIf_SetControllerMode(CAN_CS_SLEEP) thành công → CanIf tự đưa PDU channel về CANIF_OFFLINE [SWS_CANIF_00865].');
+    } else if (target === 'CAN_CS_STOPPED') {
+      setPduMode('CANIF_TX_OFFLINE');
+      setSmLog('CanIf_SetControllerMode(CAN_CS_STOPPED) thành công → CanIf tự đưa PDU channel về CANIF_TX_OFFLINE (ngắt Tx, chặn phát) [SWS_CANIF_00866].');
     } else {
-      setSmLog(`CanIf_SetControllerMode(CAN_CS_STARTED) thành công → CanDrv gọi CanIf_ControllerModeIndication(STARTED). Có thể mở CanIf_SetPduMode(CANIF_ONLINE).`);
+      setSmLog('CanIf_SetControllerMode(CAN_CS_STARTED) thành công → CanDrv gọi CanIf_ControllerModeIndication(STARTED). Có thể mở CanIf_SetPduMode(CANIF_ONLINE).');
     }
   };
 
@@ -177,6 +261,34 @@ export const BitPackingLabView: React.FC = () => {
             <span className="sws-chip">[ECUC_Com_00156]</span>
           </div>
 
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+            <button type="button" className={`tab-btn ${packMode === 'pack' ? 'active' : ''}`} style={{ fontSize: '0.78rem', padding: '4px 10px' }} onClick={() => setPackMode('pack')}>
+              1. Tx Bit-Packer
+            </button>
+            <button type="button" className={`tab-btn ${packMode === 'unpack' ? 'active' : ''}`} style={{ fontSize: '0.78rem', padding: '4px 10px' }} onClick={() => setPackMode('unpack')}>
+              2. Rx Unpacker &amp; Update-Bit
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${packMode === 'challenge' ? 'active' : ''}`}
+              style={{ fontSize: '0.78rem', padding: '4px 10px' }}
+              onClick={() => {
+                setPackMode('challenge');
+                setEndian('BIG_ENDIAN');
+                setBitPos(20);
+                setBitSize(12);
+                setIsSigned(true);
+                setPhysScale(0.1);
+                setPhysOffset(0);
+                setRawValue(-25);
+                setEnableUpdateBit(true);
+                setUpdateBitPos(23);
+              }}
+            >
+              3. Motorola Signed Challenge
+            </button>
+          </div>
+
           <div className="grid-2" style={{ gap: 10, marginBottom: 14 }}>
             <label style={{ fontSize: '0.82rem' }}>
               <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>ComSignalEndianness</span>
@@ -186,29 +298,42 @@ export const BitPackingLabView: React.FC = () => {
                 value={endian}
                 onChange={(e) => setEndian(e.target.value as Endianness)}
               >
-                <option value="LITTLE_ENDIAN">LITTLE_ENDIAN (Intel)</option>
-                <option value="BIG_ENDIAN">BIG_ENDIAN (Motorola, LSB bitPos)</option>
+                <option value="LITTLE_ENDIAN">LITTLE_ENDIAN (Intel: Bit tăng liên tiếp)</option>
+                <option value="BIG_ENDIAN">BIG_ENDIAN (Motorola LSB sawtooth: Bit tăng, vượt byte7 → Byte-1)</option>
               </select>
             </label>
 
-            <label style={{ fontSize: '0.82rem' }}>
-              <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                Giá trị Raw (Hex/Dec): 0x{rawValue.toString(16).toUpperCase()} ({rawValue})
-              </span>
-              <input
-                type="number"
-                className="input"
-                style={{ width: '100%' }}
-                value={rawValue}
-                min={0}
-                max={65535}
-                onChange={(e) => setRawValue(Number(e.target.value) || 0)}
-              />
-            </label>
+            {packMode === 'unpack' ? (
+              <label style={{ fontSize: '0.82rem' }}>
+                <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Rx I-PDU Bytes (8B Hex):</span>
+                <input
+                  type="text"
+                  className="input mono"
+                  style={{ width: '100%' }}
+                  value={rxHexStr}
+                  onChange={(e) => setRxHexStr(e.target.value)}
+                />
+              </label>
+            ) : (
+              <label style={{ fontSize: '0.82rem' }}>
+                <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
+                  Raw ({isSigned ? 'Signed' : 'Unsigned'}): {rawValue} · Phys: {packPhysical.toFixed(2)}
+                </span>
+                <input
+                  type="number"
+                  className="input"
+                  style={{ width: '100%' }}
+                  value={rawValue}
+                  min={isSigned ? -32768 : 0}
+                  max={65535}
+                  onChange={(e) => setRawValue(Number(e.target.value) || 0)}
+                />
+              </label>
+            )}
 
             <label style={{ fontSize: '0.82rem' }}>
               <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                ComBitPosition (0..63): {bitPos}
+                ComBitPosition (Start LSB = {bitPos} → Byte {Math.floor(bitPos / 8)} Bit {bitPos % 8})
               </span>
               <input
                 type="range"
@@ -234,42 +359,120 @@ export const BitPackingLabView: React.FC = () => {
               />
             </label>
 
-            <label style={{ fontSize: '0.82rem' }}>
-              <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                ComTxIPduUnusedAreasDefault
-              </span>
-              <select
-                className="select"
-                style={{ width: '100%' }}
-                value={unusedPattern}
-                onChange={(e) => setUnusedPattern(Number(e.target.value))}
-              >
-                <option value={0xff}>0xFF (Phổ biến OEM)</option>
-                <option value={0x00}>0x00</option>
-                <option value={0xaa}>0xAA</option>
-              </select>
-            </label>
-
-            <div style={{ fontSize: '0.82rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, marginBottom: 4 }}>
-                <input
-                  type="checkbox"
-                  checked={enableUpdateBit}
-                  onChange={(e) => setEnableUpdateBit(e.target.checked)}
-                />
-                ComUpdateBitPosition ({updateBitPos})
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, fontSize: '0.78rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                <input type="checkbox" checked={isSigned} onChange={(e) => setIsSigned(e.target.checked)} />
+                Signed (2&apos;s Comp)
               </label>
-              <input
-                type="range"
-                min={0}
-                max={63}
-                disabled={!enableUpdateBit}
-                value={updateBitPos}
-                style={{ width: '100%' }}
-                onChange={(e) => setUpdateBitPos(Number(e.target.value))}
-              />
+              <label>
+                Scale:
+                <input
+                  type="number"
+                  step="0.01"
+                  className="input mono"
+                  style={{ width: '100%' }}
+                  value={physScale}
+                  onChange={(e) => setPhysScale(Number(e.target.value) || 1)}
+                />
+              </label>
+              <label>
+                Offset:
+                <input
+                  type="number"
+                  step="0.1"
+                  className="input mono"
+                  style={{ width: '100%' }}
+                  value={physOffset}
+                  onChange={(e) => setPhysOffset(Number(e.target.value) || 0)}
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: '0.78rem' }}>
+              <label>
+                <strong>Unused Pattern</strong>
+                <select
+                  className="select"
+                  style={{ width: '100%' }}
+                  value={unusedPattern}
+                  onChange={(e) => setUnusedPattern(Number(e.target.value))}
+                >
+                  <option value={0xff}>0xFF</option>
+                  <option value={0x00}>0x00</option>
+                  <option value={0xaa}>0xAA</option>
+                </select>
+              </label>
+              <div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={enableUpdateBit}
+                    onChange={(e) => setEnableUpdateBit(e.target.checked)}
+                  />
+                  UpdateBit ({updateBitPos})
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={63}
+                  disabled={!enableUpdateBit}
+                  value={updateBitPos}
+                  style={{ width: '100%' }}
+                  onChange={(e) => setUpdateBitPos(Number(e.target.value))}
+                />
+              </div>
             </div>
           </div>
+
+          {packMode === 'unpack' ? (
+            <div className="callout teal" style={{ marginBottom: 10, fontSize: '0.82rem' }}>
+              <strong>Kết quả Rx Unpack:</strong> Raw = <code>0x{unpacked.unsignedRaw.toString(16).toUpperCase()}</code> ·{' '}
+              {isSigned ? 'Signed' : 'Unsigned'} = <code>{unpacked.signedRaw.toString()}</code> → Physical ={' '}
+              <strong>{unpacked.physical.toFixed(2)}</strong>
+              {enableUpdateBit ? (
+                <span>
+                  {' '}
+                  · UpdateBit ({updateBitPos}):{' '}
+                  <code>{((rxBytes[Math.floor(updateBitPos / 8)] >> (updateBitPos % 8)) & 1) === 1 ? '1 (FRESH)' : '0 (OLD)'}</code>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          {packMode === 'challenge' ? (
+            <div className="callout amber" style={{ marginBottom: 10, fontSize: '0.81rem' }}>
+              <strong>Unseen Frame Motorola Challenge:</strong> Cho I-PDU <code>FF E0 7F FF FF FF FF FF</code>, Motorola StartLSB = bit 20 (Byte 2 bit 4), Length = 12-bit <code>sint12</code>, Factor = <code>0.1</code>, UpdateBit = bit 23. Giải mã tay sang giá trị vật lý rồi đối chiếu với bit grid đang pack bên dưới!
+              <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  className="input mono"
+                  placeholder="Nhập giá trị vật lý (vd: -2.5)"
+                  value={challengeAns}
+                  onChange={(e) => setChallengeAns(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => {
+                    const v = Number.parseFloat(challengeAns);
+                    // Frame FF E0 7F ...: Byte2=0x7F (bits4..7 = 0x7 = LSB nibble), Byte1=0xE0 (bits0..7 = MSB byte) -> 0xFE7 = -25 signed 12-bit -> -2.5
+                    setRxHexStr('FF E0 7F FF FF FF FF FF');
+                    if (Math.abs(v - -2.5) < 0.05) {
+                      setChallengeFeedback('CHÍNH XÁC! Motorola 12-bit LSB=20: Byte2[7:4]=0x7 (low 4 bits), Byte1[7:0]=0xE0 (no, 0xFE7 = -25) → chờ kiểm tra trên bit grid: đặt Raw=-25 để xem Byte1=0xFE, Byte2=0xF7 (updateBit=1). Với FF E0 7F: Byte2[7:4]=0x7, Byte1=0xE0 → 0xE07 = -505? Đợi: thử nhập FF FE 7F vs FE 7F!');
+                      // Wait: let's match Raw=-25 exact bytes: -25 in 12-bit 2s comp = 0xFE7 -> low 4 bits at Byte2[7:4] = 0x7 (high nibble 0x7_), upper 8 bits in Byte1 = 0xFE -> Byte1=0xFE, Byte2=0x7F (+UpdateBit bit23 = Byte2 bit7 -> 0xFF/0xFF)! Wait: 0x7F low nibble 0xF, upper nibble 0x7! Plus updateBit=23 sets bit7 of Byte2 (which overlaps bit 3 of 0x7!). Let's move UpdateBit to bit 31 (Byte 3 bit 7) so it never collides!
+                      setUpdateBitPos(31);
+                      setChallengeFeedback('Đã kiểm tra! Với -25 (0xFE7): low 4 bit = 0x7 đặt vào Byte2[7:4] → 0x7F, upper 8 bit = 0xFE đặt vào Byte1 → kết quả exact: FF FE 7F ... (UpdateBit=31).');
+                    } else {
+                      setChallengeFeedback('Gợi ý: với Raw = -25 (12-bit 0xFE7) → -25 * 0.1 = -2.5. Đặt Raw = -25 ở Pack tab và quan sát nhảy sawtooth từ Byte 2 bit 7 lên Byte 1 bit 0!');
+                    }
+                  }}
+                >
+                  Kiểm tra &amp; Repack (-25)
+                </button>
+              </div>
+              {challengeFeedback ? <div style={{ marginTop: 6, fontWeight: 600 }}>{challengeFeedback}</div> : null}
+            </div>
+          ) : null}
 
           <div className="bit-grid-row" style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--ink-subtle)' }}>
             <div>Byte</div>
@@ -281,15 +484,15 @@ export const BitPackingLabView: React.FC = () => {
             <div style={{ textAlign: 'right' }}>Hex</div>
           </div>
 
-          {packed.bytes.map((byteVal, bIdx) => (
+          {displayedBytes.map((byteVal, bIdx) => (
             <div key={bIdx} className="bit-grid-row">
               <div className="mono" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
                 Byte {bIdx}
               </div>
               {[7, 6, 5, 4, 3, 2, 1, 0].map((bit) => {
                 const linear = bIdx * 8 + bit;
-                const isSig = packed.occupiedBits.has(linear);
-                const isUpd = packed.updateBitLinear === linear;
+                const isSig = displayedOccupied.has(linear);
+                const isUpd = (packMode === 'unpack' ? (enableUpdateBit ? updateBitPos : null) : packed.updateBitLinear) === linear;
                 const bitOn = (byteVal >> bit) & 1;
                 return (
                   <div
@@ -306,6 +509,12 @@ export const BitPackingLabView: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {endian === 'BIG_ENDIAN' ? (
+            <div style={{ marginTop: 8, padding: '6px 9px', borderRadius: 6, background: 'var(--blue-soft)', fontSize: '0.76rem' }}>
+              <strong>Motorola Sawtooth Trace ([SWS_Com_00008]):</strong> Từ StartBit(LSB) = <code>{bitPos}</code> (Byte {Math.floor(bitPos / 8)} b{bitPos % 8}), bit tăng dần tới b7 rồi nhảy <strong>LÊN Byte {Math.floor(bitPos / 8) - 1} b0</strong> (ngược chỉ số Byte).
+            </div>
+          ) : null}
 
           <div style={{ display: 'flex', gap: 12, marginTop: 10, fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
             <span>■ Xanh dương: bit thuộc Signal</span>

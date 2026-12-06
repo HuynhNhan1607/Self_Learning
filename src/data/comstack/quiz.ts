@@ -276,17 +276,17 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
     module: 'ComStack · CanNm',
     difficulty: 'Architect',
     question:
-      'Theo AUTOSAR Layered Software Architecture (Doc ID 53 p.41 & p.177), vị trí và đường truyền của `CanNm` & `Nm` (Generic NM Interface) trong kiến trúc BSW là gì?',
+      'Theo AUTOSAR Layered Software Architecture (Doc ID 53 R24-11/R25-11 p.41 & p.177), vị trí và đường truyền của `CanNm` & `Nm` (Generic NM Interface) trong kiến trúc BSW là gì?',
     options: [
       'Là một Stack độc lập hoàn toàn nằm trên PduR giống Dcm.',
-      'Thuộc Communication Services Layer (trong ComStack); `Nm` làm dispatcher chung cho ECU còn `CanNm` (per CAN bus) gọi TRỰC TIẾP xuống `CanIf` mà KHÔNG đi qua `PduR`.',
+      'Thuộc Communication Services Layer (trong ComStack); `Nm` làm dispatcher chung cho ECU, còn `CanNm` đi qua `LSduR` (`LSduR_CanNmTransmit()`) xuống `CanIf` (bản R24-11/R25-11 thay thế nối trực tiếp trước đây) mà KHÔNG đi qua `PduR`.',
       'Nằm tại tầng MCAL cùng với CanDrv.',
       'Nằm trong Application Layer như một SW-C.',
     ],
     correctIndex: 1,
     explanation:
-      'Theo Doc ID 53 p.41, Generic Nm Interface và CanNm nằm ở tầng Communication Services thuộc ComStack (cạnh ComM & CanSM). Khác với COM/Dcm đi qua PduR, CanNm gửi/nhận NM PDU trực tiếp qua CanIf (CanIf_Transmit / CanNm_RxIndication).',
-    swsRefs: ['DocID53_p41', 'SWS_CanNm_00072'],
+      'Theo Doc ID 53 R24-11/R25-11 p.41, Generic Nm Interface và CanNm nằm ở tầng Communication Services thuộc ComStack (cạnh ComM & CanSM). Khác với COM/Dcm đi qua PduR, CanNm gửi/nhận NM PDU qua Lower Layer SDU Router (`LSduR_CanNmTransmit()` xuống `CanIf`, thay cho lời gọi trực tiếp `CanIf_Transmit()` ở các bản AUTOSAR trước R24-11).',
+    swsRefs: ['DocID53_p41', 'DocID53_LSduR', 'SWS_CanNm_00072'],
     specTarget: { docId: 'layered-arch', page: 41 },
   },
   {
@@ -297,14 +297,14 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
       'Trong cấu hình DemEventParameter, sự khác biệt cốt lõi giữa `DemEnableCondition` và `DemStorageCondition` khi điều kiện đang FALSE là gì?',
     options: [
       'Cả hai đều đóng băng hoàn toàn việc đếm debounce và không đổi bất kỳ bit nào.',
-      'Khi EnableCondition = FALSE, Dem bỏ qua hẳn lời gọi SetEventStatus (debounce & status không đổi); còn khi StorageCondition = FALSE, Event vẫn debounce & cập nhật testFailed (FiM vẫn khóa được FID) nhưng bị chặn ghi vào Event Memory / NvM.',
+      'Khi EnableCondition = FALSE, Dem bỏ qua lời gọi SetEventStatus (bit0 không đổi; bộ đếm debounce FREEZE hoặc RESET về 0 tùy DemDebounceBehavior); còn khi StorageCondition = FALSE, Event vẫn debounce & cập nhật testFailed (FiM vẫn khóa được FID) nhưng bị chặn ghi vào Event Memory / NvM.',
       'EnableCondition chỉ áp dụng cho BSW, còn StorageCondition chỉ áp dụng cho SW-C.',
       'StorageCondition = FALSE tự động xóa DTC đã confirm trước đó.',
     ],
     correctIndex: 1,
     explanation:
-      'EnableCondition quyết định monitor có được phép đánh giá Event hay không (FALSE → bỏ qua hoàn toàn). StorageCondition chỉ quyết định kết quả lỗi có được phép lưu vào Event Memory / NvM (Snapshot, Pending/Confirmed) hay không, trong khi đánh giá runtime & FiM vẫn chạy.',
-    swsRefs: ['SWS_Dem_EnableCondition', 'SWS_Dem_StorageCondition'],
+      'EnableCondition quyết định monitor có được phép đánh giá Event hay không (khi FALSE → bỏ qua SetEventStatus, còn debounce counter/timer giữ nguyên hay reset về 0 tùy thuộc tham số DemDebounceBehavior: FREEZE vs RESET theo [SWS_Dem_00654]). StorageCondition chỉ quyết định kết quả lỗi có được phép lưu vào Event Memory / NvM hay không, trong khi đánh giá runtime & FiM vẫn chạy.',
+    swsRefs: ['SWS_Dem_00450', 'SWS_Dem_00654', 'SWS_Dem_00455'],
     specTarget: { docId: 'layered-arch', page: 157 },
   },
   {
@@ -333,14 +333,14 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
       'Khi nhiều Event (Event A & Event B) cùng map vào 1 DemDTC (Event Combination, [Dem441]), giả sử Event A đã test FAILED (0x2F), còn Event B chưa chạy xong test trong cycle hiện tại (bit6 = 1, bit4 = 1). Bit 0 (`testFailed`) và Bit 6 (`testNotCompletedThisOperationCycle`) của DTC tổng hợp bằng bao nhiêu?',
     options: [
       'Bit 0 = 0, Bit 6 = 0',
-      'Bit 0 = 1 (vì dùng phép OR) và Bit 6 = 0 (vì Event A đã test xong nên phép AND giữa 0 và 1 bằng 0 — chỉ cần 1 event xong là DTC coi như đã test xong).',
+      'Bit 0 = 1 (vì dùng phép OR) và Bit 6 = 0 (vì theo [SWS_Dem_00441] Table 7.3, bit6 = (OR bit6) AND NOT(combined bit1), mà Event A=0x2F có bit1=1 nên combined bit1=1 ép bit6 về 0).',
       'Bit 0 = 1 (OR) và Bit 6 = 1 (vì dùng OR giống các bit khác).',
       'Bit 0 = 0 (AND) và Bit 6 = 1 (AND).',
     ],
     correctIndex: 1,
     explanation:
-      'Theo [Dem441], 6 bit báo lỗi/trạng thái (0,1,2,3,5,7) dùng phép OR across sub-events, còn 2 bit "NotCompleted" (bit4 testNotCompletedSinceLastClear và bit6 testNotCompletedThisOperationCycle) dùng phép AND! Lưu ý: AND giữa bit6(Event A)=0 và bit6(Event B)=1 cho kết quả 0 — tức chỉ cần ÍT NHẤT 1 sub-event hoàn thành test thì bit NotCompleted của DTC đã về 0 (chỉ giữ = 1 khi TẤT CẢ sub-event đều chưa hoàn thành).',
-    swsRefs: ['SWS_Dem_00441'],
+      'Theo [SWS_Dem_00441] Table 7.3, các bit {0,1,2,3,5,7} dùng phép OR; riêng bit4 (TNCSLC) = (OR bit4) AND NOT(combined bit5) và bit6 (TNCTOC) = (OR bit6) AND NOT(combined bit1) — KHÔNG phải AND đơn thuần! Ở đây Event A=0x2F có bit1=1 → combined bit1=1 nên ép bit6 về 0. Ngược lại nếu Event A=0x00 (đã pass, bit1=0, bit5=0) và Event B=0x50 → Combined DTC vẫn giữ 0x50.',
+    swsRefs: ['SWS_Dem_00441 (Table 7.3)'],
     specTarget: { docId: 'layered-arch', page: 157 },
   },
   {
@@ -360,5 +360,121 @@ export const COMSTACK_QUIZ: QuizQuestion[] = [
       'Khi DemEventRecoverableInSameOperationCycle = FALSE, một khi testFailedThisOperationCycle (bit1) đã set = 1 trong cycle hiện tại, mọi cập nhật hồi phục sang PASSED trong cùng cycle đều bị Dem bỏ qua (latch lỗi cho tới Operation Cycle tiếp theo).',
     swsRefs: ['SWS_Dem_RecoverableInSameOpCycle'],
     specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q21-diag-dem-fdc-jump',
+    module: 'DiagStack · Dem Debounce',
+    difficulty: 'Architect',
+    question:
+      'Một Event dùng Counter-based Debounce có `PassedThreshold = -10`, `FailedThreshold = +10`, `IncrementStepSize = 3`, `DemDebounceCounterJumpUp = TRUE` (`JumpUpValue = 0`). Khi counter đang ở `-8` và monitor gọi `Dem_SetEventStatus(PREFAILED)`, giá trị counter mới và FDC (`[SWS_Dem_00428]`) bằng bao nhiêu?',
+    options: [
+      'Counter = -5, FDC ≈ -65.',
+      'Counter nhảy lên 0 (JumpUpValue) rồi cộng IncrementStepSize (+3) thành +3; FDC = floor((3 - (-10)) / 20 * 255) - 128 = +37.',
+      'Counter nhảy thẳng tới +10 (FAILED) và FDC = +127.',
+      'Counter giữ nguyên -8 vì chưa hết Operation Cycle.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo [SWS_Dem_00418] & [SWS_Dem_00422..00425], khi JumpUp = TRUE và counter hiện tại (-8) < JumpUpValue (0), Dem đặt counter nhảy tới 0 trước rồi mới cộng IncStep (+3) → Counter = +3. Ánh xạ tuyến tính [SWS_Dem_00428] sang [-128..+127]: floor((3 - (-10)) / 20 * 255) - 128 = floor(165.75) - 128 = +37.',
+    swsRefs: ['SWS_Dem_00418', 'SWS_Dem_00428'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q22-diag-dem-aging-healing',
+    module: 'DiagStack · Dem Aging/Healing',
+    difficulty: 'Senior',
+    question:
+      'Theo cơ chế Healing và Aging của AUTOSAR Dem, thứ tự nào đúng sau khi một DTC đã Confirmed và bật đèn cảnh báo MIL (`bit7 warningIndicatorRequested = 1`)?',
+    options: [
+      'Aging Counter đếm trước, xóa DTC khỏi bộ nhớ rồi mới tắt đèn MIL.',
+      'Healing Counter đếm các cycle PASSED để tắt đèn MIL (bit7 → 0) trước; chỉ SAU KHI Healing hoàn tất thì Aging Counter mới bắt đầu đếm để xóa hẳn DTC khỏi Event Memory.',
+      'Cả Healing và Aging đều chạy khi Operation Cycle đang STOPPED.',
+      'UDS 0x14 ClearDTC chỉ xóa bit0 mà không đụng tới Aging Counter.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo AUTOSAR Dem, Healing (DemIndicatorHealingCycleCounterThreshold) điều khiển tắt đèn cảnh báo (bit7 WIR = 0). Aging (DemAgingCycleCounterThreshold) chỉ bắt đầu đếm sau khi toàn bộ indicator của Event đã heal xong; khi đạt ngưỡng Aging, entry bị xóa khỏi Event Memory và ConfirmedDTC (bit3) về 0.',
+    swsRefs: ['SWS_Dem_Aging', 'SWS_Dem_Healing'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q23-com-evidence-missing-frame',
+    module: 'ComStack · Root-Cause Evidence (§2)',
+    difficulty: 'Architect',
+    question:
+      'Một I-PDU định kỳ 20 ms hoàn toàn biến mất trên bus CAN. Hai giả thuyết hợp lý là: (H1) `BswM` chưa gọi `Com_IpduGroupStart()` cho Tx Group, hoặc (H2) `CanIf_SetPduMode(CANIF_TX_OFFLINE)` đang khóa tầng dưới trong khi COM vẫn gọi phát. Cặp quan sát nào (1 phía trên PduR + 1 phía dưới PduR) giúp phân tách dứt điểm H1 vs H2?',
+    options: [
+      'Chỉ cần đổi baudrate từ 500 kbps lên 1 Mbps trên máy chẩn đoán.',
+      'Phía trên PduR: đặt breakpoint/trace tại `PduR_ComTransmit()` (H1 không có lời gọi vì COM chặn ngay tại TxIpduGroup; H2 có lời gọi đi xuống). Phía dưới PduR: kiểm tra `CanIf_Transmit()` return code / `CanIfTxPduMode` (`E_NOT_OK` hoặc drop ở TX_OFFLINE cho H2).',
+      'Đo điện trở đầu cuối 120 Ohm trên dây CAN_H/CAN_L.',
+      'Kiểm tra xem `ComBitSize` có lớn hơn 8 bit hay không.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Quan sát tại biên trên PduR (`PduR_ComTransmit`) tách được nhóm COM/BswM (H1: chưa kích IpduGroup nên COM không truyền xuống PduR) khỏi nhóm tầng dưới CanIf/CanDrv (H2: COM vẫn gọi `PduR_ComTransmit` nhưng CanIf chặn vì `CANIF_TX_OFFLINE` hoặc Controller đang `STOPPED`).',
+    swsRefs: ['SWS_Com_00444', 'SWS_PduR_00161', 'SWS_CANIF_00866'],
+    specTarget: { docId: 'com', page: 44 },
+  },
+  {
+    id: 'q24-com-evidence-dlc-padding',
+    module: 'ComStack · Evidence Boundary (§2)',
+    difficulty: 'Senior',
+    question:
+      'Trên bus CAN FD, SW-C gửi 19 bytes payload, nhưng bus trace ghi nhận khung dài 24 bytes với 5 byte cuối là `0xAA`. Khi tìm tham số chịu trách nhiệm chèn `0xAA`, bạn kiểm tra ở đâu?',
+    options: [
+      'Trong container `CanIfTxPduCfg` vì `CanIf` padding CAN FD.',
+      'Trong `CanDrv` (`CanFdPaddingValue = 0xAA`, [ECUC_Can_00485] / [SWS_Can_00502]) — CanDrv padding tại biên `Can_Write()` cho mức DLC FD kế tiếp (24 bytes).',
+      'Trong `ComTxIPduUnusedAreasDefault` của COM vì COM luôn đổi 19B thành 24B.',
+      'Trong `CanTp` Flow Control frame.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Theo [SWS_Can_00502] (AUTOSAR R25-11 CAN Driver p.76), khi độ dài SDU của CAN FD không trùng các bậc DLC chuẩn (12, 16, 20, 24...), CanDrv thực hiện padding bằng `CanFdPaddingValue` ([ECUC_Can_00485]).',
+    swsRefs: ['SWS_Can_00502', 'ECUC_Can_00485'],
+    specTarget: { docId: 'can', page: 76 },
+  },
+  {
+    id: 'q25-diag-hidden-config-trace',
+    module: 'DiagStack · Trace Reading (Hidden Config §2)',
+    difficulty: 'Architect',
+    question:
+      'Trace bus ghi nhận UDS `0x19 02` cho thấy DTC vẫn `bit0 = 1` ở mẫu `t = 50 ms`, sau khi nhiễu cảm biến đã kết thúc từ `t = 15 ms` (lần kiểm tra lỗi tốt bắt đầu lúc `t = 20 ms`). Chỉ từ trace bus (chưa xem ARXML), suy luận trung thực nào đúng?',
+    hiddenConfig:
+      'Config ECU tiết lộ sau: MonitorPeriod = 10 ms, Debounce = TimeBase (PassedThreshold = 100 ms), DemEventRecoverableInSameOperationCycle = TRUE.',
+    followUpQuestion:
+      'Sau khi xem Config ẩn (`PassedThreshold = 100 ms` từ `t = 20 ms`), thời điểm sớm nhất Internal Dem chuyển `bit0 → 0` là `120 ms` (không thể tại `50 ms`!).',
+    options: [
+      'Chắc chắn phần cứng cảm biến vẫn đang hỏng tại t = 50 ms.',
+      'Từ riêng bus trace chưa thể kết luận lỗi còn tồn tại: ta chỉ biết Dem chưa clear `bit0` lúc t=50ms — có thể do đang chạy debounce recovery threshold, monitor period chậm hoặc RecoverableInSameOperationCycle = FALSE. Cần thêm thông số debounce & cycle policy.',
+      'Dem chắc chắn đã bị hỏng RAM NvM.',
+      'CanTp chưa phát xong FlowControl CTS.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Một mẫu UDS trên bus không phản ánh trực tiếp thuật toán lọc bên trong Dem. Cần xin thêm `DebounceStrategy / Threshold`, `MonitorPeriod`, và `RecoverableInSameOperationCycle` để giải thích khoảng trễ phục hồi.',
+    swsRefs: ['SWS_Dem_00428', 'SWS_Dcm_00441'],
+    specTarget: { docId: 'layered-arch', page: 157 },
+  },
+  {
+    id: 'q26-diag-hidden-config-p2',
+    module: 'DiagStack · Dcm Timing vs Internal (Hidden Config §2)',
+    difficulty: 'Senior',
+    question:
+      'Tester gửi `2E F1 90 ...` (Write VIN) tại `t = 0 ms`. ECU trả `7F 2E 78` tại `t = 45 ms`, rồi mãi `t = 1,400 ms` mới trả `6E F1 90`. Nếu chỉ nhìn bus trace, bạn quy trách nhiệm của các mốc 45 ms và 1,400 ms cho thành phần nào?',
+    hiddenConfig:
+      'Config ECU tiết lộ sau: DcmDspSession P2ServerMax = 50 ms, P2StarServerMax = 5,000 ms; NvM_WriteBlock mất ~1,350 ms trên Flash block.',
+    followUpQuestion:
+      'Với `P2ServerMax = 50 ms`, việc trả `0x78` tại `t = 45 ms` chứng tỏ DSL giữ đúng cam kết thời gian P2, mở khóa cửa sổ `P2* = 5,000 ms` cho job NvM hoàn tất lúc `1,400 ms`.',
+    options: [
+      'CanTp làm rớt khung CF rồi gửi lại ở t = 1400 ms.',
+      'Mốc 45 ms chứng tỏ Dcm (DSL) kịp phát NRC 0x78 trước hạn P2ServerMax (thường ~50 ms) để xin gia hạn sang P2*; mốc 1,400 ms phản ánh tổng thời gian hoàn tất DSP/NvM back-end ghi Flash.',
+      'Lỗi S3Server timeout khiến ECU reset về Default Session.',
+      'Det_ReportError chặn CPU 1.4 giây.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'NRC 0x78 bảo vệ phiên làm việc Dcm khi back-end NvM/Flash cần thời gian dài hơn P2ServerMax. Từ bus trace ta tách được trách nhiệm transport (đã xong trước 45 ms) khỏi thời gian phục vụ P2/P2* của Dcm + NvM.',
+    swsRefs: ['SWS_Dcm_00120', 'SWS_NvM_00408'],
+    specTarget: { docId: 'pdur', page: 99 },
   },
 ];

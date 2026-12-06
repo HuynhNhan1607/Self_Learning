@@ -749,12 +749,12 @@ export const COMSTACK_SCENARIOS: ComStackScenario[] = [
         pduView: {
           pduType: 'Can_IdType MSB Encoding [SWS_Can_00416]',
           idInfo: 'Bits[31:30]: 00=Std, 01=Std FD, 10=Ext, 11=Ext FD',
-          length: '64 bytes (Padding bằng CanIfTxPduPadding nếu nằm giữa bậc DLC FD)',
+          length: '64 bytes (CanDrv padding bằng CanFdPaddingValue [ECUC_Can_00485] nếu nằm giữa bậc DLC FD)',
           payloadHex: 'CAN FD BRS=1 (Data Phase chuyển sang 2/5/8 Mbps)',
           metaOrBuffer: 'CAN XL dùng CanXL_PduType & CanIf_XLRxIndication [SWS_CANIF_00415]',
         },
         whatHappens:
-          'CanIf set bit 30 của Can_IdType để báo CanDrv phát dạng CAN FD (và nếu độ dài không khớp các mức DLC chuẩn FD 12/16/20/24/32/48/64, CanIf thực hiện padding). Với CAN XL, chỉ CanIf, CanTrcv và CanDrv có thêm nhánh mở rộng XL.',
+          'CanIf set bit 30 của Can_IdType để báo CanDrv phát dạng CAN FD; nếu độ dài SDU không khớp các mức DLC chuẩn FD (12/16/20/24/32/48/64), chính CanDrv (Can_Write() [SWS_Can_00502]) tự chèn byte đệm CanFdPaddingValue ([ECUC_Can_00485]). Với CAN XL, chỉ CanIf, CanTrcv và CanDrv có thêm nhánh mở rộng XL.',
         swsIds: ['SWS_Can_00416', 'SWS_CANIF_00415'],
         specTarget: { docId: 'can', page: 52 },
       },

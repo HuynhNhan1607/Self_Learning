@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, ChevronLeft, ChevronRight, Search, Square } from 'lucide-react';
+import { BookOpen, CheckSquare, ChevronLeft, ChevronRight, ExternalLink, Search, Square } from 'lucide-react';
 import { useWorkbench } from '../context/WorkbenchContext';
 import type { SpecDocId, SpecDocument, SpecManifestEntry } from '../data/comstack/types';
+import { AUTOSAR_OFFICIAL_PDFS } from '../data/evidence/types';
 
 const specCache = new Map<SpecDocId, SpecDocument>();
 
@@ -42,6 +43,9 @@ export const SpecExplorerView: React.FC = () => {
   const [leftTab, setLeftTab] = useState<'toc' | 'sws' | 'search'>('toc');
   const [searchQuery, setSearchQuery] = useState('');
   const [swsQuery, setSwsQuery] = useState('');
+  const [releaseFilter, setReleaseFilter] = useState<'ALL' | 'R25-11' | 'R24-11'>('ALL');
+  const [kindFilter, setKindFilter] = useState<'ALL' | 'EXP' | 'SWS' | 'PRS' | 'RS'>('ALL');
+  const [showOfficialDir, setShowOfficialDir] = useState(false);
 
   useEffect(() => {
     const embedded = getEmbeddedSpecs();
@@ -107,6 +111,27 @@ export const SpecExplorerView: React.FC = () => {
   const pageText = docData ? docData.pages[safePage - 1] ?? '' : '';
   const isStudied = Boolean(state.studiedPages[`${docId}:${safePage}`]);
 
+  const filteredManifest = useMemo(
+    () =>
+      manifest.filter(
+        (m) =>
+          (releaseFilter === 'ALL' || m.release === releaseFilter) &&
+          (kindFilter === 'ALL' || m.kind === kindFilter)
+      ),
+    [manifest, releaseFilter, kindFilter]
+  );
+
+  const pageRequirements = useMemo(() => {
+    if (!pageText) return [];
+    const matches = pageText.match(/\[(SWS|PRS|RS|ECUC)_[A-Za-z0-9_]+\]/g) ?? [];
+    return Array.from(new Set(matches)).slice(0, 12);
+  }, [pageText]);
+
+  const currentOfficialMeta = useMemo(
+    () => AUTOSAR_OFFICIAL_PDFS.find((x) => x.offlineDocId === docId),
+    [docId]
+  );
+
   const searchHits = useMemo(() => {
     if (!docData) return [];
     const q = searchQuery.trim().toLowerCase();
@@ -150,8 +175,92 @@ export const SpecExplorerView: React.FC = () => {
         </p>
       </div>
 
+      {/* Release & Source Kind Filter + Official PDF Directory toggle (§1) */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+        <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Release:</span>
+        {(['ALL', 'R25-11', 'R24-11'] as const).map((rel) => (
+          <button
+            key={rel}
+            type="button"
+            className={`btn ${releaseFilter === rel ? 'primary' : ''}`}
+            style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+            onClick={() => setReleaseFilter(rel)}
+          >
+            {rel === 'ALL' ? 'Tất cả' : rel === 'R24-11' ? 'R24-11 (COM)' : 'R25-11'}
+          </button>
+        ))}
+        <span style={{ fontSize: '0.8rem', fontWeight: 700, marginLeft: 8 }}>Loại:</span>
+        {(['ALL', 'EXP', 'SWS', 'PRS', 'RS'] as const).map((kd) => (
+          <button
+            key={kd}
+            type="button"
+            className={`btn ${kindFilter === kd ? 'primary' : ''}`}
+            style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+            onClick={() => setKindFilter(kd)}
+          >
+            {kd}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="btn"
+          style={{ marginLeft: 'auto', fontSize: '0.76rem' }}
+          onClick={() => setShowOfficialDir((v) => !v)}
+        >
+          <BookOpen size={14} /> {showOfficialDir ? 'Ẩn' : 'Mở'} Danh mục 30 PDF Chính thức (autosar.org)
+        </button>
+      </div>
+
+      {showOfficialDir ? (
+        <div className="card" style={{ marginBottom: 14, background: 'var(--surface-alt)' }}>
+          <strong style={{ fontSize: '0.88rem', display: 'block', marginBottom: 8 }}>
+            Danh mục Đầy đủ Tài liệu Chính thức theo Hướng dẫn Đọc &amp; Đối chiếu Hình/Bảng PDF gốc (§7)
+          </strong>
+          <div className="table-wrap" style={{ maxHeight: 280 }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Tài liệu</th>
+                  <th>Release · Kind</th>
+                  <th>Chủ đề kiểm chứng</th>
+                  <th>Offline / PDF Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AUTOSAR_OFFICIAL_PDFS.map((p) => (
+                  <tr key={p.key}>
+                    <td><strong>{p.title}</strong></td>
+                    <td><span className="badge blue">{p.release} · {p.kind} #{p.docIdNum}</span></td>
+                    <td style={{ fontSize: '0.8rem' }}>{p.topics}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {p.offlineDocId ? (
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ padding: '2px 8px', fontSize: '0.74rem', marginRight: 6 }}
+                          onClick={() => {
+                            setDocId(p.offlineDocId!);
+                            setPage(1);
+                            setShowOfficialDir(false);
+                          }}
+                        >
+                          Offline Extract
+                        </button>
+                      ) : null}
+                      <a href={p.url} target="_blank" rel="noreferrer" className="btn" style={{ padding: '2px 8px', fontSize: '0.74rem', textDecoration: 'none' }}>
+                        <ExternalLink size={12} /> PDF Gốc
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-        {manifest.map((m) => (
+        {filteredManifest.map((m) => (
           <button
             key={m.id}
             type="button"
@@ -161,9 +270,14 @@ export const SpecExplorerView: React.FC = () => {
               setPage(1);
             }}
           >
-            {m.title} ({m.release} · {m.pageCount}p)
+            {m.title} ({m.release} · {m.kind} · {m.pageCount}p)
           </button>
         ))}
+        {releaseFilter === 'R24-11' && !filteredManifest.some((m) => m.id === docId) ? (
+          <span className="badge amber">
+            Lưu ý: Trong bộ offline, bản R24-11 hiện có cho COM; các tài liệu khác thuộc R25-11.
+          </span>
+        ) : null}
       </div>
 
       <div className="spec-layout">
@@ -341,9 +455,62 @@ export const SpecExplorerView: React.FC = () => {
           {loading ? <p>Đang tải nội dung PDF đã trích xuất...</p> : null}
           {error ? <div className="callout crimson">Lỗi tải file spec: {error}</div> : null}
           {!loading && !error ? (
-            <pre className="spec-page-pre">
-              {renderHighlightedText(pageText, leftTab === 'search' ? searchQuery : swsQuery)}
-            </pre>
+            <>
+              {/* "Why this page?" & Requirement index + Official PDF link */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                  padding: '8px 10px',
+                  marginBottom: 10,
+                  borderRadius: 8,
+                  background: 'var(--surface-alt)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                }}
+              >
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <strong>Why this page:</strong>
+                  {pageRequirements.length > 0 ? (
+                    pageRequirements.map((req) => (
+                      <button
+                        key={req}
+                        type="button"
+                        className="sws-chip"
+                        style={{ cursor: 'pointer', border: '1px solid var(--blue-border)' }}
+                        onClick={() => {
+                          setLeftTab('sws');
+                          setSwsQuery(req.replace(/\[|\]/g, ''));
+                        }}
+                      >
+                        {req}
+                      </button>
+                    ))
+                  ) : (
+                    <span style={{ color: 'var(--ink-muted)' }}>
+                      Phần nội dung mô tả / hình bảng trang {safePage} ({docData?.release}).
+                    </span>
+                  )}
+                </div>
+                {currentOfficialMeta ? (
+                  <a
+                    href={`${currentOfficialMeta.url.split('#')[0]}#page=${safePage}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn"
+                    style={{ padding: '3px 9px', fontSize: '0.74rem', textDecoration: 'none' }}
+                  >
+                    <ExternalLink size={12} /> Mở PDF Gốc p.{safePage} (xem hình/bảng)
+                  </a>
+                ) : null}
+              </div>
+              <pre className="spec-page-pre">
+                {renderHighlightedText(pageText, leftTab === 'search' ? searchQuery : swsQuery)}
+              </pre>
+            </>
           ) : null}
         </div>
       </div>

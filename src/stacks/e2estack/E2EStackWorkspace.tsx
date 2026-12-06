@@ -12,8 +12,10 @@ import {
   CRC_ALGORITHMS,
   computeAutosarCrc,
   formatCrcHex,
+  protectE2eP11,
   type CrcAlgorithmId,
 } from './crcEngine';
+import { E2EP05Lab } from './E2EP05Lab';
 
 type SmState = 'E2E_SM_NODATA' | 'E2E_SM_INIT' | 'E2E_SM_VALID' | 'E2E_SM_INVALID';
 type CheckStatus = 'E2E_P_OK' | 'E2E_P_REPEATED' | 'E2E_P_WRONGSEQUENCE' | 'E2E_P_ERROR' | 'E2E_P_NONEWDATA';
@@ -38,6 +40,10 @@ export const E2EStackWorkspace: React.FC = () => {
   // State Machine Simulator state
   const [smState, setSmState] = useState<SmState>('E2E_SM_NODATA');
   const [windowLog, setWindowLog] = useState<CheckStatus[]>([]);
+  const [noDataInitCount, setNoDataInitCount] = useState<number>(0);
+  const [smHistory, setSmHistory] = useState<
+    { step: number; timeMs: number; avail: boolean; inputStatus: CheckStatus; resultingState: SmState; windowSnap: string }[]
+  >([]);
   const [transitExtended, setTransitExtended] = useState<boolean>(true);
   const [windowSize, setWindowSize] = useState<number>(4);
   const [minOkInit, setMinOkInit] = useState<number>(2);
@@ -50,8 +56,9 @@ export const E2EStackWorkspace: React.FC = () => {
   const [crcAlgo, setCrcAlgo] = useState<CrcAlgorithmId>('CRC8');
   const [crcHexInput, setCrcHexInput] = useState<string>('31 32 33 34 35 36 37 38 39');
 
-  // Profile 11 / Profile 5 Live Protect Lab
-  const [p11DataId, setP11DataId] = useState<string>('0x1234');
+  // Profile 11 Live Protect Lab (R25-11 [PRS_E2E_00513] Table 6.48-6.51)
+  const [p11DataId, setP11DataId] = useState<string>('0x0123');
+  const [p11DataIdMode, setP11DataIdMode] = useState<'BOTH' | 'NIBBLE'>('BOTH');
   const [p11Counter, setP11Counter] = useState<number>(0);
   const [p11PayloadHex, setP11PayloadHex] = useState<string>('00 00 00 00 00 00');
 
@@ -66,26 +73,17 @@ export const E2EStackWorkspace: React.FC = () => {
   const crcSpec = CRC_ALGORITHMS.find((a) => a.id === crcAlgo) ?? CRC_ALGORITHMS[0];
   const crcValue = useMemo(() => computeAutosarCrc(crcAlgo, crcBytes), [crcAlgo, crcBytes]);
 
-  // Live E2E Profile 11 ALL_16_BIT Protect calculation (Byte0=CRC, Byte1[3:0]=Counter, Byte2..7=Data; DataID implicit LE low then high)
+  // Live E2E Profile 11 Protect calculation ([PRS_E2E_00513]: Crc_CalculateCRC8 start=0xFF, isFirstCall=FALSE + final ^ 0xFF)
   const p11Result = useMemo(() => {
     const did = Number.parseInt(p11DataId, 16) || 0;
-    const didLow = did & 0xff;
-    const didHigh = (did >> 8) & 0xff;
     const payload = parseHexList(p11PayloadHex).slice(0, 6);
     while (payload.length < 6) payload.push(0);
-    const cnt = p11Counter & 0x0f;
-    // Profile 11 ALL_16_BIT: CRC8(DataID_Low, DataID_High, Byte1..7)
-    const byte1 = cnt; // high nibble 0
-    const crcInput = [didLow, didHigh, byte1, ...payload];
-    const crc = Number(computeAutosarCrc('CRC8', crcInput));
-    const frame = [crc, byte1, ...payload];
+    const res = protectE2eP11(did, p11Counter, payload, p11DataIdMode);
     return {
-      didLow,
-      didHigh,
-      crc,
-      frameHex: frame.map((b) => '0x' + b.toString(16).toUpperCase().padStart(2, '0')),
+      ...res,
+      frameHex: res.frame.map((b) => '0x' + b.toString(16).toUpperCase().padStart(2, '0')),
     };
-  }, [p11DataId, p11Counter, p11PayloadHex]);
+  }, [p11DataId, p11Counter, p11PayloadHex, p11DataIdMode]);
 
   const stepStateMachine = (status: CheckStatus) => {
     const nextWindow = [...windowLog, status].slice(-windowSize);
@@ -95,40 +93,74 @@ export const E2EStackWorkspace: React.FC = () => {
     const isCounterFault =
       status === 'E2E_P_REPEATED' || status === 'E2E_P_WRONGSEQUENCE' || status === 'E2E_P_NONEWDATA';
 
-    setSmState((prev) => {
-      if (prev === 'E2E_SM_NODATA') {
-        if (status === 'E2E_P_OK') return 'E2E_SM_INIT';
-        if (transitExtended && (errCount > maxErrInit || status === 'E2E_P_NONEWDATA')) {
-          return 'E2E_SM_INVALID';
+    if (smState === 'E2E_SM_NODATA') {
+      let nextSt: SmState = 'E2E_SM_NODATA';
+      if (status === 'E2E_P_OK') {
+        setNoDataInitCount(0);
+        nextSt = 'E2E_SM_INIT';
+      } else if (transitExtended) {
+        // [PRS_E2E_00607] / Fig 6.133: trong NODATA với transitToInvalidExtended=1,
+        // tích lũy NoDataInitCount qua NONEWDATA/ERROR đến khi >= WindowSizeInit mới vào INVALID.
+        const countsForNoData = status === 'E2E_P_NONEWDATA' || status === 'E2E_P_ERROR';
+        const nextNoData = countsForNoData ? noDataInitCount + 1 : noDataInitCount;
+        if (nextNoData >= windowSize) {
+          setNoDataInitCount(0);
+          nextSt = 'E2E_SM_INVALID';
+        } else {
+          setNoDataInitCount(nextNoData);
         }
-        return 'E2E_SM_NODATA';
       }
-      if (prev === 'E2E_SM_INIT') {
-        if (errCount > maxErrInit || (transitExtended && isCounterFault)) {
-          return 'E2E_SM_INVALID';
-        }
-        if (okCount >= minOkInit && errCount <= maxErrInit) {
-          return 'E2E_SM_VALID';
-        }
-        return 'E2E_SM_INIT';
+      setSmState(nextSt);
+      setSmHistory((h) => [
+        ...h,
+        {
+          step: h.length + 1,
+          timeMs: (h.length + 1) * 10,
+          avail: status !== 'E2E_P_NONEWDATA',
+          inputStatus: status,
+          resultingState: nextSt,
+          windowSnap: nextWindow.join(', '),
+        },
+      ]);
+      return;
+    }
+
+    let resolvedNext: SmState = smState;
+    if (smState === 'E2E_SM_INIT') {
+      if (errCount > maxErrInit || (transitExtended && isCounterFault)) {
+        resolvedNext = 'E2E_SM_INVALID';
+      } else if (okCount >= minOkInit && errCount <= maxErrInit) {
+        resolvedNext = 'E2E_SM_VALID';
       }
-      if (prev === 'E2E_SM_VALID') {
-        if (errCount > maxErrValid || okCount < minOkValid) {
-          return 'E2E_SM_INVALID';
-        }
-        return 'E2E_SM_VALID';
+    } else if (smState === 'E2E_SM_VALID') {
+      if (errCount > maxErrValid || okCount < minOkValid) {
+        resolvedNext = 'E2E_SM_INVALID';
       }
+    } else {
       // E2E_SM_INVALID
       if (okCount >= minOkInvalid && errCount <= maxErrValid) {
-        return 'E2E_SM_VALID';
+        resolvedNext = 'E2E_SM_VALID';
       }
-      return 'E2E_SM_INVALID';
-    });
+    }
+    setSmState(resolvedNext);
+    setSmHistory((h) => [
+      ...h,
+      {
+        step: h.length + 1,
+        timeMs: (h.length + 1) * 10,
+        avail: status !== 'E2E_P_NONEWDATA',
+        inputStatus: status,
+        resultingState: resolvedNext,
+        windowSnap: nextWindow.join(', '),
+      },
+    ]);
   };
 
   const resetSm = () => {
     setSmState('E2E_SM_NODATA');
     setWindowLog([]);
+    setNoDataInitCount(0);
+    setSmHistory([]);
   };
 
   if (activeTab === 'overview') {
@@ -245,6 +277,38 @@ export const E2EStackWorkspace: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <div className="card" style={{ marginBottom: 18, borderLeft: '4px solid var(--teal)' }}>
+          <div className="card-header">
+            <h2 className="card-title">Sơ đồ 2 Đầu một DataElement được Bảo vệ (§2 E2E Overview)</h2>
+          </div>
+          <div className="grid-4" style={{ gap: 8, fontSize: '0.8rem', marginBottom: 10 }}>
+            <div style={{ padding: 10, borderRadius: 8, background: 'var(--blue-soft)', border: '1px solid var(--blue-border)' }}>
+              <strong>1. Sender SW-C + E2EXf Protect</strong>
+              <div style={{ color: 'var(--ink-muted)', marginTop: 3 }}>
+                <code>E2E_PxxProtect()</code> tính CRC qua Protected Range + DataID + Counter rồi gắn E2E Header tại Byte Offset.
+              </div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
+              <strong>2. COM / PduR / Bus Wire</strong>
+              <div style={{ color: 'var(--ink-muted)', marginTop: 3 }}>
+                Điểm phát sinh lỗi truyền thông: Loss (mất khung), Repetition (lặp Counter), Corruption (sai CRC/bit).
+              </div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, background: 'var(--amber-soft)', border: '1px solid var(--border)' }}>
+              <strong>3. Receiver Check + SM</strong>
+              <div style={{ color: 'var(--ink-muted)', marginTop: 3 }}>
+                <code>E2E_PxxCheck()</code> đánh giá 1 mẫu (<code>ProfileStatus</code>); <code>E2E_SMCheck()</code> gom cửa sổ lịch sử thành <code>VALID/INVALID</code>.
+              </div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, background: 'var(--teal-soft)', border: '1px solid var(--teal-border)' }}>
+              <strong>4. Inverse E2EXf → App Decision</strong>
+              <div style={{ color: 'var(--ink-muted)', marginTop: 3 }}>
+                <code>Rte_Read</code> trả payload kèm E2E Meta-Status; App SW-C chọn dùng giá trị mới hay fallback Safe State.
+              </div>
+            </div>
           </div>
         </div>
 
@@ -410,6 +474,51 @@ export const E2EStackWorkspace: React.FC = () => {
             </p>
           </div>
         </div>
+
+        {/* §2 Comparison Worksheet: P05 Fixed vs P06 Variable + Client-Server Methods */}
+        <div className="card" style={{ marginTop: 16 }}>
+          <div className="card-header">
+            <h2 className="card-title">Worksheet So sánh (P05 Fixed vs P06 Dynamic Length · FO PRS vs CP Lib)</h2>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Profile 05 (Fixed Length)</th>
+                  <th>Profile 06 (Variable Length)</th>
+                  <th>Method Profiles (4m/7m/8m/44m)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Header Offset &amp; Size</strong></td>
+                  <td><code>3 bytes</code> (CRC16 2B + Counter 1B) tại bội 8-bit Offset</td>
+                  <td><code>5 bytes</code> (Length 2B + Counter 1B + CRC16 2B) tại Offset</td>
+                  <td>Header gốc + <code>4 bytes</code> [MsgType(2b) | MsgResult(2b) | SourceID(28b)]</td>
+                </tr>
+                <tr>
+                  <td><strong>Protected Length</strong></td>
+                  <td>Cố định theo config (<code>DataLength</code> ≤ 4kB)</td>
+                  <td>Động mỗi gói trong dải <code>[MinDataLength, MaxDataLength]</code></td>
+                  <td>Theo từng Request/Response của SOME/IP RPC Method</td>
+                </tr>
+                <tr>
+                  <td><strong>Data ID Handling</strong></td>
+                  <td>Implicit 16-bit (không truyền trên wire; đưa vào đuôi CRC)</td>
+                  <td>Implicit 16-bit (đưa vào đuôi CRC)</td>
+                  <td>Explicit 32-bit trong Header + Client SourceID 28-bit</td>
+                </tr>
+                <tr>
+                  <td><strong>FO PRS vs CP Lib</strong></td>
+                  <td>FO PRS §6.8 quy định bit/checksum; CP Lib quy định struct <code>E2E_P05ConfigType</code></td>
+                  <td>FO PRS §6.9 (Length explicit); CP Lib <code>E2E_P06Protect/Check</code></td>
+                  <td>FO PRS §6.14–17; CP Lib tách <code>SourceCheck</code> vs <code>SinkCheck</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     );
   }
@@ -565,7 +674,7 @@ export const E2EStackWorkspace: React.FC = () => {
                 )}
               </div>
               <div className="mono" style={{ fontSize: '0.8rem', marginTop: 8 }}>
-                OkCount = {okCount} · ErrorCount = {errCount}
+                OkCount = {okCount} · ErrorCount = {errCount} · NoDataInitCount = {noDataInitCount}/{windowSize}
               </div>
             </div>
           </div>
@@ -613,6 +722,82 @@ export const E2EStackWorkspace: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* §2 Per-Invocation Replay Table + Side-by-Side Config A vs Config B */}
+        <div className="grid-2" style={{ alignItems: 'start', marginTop: 16 }}>
+          <div className="card">
+            <div className="card-header">
+              <h2 className="card-title">Bảng Replay từng lần gọi Receiver ({smHistory.length} ticks)</h2>
+            </div>
+            <div className="table-wrap" style={{ maxHeight: 260 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th># · Time</th>
+                    <th>Avail</th>
+                    <th>Input (Mapped)</th>
+                    <th>Window Contents</th>
+                    <th>Result State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {smHistory.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.8rem' }}>
+                        Nhấn các nút kiểm tra mẫu ở trên để ghi lại lịch sử từng tick.
+                      </td>
+                    </tr>
+                  ) : (
+                    smHistory.map((row) => (
+                      <tr key={row.step}>
+                        <td className="mono">{row.step} · {row.timeMs}ms</td>
+                        <td>{row.avail ? 'TRUE' : 'FALSE'}</td>
+                        <td><code style={{ fontSize: '0.72rem' }}>{row.inputStatus}</code></td>
+                        <td className="mono" style={{ fontSize: '0.7rem' }}>[{row.windowSnap}]</td>
+                        <td><span className={`badge ${row.resultingState === 'E2E_SM_VALID' ? 'teal' : row.resultingState === 'E2E_SM_INVALID' ? 'crimson' : 'amber'}`}>{row.resultingState}</span></td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-header">
+              <h2 className="card-title">So sánh 1 Chuỗi mẫu cố định dưới Config A vs Config B</h2>
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginBottom: 8 }}>
+              Chuỗi đầu vào giống hệt nhau: <code>[1: OK, 2: ERROR, 3: OK, 4: OK]</code> (từ <code>E2E_SM_NODATA</code>, <code>TransitExt=0</code>)
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tick</th>
+                    <th>Input</th>
+                    <th>Config A (MinOkInit=2, MaxErrInit=1)</th>
+                    <th>Config B (MinOkInit=3, MaxErrInit=0)</th>
+                  </tr>
+                </thead>
+                <tbody className="mono" style={{ fontSize: '0.75rem' }}>
+                  <tr>
+                    <td>1</td><td>E2E_P_OK</td><td>E2E_SM_INIT</td><td>E2E_SM_INIT</td>
+                  </tr>
+                  <tr style={{ background: 'var(--crimson-soft)' }}>
+                    <td>2</td><td>E2E_P_ERROR</td><td>E2E_SM_INIT (Err=1 ≤ 1)</td><td><strong>E2E_SM_INVALID</strong> (Err=1 &gt; MaxErrInit=0!)</td>
+                  </tr>
+                  <tr>
+                    <td>3</td><td>E2E_P_OK</td><td><strong>E2E_SM_VALID</strong> (Ok=2 ≥ 2)</td><td>E2E_SM_INVALID (Ok=2 &lt; MinOkInvalid=3)</td>
+                  </tr>
+                  <tr>
+                    <td>4</td><td>E2E_P_OK</td><td>E2E_SM_VALID</td><td><strong>E2E_SM_VALID</strong> (Ok=3 ≥ 3)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -623,9 +808,13 @@ export const E2EStackWorkspace: React.FC = () => {
         <div className="page-header">
           <h1>Lab CRC Library &amp; E2E Profile Protect Builder</h1>
           <p>
-            Tính toán trực tiếp cả 7 thuật toán CRC theo <code>AUTOSAR_CP_SWS_CRCLibrary</code> (Doc ID 16 ·
-            R25-11) và đóng gói frame <code>E2E_P11Protect</code> thực tế.
+            Tính toán trực tiếp cả 7 thuật toán CRC (<code>SWS_CRCLibrary</code>), đóng gói <code>E2E_P11Protect</code> và thực hành Sender → Receiver Profile 05 chuẩn Tables 6.25–6.28.
           </p>
+        </div>
+
+        {/* §5C Lab C: Official P05 16-byte SOME/IP Protect -> Wire -> Check -> Inverse E2EXf */}
+        <div style={{ marginBottom: 18 }}>
+          <E2EP05Lab />
         </div>
 
         <div className="grid-2" style={{ alignItems: 'start', marginBottom: 18 }}>
@@ -697,13 +886,13 @@ export const E2EStackWorkspace: React.FC = () => {
 
           <div className="card">
             <div className="card-header">
-              <h2 className="card-title">Lab B · E2E_P11Protect() Frame Builder (ALL_16_BIT)</h2>
-              <button type="button" className="btn" onClick={() => jumpToSpec('e2e-prs', 163)}>
-                <BookOpen size={14} /> Profile 11 p.163
+              <h2 className="card-title">Lab B · E2E_P11Protect() Frame Builder ({p11DataIdMode})</h2>
+              <button type="button" className="btn" onClick={() => jumpToSpec('e2e-prs', 170)}>
+                <BookOpen size={14} /> Profile 11 p.170
               </button>
             </div>
 
-            <div className="grid-3" style={{ gap: 10, marginBottom: 12 }}>
+            <div className="grid-4" style={{ gap: 10, marginBottom: 12 }}>
               <label style={{ fontSize: '0.8rem' }}>
                 <strong style={{ display: 'block', marginBottom: 4 }}>DataID (16-bit Hex)</strong>
                 <input
@@ -712,6 +901,17 @@ export const E2EStackWorkspace: React.FC = () => {
                   value={p11DataId}
                   onChange={(e) => setP11DataId(e.target.value)}
                 />
+              </label>
+              <label style={{ fontSize: '0.8rem' }}>
+                <strong style={{ display: 'block', marginBottom: 4 }}>DataIDMode</strong>
+                <select
+                  className="input mono"
+                  value={p11DataIdMode}
+                  onChange={(e) => setP11DataIdMode(e.target.value as 'BOTH' | 'NIBBLE')}
+                >
+                  <option value="BOTH">ALL_16_BIT (BOTH)</option>
+                  <option value="NIBBLE">LOWER_12_BIT (NIBBLE)</option>
+                </select>
               </label>
               <label style={{ fontSize: '0.8rem' }}>
                 <strong style={{ display: 'block', marginBottom: 4 }}>Counter (0..14)</strong>
@@ -756,10 +956,22 @@ export const E2EStackWorkspace: React.FC = () => {
             </div>
 
             <div className="callout teal" style={{ margin: 0 }}>
-              <strong>Thứ tự tính CRC-8 SAE J1850 của Profile 11 (ALL_16_BIT):</strong>
+              <strong>Thứ tự tính CRC-8 SAE J1850 của Profile 11 ({p11DataIdMode} · [PRS_E2E_00513]):</strong>
               <div style={{ fontSize: '0.83rem' }}>
-                Tính <code>Crc_CalculateCRC8</code> qua <code>DataID_Low (0x{p11Result.didLow.toString(16).toUpperCase().padStart(2, '0')})</code> →{' '}
-                <code>DataID_High (0x{p11Result.didHigh.toString(16).toUpperCase().padStart(2, '0')})</code> → Byte 1 (Counter = {p11Counter & 0x0f}) → Byte 2..7 → Kết quả{' '}
+                {p11DataIdMode === 'BOTH' ? (
+                  <>
+                    Chaining <code>Crc_CalculateCRC8(..., start=0xFF, isFirstCall=FALSE)</code> qua{' '}
+                    <code>DataID_Low (0x{p11Result.didLow.toString(16).toUpperCase().padStart(2, '0')})</code> →{' '}
+                    <code>DataID_High (0x{p11Result.didHigh.toString(16).toUpperCase().padStart(2, '0')})</code> →{' '}
+                  </>
+                ) : (
+                  <>
+                    Chaining <code>Crc_CalculateCRC8(..., start=0xFF, isFirstCall=FALSE)</code> qua{' '}
+                    <code>DataID_Low (0x{p11Result.didLow.toString(16).toUpperCase().padStart(2, '0')})</code> →{' '}
+                    <code>0x00</code> (Byte1[7:4] mang DataID Nibble = 0x{p11Result.didHighNibble.toString(16).toUpperCase()}) →{' '}
+                  </>
+                )}
+                Byte 1 (<code>0x{p11Result.byte1.toString(16).toUpperCase().padStart(2, '0')}</code>, Counter = {p11Counter & 0x0f}) → Byte 2..7 → Kết quả final <code>XOR 0xFF</code> ={' '}
                 <code>{p11Result.frameHex[0]}</code> ghi vào Byte 0!
               </div>
             </div>

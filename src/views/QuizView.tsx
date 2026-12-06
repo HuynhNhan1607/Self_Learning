@@ -10,6 +10,7 @@ interface QuizViewProps {
 export const QuizView: React.FC<QuizViewProps> = ({ stackFilter }) => {
   const { state, markQuizSolved, jumpToSpec } = useWorkbench();
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [revealedHiddenCfg, setRevealedHiddenCfg] = useState<Record<string, boolean>>({});
 
   const questions = stackFilter
     ? COMSTACK_QUIZ.filter((q) =>
@@ -87,6 +88,29 @@ export const QuizView: React.FC<QuizViewProps> = ({ stackFilter }) => {
               <p className="prose" style={{ fontWeight: 600, marginTop: 0 }}>
                 {q.question}
               </p>
+
+              {q.hiddenConfig ? (
+                <div style={{ marginBottom: 10 }}>
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ fontSize: '0.78rem', padding: '4px 10px' }}
+                    onClick={() =>
+                      setRevealedHiddenCfg((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                    }
+                  >
+                    {revealedHiddenCfg[q.id]
+                      ? 'Ẩn Cấu hình ECU (Hidden Config)'
+                      : 'Yêu cầu xem Cấu hình ECU ẩn (Follow-up)'}
+                  </button>
+                  {revealedHiddenCfg[q.id] ? (
+                    <div className="callout amber" style={{ marginTop: 8, marginBottom: 0, fontSize: '0.82rem' }}>
+                      <strong>{q.hiddenConfig}</strong>
+                      {q.followUpQuestion ? <div style={{ marginTop: 4 }}>{q.followUpQuestion}</div> : null}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {q.options.map((opt, idx) => {

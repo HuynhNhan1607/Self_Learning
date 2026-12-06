@@ -188,11 +188,11 @@ export const LAYERED_MODULES: LayerModuleInfo[] = [
     summary:
       'Đồng bộ chuyển trạng thái Bus-Sleep ↔ Network Mode (Repeat Message, Normal Operation, Ready Sleep, Prepare Bus-Sleep) giữa các ECU trên cùng mạng CAN bằng NM-PDU định kỳ; Nm điều phối đồng bộ nhiều mạng khi làm Gateway.',
     keyResponsibilities: [
-      'Gửi và nhận NM-PDU qua CanIf để giữ cụm ECU tỉnh đồng bộ.',
+      'Gửi và nhận NM-PDU qua LSduR (R24-11/R25-11: LSduR_CanNmTransmit() → CanIf; bản cũ nối trực tiếp CanIf) để giữ cụm ECU tỉnh đồng bộ.',
       'Hỗ trợ Partial Networking (PN) / Coordinated Shutdown (khi qua Generic Nm Coordinator - Doc ID 53 p.51).',
     ],
     upperModules: ['Nm (Generic NM Interface)', 'ComM'],
-    lowerModules: ['CanIf'],
+    lowerModules: ['LSduR → CanIf (R24-11+)'],
     pduDomain: 'NM-PDU (User Data + CBV + Source Node ID)',
     singletonOrPerChannel: 'CanNm theo từng mạng CAN; Nm 1 instance / ECU',
   },
@@ -226,13 +226,13 @@ export const LAYERED_MODULES: LayerModuleInfo[] = [
     summary:
       'Lớp trừu tượng phần cứng CAN. Che giấu sự khác biệt giữa các CAN Controller (nội/ngoại), quản lý ánh xạ Tx/Rx L-PDU ↔ HOH (HTH/HRH), Tx Buffering, lọc phần mềm BasicCAN, DLC check, Dynamic Tx ID, Controller/PDU Modes và điều khiển CanTrcv.',
     keyResponsibilities: [
-      'Ánh xạ PduIdType từ Upper Layer (PduR, CanTp, CanNm, J1939Tp, Xcp, CDD) sang Can_HwHandleType (Hth) & Can_IdType.',
+      'Ánh xạ PduIdType từ Upper Layer (PduR, CanTp, LSduR/CanNm, J1939Tp, Xcp, CDD) sang Can_HwHandleType (Hth) & Can_IdType.',
       'Chứa CanIfTxBuffer: khi Can_Write() trả CAN_BUSY, CanIf xếp hàng L-PDU theo thứ tự ưu tiên CAN ID và gửi lại trong CanIf_TxConfirmation().',
       'Thực hiện Software Receive Filtering cho các HRH cấu hình dạng BasicCAN và kiểm tra Data Length Check.',
       'Quản lý CanIf_PduModeType (OFFLINE, TX_OFFLINE, TX_OFFLINE_ACTIVE, ONLINE) và chuyển tiếp mode/BusOff lên CanSM.',
       'Hỗ trợ đồng thời nhiều CAN Driver (Multiple CanDrv), CAN FD, CAN XL, Partial Networking và Hardware Timestamping.',
     ],
-    upperModules: ['PduR', 'CanTp', 'CanNm', 'J1939Tp', 'Xcp', 'CanSM', 'Upper CDD'],
+    upperModules: ['PduR', 'CanTp', 'LSduR (CanNm)', 'J1939Tp', 'Xcp', 'CanSM', 'Upper CDD'],
     lowerModules: ['Can Driver (MCAL)', 'CanTrcv Driver'],
     pduDomain: 'L-PDU (Can_PduType / Can_HwType / CanXL_PduType)',
     singletonOrPerChannel: '1 instance / ECU hỗ trợ nhiều Controller & nhiều CanDrv',

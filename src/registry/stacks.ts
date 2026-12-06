@@ -71,7 +71,7 @@ export const STACK_REGISTRY: StackDefinition[] = [
       { id: 'dtc', label: 'DEM · Map DTC & Attrs', sub: '0x19 · [Dem441]', group: 'DEM Event · DTC · App' },
       { id: 'appbase', label: 'App · SW-C & CDD Base', sub: '5 Bases · Code C', group: 'DEM Event · DTC · App' },
       { id: 'errors', label: 'Ma trận Lỗi & Bẫy', sub: 'Doc ID 53', group: 'Thực chiến & Quiz' },
-      { id: 'quiz', label: 'DiagStack Quiz', sub: '10 bài', group: 'Thực chiến & Quiz' },
+      { id: 'quiz', label: 'DiagStack Quiz', sub: '12 bài', group: 'Thực chiến & Quiz' },
     ],
   },
   {

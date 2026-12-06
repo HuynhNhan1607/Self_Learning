@@ -55,16 +55,47 @@ export interface DemAppIntegrationRow {
 }
 
 export interface DemCodeTemplate {
-  id: 'swc-rte' | 'cdd-direct' | 'callbacks';
+  id: 'swc-rte' | 'monitor-internal' | 'cdd-direct' | 'callbacks';
   label: string;
   subtitle: string;
   code: string;
 }
 
+export interface DemSwsRuleSpec {
+  id: string;
+  topic: string;
+  apiOrParam: string;
+  requirement: string;
+}
+
+export interface DemUds19Mapping {
+  subfunc: string;
+  name: string;
+  reqBytes: string;
+  respBytes: string;
+  demSource: string;
+  notes: string;
+}
+
+export interface DemRtePortSpec {
+  portInterface: string;
+  kind: 'Client-Server (P/R-Port)' | 'Callback (P-Port on SW-C)' | 'Client-Server / S-R';
+  operations: string;
+  caller: string;
+  purpose: string;
+}
+
+export interface DemVerificationCase {
+  testId: string;
+  area: string;
+  procedure: string;
+  expectedResult: string;
+}
+
 export interface DemCombinedBitRule {
   bit: number;
   name: string;
-  op: 'OR' | 'AND';
+  op: 'OR' | 'OR+NOT(bit5)' | 'OR+NOT(bit1)';
   rationale: string;
 }
 
@@ -129,8 +160,9 @@ export const DEM_COMBINED_BIT_RULES: DemCombinedBitRule[] = [
   {
     bit: 4,
     name: 'testNotCompletedSinceLastClear',
-    op: 'AND',
-    rationale: 'Chỉ bằng 1 nếu TẤT CẢ sub-event đều CHƯA test xong (1 & 1 = 1). Hễ có ít nhất 1 sub-event đã test xong (bit4=0) → 0 & 1 = 0.',
+    op: 'OR+NOT(bit5)',
+    rationale:
+      '[SWS_Dem_00441] Table 7.3: (OR của bit 4 các sub-event) AND NOT(combined bit 5). Hễ chưa sub-event nào fail (bit5=0) và còn ít nhất 1 sub-event chưa test xong (bit4=1) → combined bit4 = 1 (vd: 0x00 ⊕ 0x50 = 0x50). Nếu có bất kỳ event nào fail (combined bit5=1) → bị ép về 0 (vd: 0x2F ⊕ 0x50 = 0x2F).',
   },
   {
     bit: 5,
@@ -141,8 +173,9 @@ export const DEM_COMBINED_BIT_RULES: DemCombinedBitRule[] = [
   {
     bit: 6,
     name: 'testNotCompletedThisOperationCycle',
-    op: 'AND',
-    rationale: 'Chỉ bằng 1 nếu TẤT CẢ sub-event đều CHƯA hoàn thành test trong chu kỳ hiện tại (1 & 1 = 1); chỉ cần 1 sub-event xong → 0.',
+    op: 'OR+NOT(bit1)',
+    rationale:
+      '[SWS_Dem_00441] Table 7.3: (OR của bit 6 các sub-event) AND NOT(combined bit 1). Chỉ về 0 khi mọi sub-event đã test xong HOẶC đã có 1 sub-event fail trong cycle hiện tại (combined bit1=1).',
   },
   {
     bit: 7,
@@ -192,7 +225,8 @@ export const DEM_ATTRIBUTES_CATALOG: DemAttributeSpec[] = [
     container: 'DemEventParameter',
     multiplicityOrType: 'Reference [0..1] → DemEnableConditionGroup',
     summary: 'Điều kiện tiên quyết để Dem CHẤP NHẬN xử lý báo cáo status của Event (ví dụ: Vbat 9–16V, không cranking).',
-    practicalNote: 'Khi EnableCondition = FALSE: mọi lời gọi Dem_SetEventStatus() cho Event này bị bỏ qua (không cập nhật bit, không debounce).',
+    practicalNote:
+      'Khi EnableCondition = FALSE: Dem_SetEventStatus() bị bỏ qua (không cập nhật UDS bit). Bộ đếm/timer debounce sẽ TẠM DỪNG (FREEZE) hoặc ĐẶT LẠI 0 (RESET) tùy thuộc tham số DemDebounceBehavior [SWS_Dem_00654].',
   },
   {
     name: 'DemStorageConditionGroupRef',
@@ -244,6 +278,15 @@ export const DEM_ATTRIBUTES_CATALOG: DemAttributeSpec[] = [
   },
 
   // Debounce
+  {
+    name: 'DemDebounceBehavior',
+    category: 'Debounce',
+    container: 'DemDebounceCounterBasedClass / DemDebounceTimeBaseClass',
+    multiplicityOrType: 'DEM_DEBOUNCE_FREEZE | DEM_DEBOUNCE_RESET',
+    summary: 'Quy định hành vi của bộ đếm/timer debounce khi EnableCondition chuyển sang FALSE (hoặc bị disable) [SWS_Dem_00654].',
+    practicalNote:
+      'FREEZE giữ nguyên giá trị counter/timer đang tích lũy cho tới khi điều kiện thỏa lại; RESET xóa counter/timer về 0 ngay khi EnableCondition = FALSE.',
+  },
   {
     name: 'DemDebounceAlgorithmClass',
     category: 'Debounce',
@@ -566,7 +609,7 @@ export const DEM_PRACTICAL_TRAPS: DemTrapItem[] = [
     severity: 'trap',
     scope: 'DemEventParameter',
     detail:
-      'EnableCondition = FALSE sẽ đóng băng hoàn toàn việc xử lý Event (debounce không chạy, bit0 không đổi, FiM không biết lỗi). Ngược lại, StorageCondition = FALSE vẫn cho debounce chạy và bit0 testFailed đổi bình thường (FiM vẫn kịp khóa chức năng an toàn), chỉ chặn việc ghi vào Event Memory / NvM.',
+      'EnableCondition = FALSE làm Dem bỏ qua Dem_SetEventStatus() (UDS bit0 không đổi, FiM không biết lỗi), đồng thời bộ đếm debounce sẽ FREEZE (giữ nguyên) hoặc RESET (về 0) tùy cấu hình DemDebounceBehavior ([SWS_Dem_00654]). Ngược lại, StorageCondition = FALSE vẫn cho debounce chạy và bit0 testFailed đổi bình thường (FiM vẫn kịp khóa chức năng an toàn), chỉ chặn ghi vào Event Memory / NvM.',
   },
   {
     title: 'Quên DemEventRecoverableInSameOperationCycle = FALSE khiến PASSED bị bỏ qua',
@@ -583,11 +626,11 @@ export const DEM_PRACTICAL_TRAPS: DemTrapItem[] = [
       'Khi dùng DEM_EVCOMB_ONSTORAGE, cả 3 Event (ví dụ Short-to-Gnd, Short-to-Bat, Open-Load) dùng chung 1 slot nhớ nên không phân biệt được FreezeFrame của nhánh nào gây ra trước nếu không xem ExtendedData/MonitorData. Nếu cần phân biệt rõ, dùng DEM_EVCOMB_ONRETRIEVAL hoặc tách FTB khác nhau.',
   },
   {
-    title: 'Nhầm phép AND của Bit 4 & Bit 6 khi gộp nhiều Event chung 1 DTC',
+    title: 'Nhầm quy tắc OR + NOT của Bit 4 & Bit 6 khi gộp nhiều Event chung 1 DTC',
     severity: 'trap',
-    scope: 'Combined DTC [Dem441]',
+    scope: 'Combined DTC [SWS_Dem_00441] Table 7.3',
     detail:
-      'Các bit báo lỗi (0,1,2,3,5,7) dùng phép OR, còn bit4 (testNotCompletedSinceLastClear) và bit6 (testNotCompletedThisOperationCycle) dùng phép AND! Vì là AND nên chỉ cần 1 Event chạy xong (bit=0), bit tổng hợp đã về 0 (0 & 1 = 0) — nó chỉ giữ = 1 khi TẤT CẢ sub-event đều chưa chạy xong.',
+      'Bits {0,1,2,3,5,7} gộp bằng OR. Riêng Bit 4 (TNCSLC) = (OR bit 4) AND NOT(combined bit 5), và Bit 6 (TNCTOC) = (OR bit 6) AND NOT(combined bit 1) — KHÔNG phải phép AND đơn thuần! Ví dụ EvA=0x00 và EvB=0x50 cho Combined=0x50 (do bit5=0, bit1=0 nên bit4 và bit6 giữ = 1); còn EvA=0x2F và EvB=0x50 cho Combined=0x2F (do combined bit5=1 và bit1=1 xóa sạch bit4, bit6 về 0).',
   },
   {
     title: 'Thứ tự Shutdown sai: NvM_WriteAll chạy trước Dem_Shutdown → Mất DTC',
@@ -749,8 +792,8 @@ export const DEM_APP_INTEGRATION_MATRIX: DemAppIntegrationRow[] = [
 export const DEM_APP_CODE_TEMPLATES: DemCodeTemplate[] = [
   {
     id: 'swc-rte',
-    label: 'Template 1 · SW-C chuẩn qua RTE (Khuyên dùng)',
-    subtitle: 'Tách Signal Read → Precondition → SetEventStatus(PREFAILED/PREPASSED) → FiM Limp-Home',
+    label: 'Template 1 · SW-C chuẩn qua RTE (Counter/Time Debounce)',
+    subtitle: 'Port DiagnosticMonitor + FunctionInhibition: Startup guard → Vbat precondition → PREFAILED/PREPASSED → FiM Limp-Home',
     code: `#include "Rte_AppTempMon.h"
 
 #define APP_TEMP_PWR_DELAY_TICKS   (10U)    /* 10 * 10ms = 100ms startup guard */
@@ -775,11 +818,11 @@ FUNC(void, AppTempMon_CODE) AppTempMon_Main10ms(void)
     return;
   }
 
-  /* 2. Read inputs via RTE Ports */
+  /* 2. Read inputs via RTE Sender-Receiver Ports */
   (void)Rte_Read_rpTempRaw_VoltageMv(&sensorMv);
   (void)Rte_Read_rpVbat_VoltageMv(&vbatMv);
 
-  /* 3. App-level Precondition (hoặc cấu hình DemEnableCondition) */
+  /* 3. App-level Precondition (song song hoặc thay thế DemEnableCondition) */
   if ((vbatMv >= 9000U) && (vbatMv <= 16000U))
   {
     if ((sensorMv > APP_TEMP_RAW_MAX_MV) || (sensorMv < APP_TEMP_RAW_MIN_MV))
@@ -792,11 +835,11 @@ FUNC(void, AppTempMon_CODE) AppTempMon_Main10ms(void)
       sensorValid = TRUE;
     }
 
-    /* 4. Report to Dem through RTE Port (Dem tự Debounce & map ra DTC) */
+    /* 4. Report via RTE DiagnosticMonitor Port (Dem tự Debounce & map ra DTC) */
     (void)Rte_Call_Event_TempSensorRange_SetEventStatus(evStatus);
   }
 
-  /* 5. Control logic hỏi FiM trước khi điều khiển (Limp-Home / Degradation) */
+  /* 5. Hỏi FiM FunctionInhibition Port trước khi điều khiển */
   (void)Rte_Call_FiM_TempControl_GetFunctionPermission(&diagPerm);
   if ((diagPerm == TRUE) && (sensorValid == TRUE))
   {
@@ -809,23 +852,78 @@ FUNC(void, AppTempMon_CODE) AppTempMon_Main10ms(void)
 }`,
   },
   {
+    id: 'monitor-internal',
+    label: 'Template 2 · MonitorInternal + Prestore FreezeFrame + FDC',
+    subtitle: 'SW-C tự debounce bằng bộ lọc riêng, Prestore Snapshot sớm, cung cấp FDC (-128..+127) cho Dem',
+    code: `#include "Rte_AppPlausMon.h"
+
+#define FDC_PRESTORE_TRIGGER  (64)   /* Ngưỡng nghi ngờ: chụp sẵn Snapshot */
+#define FDC_FAIL_THRESHOLD    (127)
+#define FDC_PASS_THRESHOLD    (-128)
+
+static sint8 AppPlaus_InternalFdc = 0;
+
+FUNC(void, AppPlausMon_CODE) AppPlausMon_10ms(void)
+{
+  boolean plausErr = FALSE;
+  (void)Rte_Read_rpPlausibility_IsFault(&plausErr);
+
+  if (plausErr == TRUE)
+  {
+    AppPlaus_InternalFdc = (AppPlaus_InternalFdc <= (FDC_FAIL_THRESHOLD - 16))
+      ? (sint8)(AppPlaus_InternalFdc + 16) : FDC_FAIL_THRESHOLD;
+  }
+  else
+  {
+    AppPlaus_InternalFdc = (AppPlaus_InternalFdc >= (FDC_PASS_THRESHOLD + 8))
+      ? (sint8)(AppPlaus_InternalFdc - 8) : FDC_PASS_THRESHOLD;
+  }
+
+  /* Chụp sẵn FreezeFrame nếu FDC vừa vượt ngưỡng cảnh báo sớm */
+  if (AppPlaus_InternalFdc >= FDC_PRESTORE_TRIGGER)
+  {
+    (void)Rte_Call_Event_Plausibility_PrestoreFreezeFrame();
+    (void)Rte_Call_Event_Plausibility_SetEventStatus(DEM_EVENT_STATUS_FDC_THRESHOLD_REACHED);
+  }
+
+  if (AppPlaus_InternalFdc >= FDC_FAIL_THRESHOLD)
+  {
+    (void)Rte_Call_Event_Plausibility_SetEventStatus(DEM_EVENT_STATUS_FAILED);
+  }
+  else if (AppPlaus_InternalFdc <= FDC_PASS_THRESHOLD)
+  {
+    (void)Rte_Call_Event_Plausibility_ClearPrestoredFreezeFrame();
+    (void)Rte_Call_Event_Plausibility_SetEventStatus(DEM_EVENT_STATUS_PASSED);
+  }
+}
+
+/* Callback Dem gọi khi cần đọc FDC (-128..+127) của MonitorInternal */
+FUNC(Std_ReturnType, AppPlausMon_CODE) AppPlausMon_GetFdc(
+  P2VAR(sint8, AUTOMATIC, RTE_APPL_DATA) FaultDetectionCounter
+)
+{
+  if (FaultDetectionCounter == NULL_PTR) { return E_NOT_OK; }
+  *FaultDetectionCounter = AppPlaus_InternalFdc;
+  return E_OK;
+}`,
+  },
+  {
     id: 'cdd-direct',
-    label: 'Template 2 · CDD / Legacy App gọi trực tiếp Dem',
-    subtitle: 'Dùng khi code App nằm ngoài RTE (chỉ có Dem_Cfg.h & FiM_Cfg.h, dùng DemConf_* ID)',
+    label: 'Template 3 · CDD / Legacy App gọi trực tiếp Dem + SchM',
+    subtitle: 'Dùng khi code App nằm ngoài RTE (DemEventKind = BSW/CDD): gọi DemConf_* ID & bảo vệ race condition',
     code: `#include "Dem.h"
 #include "FiM.h"
 #include "SchM_CddDiag.h"
 
-/* Dùng khi Event cấu hình DemEventKind = DEM_EVENT_KIND_BSW / CDD */
+/* Dùng khi Event cấu hình DemEventKind = DEM_EVENT_KIND_BSW (hoặc CDD) */
 void CddDiag_EvalCommTimeout10ms(boolean msgTimedOut, boolean busOffActive)
 {
   boolean fidAllowed = TRUE;
   Dem_EventStatusType nextStatus = DEM_EVENT_STATUS_PREPASSED;
 
-  /* Tránh báo lỗi giả Lost-Comm khi đang Bus-Off (Consecutive Fault) */
+  /* Consecutive Fault Suppression: đang Bus-Off thì không báo lỗi giả Timeout */
   if (busOffActive == TRUE)
   {
-    /* Có thể reset debounce để không cộng dồn nhiễu trong lúc Bus-Off */
     (void)Dem_ResetEventDebounceStatus(
       DemConf_DemEventParameter_Ev_EcmMsgTimeout,
       DEM_DEBOUNCE_STATUS_RESET
@@ -838,57 +936,42 @@ void CddDiag_EvalCommTimeout10ms(boolean msgTimedOut, boolean busOffActive)
     nextStatus = DEM_EVENT_STATUS_PREFAILED;
   }
 
-  /* Nếu BSW/CDD trước Dem_Init() → dùng Dem_ReportErrorStatus() */
-  /* Sau Dem_Init() → dùng Dem_SetEventStatus() trả Std_ReturnType */
-  (void)Dem_SetEventStatus(
-    DemConf_DemEventParameter_Ev_EcmMsgTimeout,
-    nextStatus
-  );
+  /* Critical section nếu biến chia sẻ với ISR / Task ưu tiên cao */
+  SchM_Enter_CddDiag_EXCLUSIVE_AREA_0();
+  (void)Dem_SetEventStatus(DemConf_DemEventParameter_Ev_EcmMsgTimeout, nextStatus);
+  SchM_Exit_CddDiag_EXCLUSIVE_AREA_0();
 
-  /* Hỏi FiM trực tiếp theo FID macro đã sinh */
+  /* Lưu ý: nếu gọi từ BSW trước Dem_Init() → dùng Dem_ReportErrorStatus() */
   if (FiM_GetFunctionPermission(FimConf_FimFID_FID_CruiseControl, &fidAllowed) == E_OK)
   {
     if (fidAllowed == FALSE)
     {
-      /* Khóa chức năng Cruise Control ở chế độ an toàn */
+      /* Chuyển Cruise Control sang trạng thái an toàn */
     }
   }
 }`,
   },
   {
     id: 'callbacks',
-    label: 'Template 3 · App Callback cho Dem (ClearAllowed / InitMForE)',
-    subtitle: 'Các hook để App phối hợp chặt với Dem khi Tester gửi 0x14 ClearDTC hoặc khởi tạo monitor',
+    label: 'Template 4 · App Callbacks cho Dem & Dcm (ClearAllowed / InitM / DID)',
+    subtitle: 'Các hook để App phối hợp khi Tester gửi 0x14 ClearDTC, reset OperationCycle hoặc đọc Snapshot DID (0x22)',
     code: `#include "Rte_AppTempMon.h"
 
-/* DemCallbackClearEventAllowed: Dem hỏi App có cho phép UDS 0x14 xóa DTC không */
+/* 1. DemCallbackClearEventAllowed: Dem hỏi App có cho phép UDS 0x14 xóa DTC không */
 FUNC(Std_ReturnType, AppTempMon_CODE) AppTempMon_ClearEventAllowed(
   P2VAR(boolean, AUTOMATIC, RTE_APPL_DATA) Allowed
 )
 {
   uint16 vehicleSpeedKph = 0U;
-
-  if (Allowed == NULL_PTR)
-  {
-    return E_NOT_OK;
-  }
+  if (Allowed == NULL_PTR) { return E_NOT_OK; }
 
   (void)Rte_Read_rpVehSpeed_Kph(&vehicleSpeedKph);
-
-  /* Ví dụ quy tắc an toàn OEM: xe đang chạy > 5 km/h thì không cho xóa lỗi */
-  if (vehicleSpeedKph > 5U)
-  {
-    *Allowed = FALSE;
-  }
-  else
-  {
-    *Allowed = TRUE;
-  }
-
+  /* Quy tắc an toàn OEM: xe đang chạy > 5 km/h thì chặn ClearDTC */
+  *Allowed = (vehicleSpeedKph <= 5U) ? TRUE : FALSE;
   return E_OK;
 }
 
-/* DemCallbackInitMForE: Dem gọi khi Event được Clear (0x14) hoặc Operation Cycle mới */
+/* 2. DemCallbackInitMForE: Dem gọi khi 0x14 ClearDTC hoặc Operation Cycle mới */
 FUNC(Std_ReturnType, AppTempMon_CODE) AppTempMon_InitMonitor(
   Dem_InitMonitorReasonType InitMonitorReason
 )
@@ -896,10 +979,218 @@ FUNC(Std_ReturnType, AppTempMon_CODE) AppTempMon_InitMonitor(
   if ((InitMonitorReason == DEM_INIT_MONITOR_CLEAR) ||
       (InitMonitorReason == DEM_INIT_MONITOR_RESTART))
   {
-    /* Reset biến đếm nội bộ của App cho đồng bộ với Dem */
     AppTempMon_StartupCnt = 0U;
   }
   return E_OK;
+}
+
+/* 3. DemCallbackEventUdsStatusChanged: phản ứng tức thì khi bit status thay đổi */
+FUNC(Std_ReturnType, AppTempMon_CODE) AppTempMon_UdsStatusChanged(
+  Dem_UdsStatusByteType EventStatusByteOld,
+  Dem_UdsStatusByteType EventStatusByteNew
+)
+{
+  if (((EventStatusByteOld & 0x08U) == 0U) && ((EventStatusByteNew & 0x08U) != 0U))
+  {
+    /* DTC vừa chuyển lên Confirmed → có thể báo HMI / logger nội bộ */
+  }
+  return E_OK;
 }`,
+  },
+];
+
+export const DEM_SWS_RULES: DemSwsRuleSpec[] = [
+  {
+    id: 'SWS_Dem_00183',
+    topic: 'Set Event (SW-C)',
+    apiOrParam: 'Dem_SetEventStatus(EventId, EventStatus)',
+    requirement: 'SW-C / CDD báo trạng thái monitor (PASSED, FAILED, PREPASSED, PREFAILED, FDC_THRESHOLD_REACHED) sau khi Dem_Init() hoàn tất.',
+  },
+  {
+    id: 'SWS_Dem_00206',
+    topic: 'Set Event (BSW)',
+    apiOrParam: 'Dem_ReportErrorStatus(EventId, EventStatus)',
+    requirement: 'Dành cho BSW báo Production Error; lưu vào PreInit queue nếu gọi trước Dem_Init() và xử lý trong Dem_MainFunction().',
+  },
+  {
+    id: 'SWS_Dem_00417..00425',
+    topic: 'Counter Debounce',
+    apiOrParam: 'Failed/PassedThreshold · Inc/DecStep · JumpUp/JumpDown',
+    requirement: 'PREFAILED tăng counter theo IncStep (nhảy tới JumpUpValue nếu counter < JumpUpValue); PREPASSED giảm theo DecStep (nhảy về JumpDownValue nếu > JumpDownValue).',
+  },
+  {
+    id: 'SWS_Dem_00428',
+    topic: 'FDC Linear Scaling',
+    apiOrParam: 'Fault Detection Counter (-128 .. +127)',
+    requirement: 'Dem ánh xạ tuyến tính debounce counter/timer nội bộ sang dải chuẩn ISO 14229 [-128..+127]: FDC = floor((C - Cmin)/(Cmax - Cmin) * 255) - 128.',
+  },
+  {
+    id: 'SWS_Dem_00481 / 00482',
+    topic: 'Operation Cycle Gate',
+    apiOrParam: 'Dem_SetOperationCycleState(CycleId, START / END)',
+    requirement: 'Khi Cycle START: Dem chấp nhận báo cáo status. Khi non-OBD Cycle END: Dem bỏ qua mọi SetEventStatus mới và giữ nguyên UDS status cho tới cycle kế tiếp.',
+  },
+  {
+    id: 'SWS_Dem_00389 / 00390',
+    topic: 'Cycle Bit Transitions',
+    apiOrParam: 'Bit 1 (TFTOC) · Bit 2 (PendingDTC) · Bit 6 (TNCTOC)',
+    requirement: 'Khi bắt đầu cycle mới: bit1 reset = 0, bit6 set = 1. Khi kết thúc cycle mà đã test xong (bit6=0) và không fail (bit1=0) → PendingDTC (bit2) tự xóa về 0.',
+  },
+  {
+    id: 'SWS_Dem_00441',
+    topic: 'Combined DTC Bits',
+    apiOrParam: 'DemEventCombinationSupport (Table 7.3)',
+    requirement:
+      'Khi N Event map chung 1 DTC: bits {0,1,2,3,5,7} gộp bằng phép OR; bit4 = (OR bit4) AND NOT(combined bit5); bit6 = (OR bit6) AND NOT(combined bit1).',
+  },
+  {
+    id: 'SWS_Dem_00462',
+    topic: 'Snapshot & ExtData',
+    apiOrParam: 'DemFreezeFrameClass · DemExtendedDataClass',
+    requirement: 'Quy định trigger (TestFailed / Confirmed / FDC threshold) và chính sách lưu (First / Most Recent) khi ghi DID Snapshot (0x19 04) và bộ đếm ExtData (0x19 06).',
+  },
+  {
+    id: 'SWS_Dem_01080',
+    topic: 'Variant Handling',
+    apiOrParam: 'Dem_SetEventAvailable(EventId, AvailableStatus)',
+    requirement: 'Bật/tắt động một Event ở runtime theo biến thể xe. Khi Available = FALSE: mọi SetEventStatus bị từ chối và DTC tương ứng bị ẩn khỏi Dcm 0x19.',
+  },
+];
+
+export const DEM_UDS19_SUBFUNCTIONS: DemUds19Mapping[] = [
+  {
+    subfunc: '0x01',
+    name: 'reportNumberOfDTCByStatusMask',
+    reqBytes: '19 01 <StatusMask>',
+    respBytes: '59 01 <AvailMask> <FormatId> <DTCCountHi> <DTCCountLo>',
+    demSource: 'Dem_SetDTCFilter() + Dem_GetNumberOfFilteredDTC()',
+    notes: 'Đếm nhanh số lượng DTC khớp mask (vd 0x09 = Active hoặc Confirmed). FormatId 0x01 = ISO 14229-1.',
+  },
+  {
+    subfunc: '0x02',
+    name: 'reportDTCByStatusMask',
+    reqBytes: '19 02 <StatusMask>',
+    respBytes: '59 02 <AvailMask> [<DTC_Hi> <DTC_Mid> <FTB> <Status>]...',
+    demSource: 'DemDtcValue (3B) + (DTCStatus & AvailMask)',
+    notes: 'Subfunction phổ biến nhất khi đọc lỗi trên xe. Mỗi DTC tốn 4 byte (3B mã + 1B status).',
+  },
+  {
+    subfunc: '0x04',
+    name: 'reportDTCSnapshotRecordByDTCNumber',
+    reqBytes: '19 04 <DTC 3B> <RecordNum>',
+    respBytes: '59 04 <DTC 3B> <Status> <RecNum> <DidCount> [<DID 2B> <Data...>]',
+    demSource: 'DemFreezeFrameClassRef + DemMemoryDestinationRef',
+    notes: 'RecordNum = 0xFF để đọc tất cả FreezeFrame records đã lưu cho DTC đó.',
+  },
+  {
+    subfunc: '0x06',
+    name: 'reportDTCExtDataRecordByDTCNumber',
+    reqBytes: '19 06 <DTC 3B> <ExtDataRecNum>',
+    respBytes: '59 06 <DTC 3B> <Status> [<RecNum> <Data...>]',
+    demSource: 'DemExtendedDataClassRef (OccCounter, AgingCounter, FDC)',
+    notes: 'ExtDataRecNum = 0xFF đọc toàn bộ record thống kê (số lần tái phát, chu kỳ aging còn lại...).',
+  },
+  {
+    subfunc: '0x07 / 0x08 / 0x09',
+    name: 'reportDTCBySeverityMask / SeverityInfo',
+    reqBytes: '19 07 <SevMask> <StatusMask>',
+    respBytes: '59 07 <AvailMask> [<Sev> <FuncUnit> <DTC 3B> <Status>]...',
+    demSource: 'DemDTCSeverity + DemDTCFunctionalUnit',
+    notes: 'Trả kèm mức độ nghiêm trọng (Maintenance / CheckAtNextHalt / Immediately) và FunctionalUnit.',
+  },
+  {
+    subfunc: '0x0A',
+    name: 'reportSupportedDTC',
+    reqBytes: '19 0A',
+    respBytes: '59 0A <AvailMask> [<DTC 3B> <Status>]...',
+    demSource: 'Tất cả DemDTC có ít nhất 1 Event Available = TRUE',
+    notes: 'Liệt kê toàn bộ bảng DTC được ECU hỗ trợ (dùng để kiểm tra cấu hình DemDTCRef & variant).',
+  },
+  {
+    subfunc: '0x14 / 0x15',
+    name: 'reportDTCFaultDetectionCounter / Permanent',
+    reqBytes: '19 14 (FDC) hoặc 19 15 (Permanent)',
+    respBytes: '59 14 [<DTC 3B> <FDC sint8>]...',
+    demSource: 'Dem_GetFaultDetectionCounter() / OBD Permanent Memory',
+    notes: '0x14 đọc giá trị FDC hiện thời (-128..+127) kể cả khi lỗi chưa chạm ngưỡng Failed!',
+  },
+];
+
+export const DEM_RTE_PORTS: DemRtePortSpec[] = [
+  {
+    portInterface: 'DiagnosticMonitor',
+    kind: 'Client-Server (P/R-Port)',
+    operations: 'SetEventStatus, ResetEventStatus, PrestoreFreezeFrame, ClearPrestoredFreezeFrame, SetEventDisabled',
+    caller: 'SW-C (R-Port) → Dem (P-Port)',
+    purpose: 'Cổng chính để SW-C báo kết quả monitor vào Dem và chụp sẵn FreezeFrame.',
+  },
+  {
+    portInterface: 'DiagnosticInfo / GeneralDiagnosticInfo',
+    kind: 'Client-Server (P/R-Port)',
+    operations: 'GetEventUdsStatus, GetEventFailed, GetDTCOfEvent, GetFaultDetectionCounter',
+    caller: 'SW-C (R-Port) → Dem (P-Port)',
+    purpose: 'Cho phép App tự đọc lại status byte hoặc mã DTC của chính Event mình.',
+  },
+  {
+    portInterface: 'CallbackInitMonitorForEvent',
+    kind: 'Callback (P-Port on SW-C)',
+    operations: 'InitMonitorForEvent(InitMonitorReason)',
+    caller: 'Dem → SW-C Runnable',
+    purpose: 'Dem báo App reset bộ đếm nội bộ khi 0x14 ClearDTC hoặc Operation Cycle khởi động lại.',
+  },
+  {
+    portInterface: 'CallbackEventUdsStatusChanged',
+    kind: 'Callback (P-Port on SW-C)',
+    operations: 'EventStatusChanged(StatusOld, StatusNew)',
+    caller: 'Dem → SW-C Runnable',
+    purpose: 'Kích hoạt logic App ngay khi một bit UDS của Event đổi trạng thái.',
+  },
+  {
+    portInterface: 'CallbackClearEventAllowed',
+    kind: 'Callback (P-Port on SW-C)',
+    operations: 'ClearEventAllowed(&Allowed)',
+    caller: 'Dem → SW-C Runnable',
+    purpose: 'Cho phép App từ chối lệnh xóa 0x14 ClearDTC nếu xe chưa an toàn (vd tốc độ > 5 km/h).',
+  },
+  {
+    portInterface: 'FunctionInhibition',
+    kind: 'Client-Server (P/R-Port)',
+    operations: 'GetFunctionPermission(&Permission)',
+    caller: 'SW-C (R-Port) → FiM (P-Port)',
+    purpose: 'Hỏi quyền chạy chức năng để tự động chuyển sang Limp-Home khi Event liên kết bị lỗi.',
+  },
+  {
+    portInterface: 'DataServices_<DID> / RoutineServices_<RID>',
+    kind: 'Client-Server / S-R',
+    operations: 'ReadData, WriteData, Start, Stop, RequestResults',
+    caller: 'Dcm → SW-C (qua RTE) hoặc Dem Snapshot',
+    purpose: 'Cung cấp dữ liệu vật lý cho UDS 0x22/0x2E/0x31 và cho FreezeFrame Snapshot của Dem.',
+  },
+];
+
+export const DEM_VERIFICATION_MATRIX: DemVerificationCase[] = [
+  {
+    testId: 'TC-01',
+    area: 'Debounce & Timing',
+    procedure: 'Tiêm lỗi liên tục qua tín hiệu CAN/ADC và đo thời gian từ lúc vượt ngưỡng tới lúc bit0 (testFailed) = 1.',
+    expectedResult: 'Đúng số mẫu (Counter: ceil(Threshold/IncStep) * TaskPeriod) hoặc đúng thời gian (TimeBase: ±1 Dem_MainFunction cycle).',
+  },
+  {
+    testId: 'TC-02',
+    area: 'Conditions & Precondition',
+    procedure: 'Hạ Vbat < 9V (EnableCondition=FALSE) hoặc bật Transport Mode (StorageCondition=FALSE) rồi tiêm lỗi.',
+    expectedResult: 'EnableCond=FALSE: FDC đứng im, FiM không khóa. StorageCond=FALSE: FiM khóa FID nhưng 0x19 02 không lưu Event Memory.',
+  },
+  {
+    testId: 'TC-03',
+    area: '2-Trip Confirm & Shutdown NvM',
+    procedure: 'Tiêm lỗi Cycle 1 → Tắt khóa (EcuM Shutdown) → Bật khóa → Tiêm lỗi Cycle 2 → Đọc 0x19 02 / 0x19 04 / 0x19 06.',
+    expectedResult: 'Cycle 1 = Pending (0x04/0x05); sau Cycle 2 = Confirmed (0x08/0x09) kèm đúng FreezeFrame & OccurrenceCounter = 2 sau khi ngủ dậy.',
+  },
+  {
+    testId: 'TC-04',
+    area: 'Healing, Aging & ClearDTC (0x14)',
+    procedure: 'Cho chạy N cycle PASSED đạt Healing threshold, tiếp M cycle đạt Aging threshold; kiểm tra thêm 0x14 FF FF FF.',
+    expectedResult: 'Hết Healing: bit7 WIR = 0 (tắt đèn MIL). Hết Aging: slot nhớ tự xóa & ConfirmedDTC = 0. Lệnh 0x14 reset status về 0x50.',
   },
 ];

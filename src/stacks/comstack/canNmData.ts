@@ -60,7 +60,7 @@ export const CANNM_STATES: CanNmStateInfo[] = [
     timersActive: 'Không (MCU/Transceiver sẵn sàng Sleep)',
     entryRules: 'Khởi tạo mặc định sau CanNm_Init() hoặc hết WaitBusSleepTimer từ Prepare Bus-Sleep.',
     exitRules:
-      'Gọi CanNm_NetworkRequest() / CanNm_PassiveStartUp() hoặc nhận NM PDU đánh thức từ bus → sang Repeat Message.',
+      'Gọi CanNm_NetworkRequest() hoặc CanNm_PassiveStartUp() → sang Repeat Message. Lưu ý: nếu chỉ nhận Rx NM PDU trong BUS_SLEEP ([SWS_CanNm_00127]), CanNm chỉ phát Nm_NetworkStartIndication() cho ComM và GIỮ nguyên BUS_SLEEP cho tới khi upper layer gọi PassiveStartUp / NetworkRequest.',
   },
   {
     id: 'PREPARE_BUS_SLEEP',
@@ -319,7 +319,7 @@ export const CANNM_APIS: CanNmApiSpec[] = [
     serviceId: '0x13',
     signature: 'void CanNm_MainFunction(void)',
     behavior:
-      'Chạy định kỳ (thường 5 ms hoặc 10 ms) để đếm ngược MsgCycleTimer, RepeatMessageTimer, TimeoutTimer, WaitBusSleepTimer và kích CanIf_Transmit().',
+      'Chạy định kỳ (thường 5 ms hoặc 10 ms) để đếm ngược MsgCycleTimer, RepeatMessageTimer, TimeoutTimer, WaitBusSleepTimer và kích LSduR_CanNmTransmit() → CanIf (R24-11/R25-11) hoặc CanIf_Transmit() ở bản cũ.',
   },
 ];
 
@@ -328,7 +328,7 @@ export const CANNM_TRAPS: CanNmTrapItem[] = [
     title: 'Nhầm CanNm là một Stack riêng hoặc đặt sai tầng dưới PduR',
     severity: 'warn',
     detail:
-      'Theo Doc ID 53 p.41, Generic Nm + CanNm nằm tại Communication Services Layer (thuộc ComStack) và gọi TRỰC TIẾP xuống CanIf (ECUAL) — KHÔNG đi vòng qua PduR hay COM!',
+      'Theo Doc ID 53 R24-11/R25-11 p.41, Generic Nm + CanNm nằm tại Communication Services Layer (thuộc ComStack) và đi qua Lower Layer SDU Router LSduR (LSduR_CanNmTransmit() xuống CanIf) — KHÔNG đi vòng qua PduR hay COM (các bản trước R24-11 nối trực tiếp CanNm → CanIf).',
   },
   {
     title: 'CanNmTimeoutTime lệch nhau giữa các ECU trên cùng 1 CAN Bus',

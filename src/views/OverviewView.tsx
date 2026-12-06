@@ -9,6 +9,7 @@ import {
 import type { LayerModuleInfo } from '../data/comstack/types';
 import { COMSTACK_SCENARIOS } from '../data/comstack/scenarios';
 import { useWorkbench } from '../context/WorkbenchContext';
+import { RadarSignalTraceLab } from '../stacks/comstack/RadarSignalTraceLab';
 
 const LAYER_BANDS: {
   id: LayerModuleInfo['layer'];
@@ -58,6 +59,11 @@ export const OverviewView: React.FC = () => {
           <strong>4 Bus Modes</strong>
           <span>CAN 2.0 · FD · XL · J1939</span>
         </div>
+      </div>
+
+      {/* §5A Lab A: Source-backed Signal Trace from SW-C -> ARXML -> Handles -> CAN 0x321 */}
+      <div style={{ marginBottom: 20 }}>
+        <RadarSignalTraceLab />
       </div>
 
       <div className="grid-2" style={{ alignItems: 'start', marginBottom: 20 }}>

@@ -82,6 +82,12 @@ code,
 pre,
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 
 .prose {

@@ -67,6 +67,54 @@ export const ModuleDeepDiveView: React.FC = () => {
             <BookOpen size={15} /> Mở toàn văn {mod.docTitle}
           </button>
         </div>
+
+        {/* §2 Module Deep-Dive: 4-Column Transfer Contract & Buffer Ownership across Handle Namespaces */}
+        <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
+            <strong style={{ fontSize: '0.84rem' }}>
+              Ranh giới Gọi hàm 4 Cột &amp; Phân tách Handle Namespace (ví dụ cùng giá trị số = 3)
+            </strong>
+            <span className="badge teal">Buffer Lifetime &amp; Handle Scope</span>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Caller → Callee</th>
+                  <th>Local Handle (Namespace riêng)</th>
+                  <th>Referenced Config (ARXML)</th>
+                  <th>Buffer Owner &amp; Lifetime tại Biên</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style={{ background: mod.id === 'com' ? 'var(--blue-soft)' : undefined }}>
+                  <td><code>RTE → Com_SendSignal</code></td>
+                  <td><code>ComSignalId = 3</code> (COM signal ID)</td>
+                  <td><code>ComSignal → ComIPdu (Id=1)</code></td>
+                  <td style={{ fontSize: '0.79rem' }}>COM giữ RAM I-PDU buffer; App pointer chỉ cần sống hết hàm.</td>
+                </tr>
+                <tr style={{ background: mod.id === 'pdur' ? 'var(--blue-soft)' : undefined }}>
+                  <td><code>Com → PduR_ComTransmit</code></td>
+                  <td><code>PduR TxPduId = 3</code> (≠ ComSignalId 3!)</td>
+                  <td><code>PduRRoutingPath → Dest=CanIf(9)</code></td>
+                  <td style={{ fontSize: '0.79rem' }}>Zero-copy (IF): COM giữ PduInfoType tới khi PduR_ComTransmit() return.</td>
+                </tr>
+                <tr style={{ background: mod.id === 'canif' ? 'var(--blue-soft)' : undefined }}>
+                  <td><code>PduR → CanIf_Transmit</code></td>
+                  <td><code>CanIfTxPduId = 9</code> (HO→HTH 2)</td>
+                  <td><code>CanIfTxPduCfg → CanId 0x321</code></td>
+                  <td style={{ fontSize: '0.79rem' }}>CanIf copy vào <code>CanIfTxBuffer</code> nếu Can_Write() trả CAN_BUSY.</td>
+                </tr>
+                <tr style={{ background: mod.id === 'can' ? 'var(--blue-soft)' : undefined }}>
+                  <td><code>CanIf → Can_Write</code></td>
+                  <td><code>HTH = 2, swPduHandle = 9</code></td>
+                  <td><code>CanHardwareObject (Tx Mailbox)</code></td>
+                  <td style={{ fontSize: '0.79rem' }}>CanDrv copy xong vào Message RAM trước khi Can_Write() return (SWS_Can_00276).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <div className="tab-bar" role="tablist">

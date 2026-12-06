@@ -92,15 +92,15 @@ export const ARCH_FLOW_LENSES: ArchLensSpec[] = [
   {
     id: 'cannm',
     label: 'Luồng CAN Network Management (CanNm · Nm)',
-    badge: 'ComM ↔ Nm ↔ CanNm ↔ CanIf (Bypass PduR)',
+    badge: 'ComM ↔ Nm ↔ CanNm ↔ LSduR ↔ CanIf (Bypass PduR)',
     description:
-      'CanNm KHÔNG phải Stack riêng mà thuộc Communication Services trong ComStack (Doc ID 53 p.41, 177): Nm là 1 dispatcher/coordinator chung cho ECU, còn CanNm tạo theo từng kênh CAN và gọi TRỰC TIẾP xuống CanIf (không đi qua PduR!).',
+      'CanNm KHÔNG phải Stack riêng mà thuộc Communication Services trong ComStack (Doc ID 53 R24-11/R25-11 p.41, 177): Nm là 1 dispatcher/coordinator chung cho ECU, còn CanNm tạo theo từng kênh CAN và đi qua LSduR (LSduR_CanNmTransmit() → CanIf) mà không qua PduR (bản cũ gọi CanIf trực tiếp).',
     highlightedIds: ['swc', 'rte', 'bswm', 'comm', 'canif', 'candrv', 'ecum'],
     flowSteps: [
       'SW-C / Dcm yêu cầu truyền thông qua ComM_RequestComMode(FULL_COM).',
       'ComM gọi qua Generic Nm Interface (Nm_NetworkRequest) xuống CanNm_NetworkRequest().',
       'CanNm (Services Layer) chạy máy trạng thái 5 State (Bus-Sleep ↔ RepeatMessage ↔ NormalOp ↔ ReadySleep ↔ PrepareBusSleep).',
-      'CanNm gọi TRỰC TIẾP CanIf_Transmit() (không qua PduR!) → CanDrv (MCAL) đẩy NM PDU 8-byte (NID + CBV + PNC) ra CAN Bus.',
+      'CanNm gọi LSduR_CanNmTransmit() → CanIf_Transmit() (bypass PduR; các bản trước R24-11 gọi CanIf trực tiếp) → CanDrv (MCAL) đẩy NM PDU 8-byte (NID + CBV + PNC) ra CAN Bus.',
       'Khi toàn cụm hết Timeout + WaitBusSleepTime, CanNm báo Nm → ComM (NO_COM) → BswM/CanSM đưa CanTrcv PHY về chế độ Sleep.',
     ],
   },
@@ -380,8 +380,8 @@ export const ARCH_MODULES: ArchModuleNode[] = [
     stackOwner: 'comstack',
     stackTab: 'cannm',
     roleSummary: 'ComM quản lý yêu cầu Full/Silent/NoComm; Generic Nm phân phối xuống CanNm đồng bộ 5 trạng thái thức/ngủ toàn mạng (hỗ trợ Partial Networking PNC); CanSM xử lý Bus-Off recovery.',
-    layerRule: 'Thuộc Communication Services Layer trong ComStack (Doc ID 53 p.41 & p.177): CanNm gọi thẳng xuống CanIf mà không qua PduR.',
-    interfaces: 'ComM → Nm → CanNm_NetworkRequest/Release/PassiveStartUp() → CanIf_Transmit(); Nm_StateChangeNotification().',
+    layerRule: 'Thuộc Communication Services Layer trong ComStack (Doc ID 53 R24-11/R25-11 p.41 & p.177): CanNm đi qua LSduR (LSduR_CanNmTransmit()) xuống CanIf mà không qua PduR.',
+    interfaces: 'ComM → Nm → CanNm_NetworkRequest/Release/PassiveStartUp() → LSduR_CanNmTransmit() → CanIf; Nm_StateChangeNotification().',
     docPage: 41,
   },
   {

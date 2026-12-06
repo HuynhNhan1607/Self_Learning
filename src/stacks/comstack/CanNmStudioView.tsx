@@ -56,6 +56,7 @@ interface CanNmSim {
   immediateLeft: number;
   txCount: number;
   rxCount: number;
+  wakeupIndicated: boolean;
   logs: SimLogEntry[];
 }
 
@@ -78,6 +79,7 @@ const INITIAL_SIM: CanNmSim = {
   immediateLeft: 0,
   txCount: 0,
   rxCount: 0,
+  wakeupIndicated: false,
   logs: [
     {
       id: 1,
@@ -108,6 +110,8 @@ export const CanNmStudioView: React.FC = () => {
   const { openArch, jumpToSpec } = useWorkbench();
   const [tab, setTab] = useState<CanNmTab>('sim');
   const [sim, setSim] = useState<CanNmSim>(INITIAL_SIM);
+  const [clusterStep, setClusterStep] = useState<0 | 1 | 2 | 3>(0);
+  const [clusterAns, setClusterAns] = useState<number | null>(null);
   const [cbvTestByte, setCbvTestByte] = useState<number>(0x15);
 
   const activeStateInfo = useMemo(
@@ -145,6 +149,7 @@ export const CanNmStudioView: React.FC = () => {
 
       if (prev.state === 'BUS_SLEEP' || prev.state === 'PREPARE_BUS_SLEEP') {
         next.state = 'REPEAT_MESSAGE';
+        next.wakeupIndicated = false;
         next.activeWakeupBit = true;
         next.repeatMsgTimerMs = T_REPEAT_MSG;
         next.timeoutTimerMs = T_NM_TIMEOUT;
@@ -157,7 +162,7 @@ export const CanNmStudioView: React.FC = () => {
           logs,
           prev.simTimeMs,
           'tx',
-          `CanIf_Transmit(0x501): [${pdu.map(fmtHexByte).join(' ')}] (Immediate #1)`,
+          `LSduR_CanNmTransmit(0x501) → CanIf: [${pdu.map(fmtHexByte).join(' ')}] (Immediate #1)`,
           `ActiveWakeupBit=1, bắn ${IMMEDIATE_COUNT} gói liên tiếp mỗi ${T_IMMEDIATE_CYCLE}ms.`
         );
         logs = pushLog(
@@ -176,7 +181,7 @@ export const CanNmStudioView: React.FC = () => {
           logs,
           prev.simTimeMs,
           'tx',
-          `CanIf_Transmit(0x501): [${pdu.map(fmtHexByte).join(' ')}]`,
+          `LSduR_CanNmTransmit(0x501) → CanIf: [${pdu.map(fmtHexByte).join(' ')}]`,
           'Nối lại phát NM định kỳ khi quay về Normal Operation.'
         );
         logs = pushLog(
@@ -216,6 +221,7 @@ export const CanNmStudioView: React.FC = () => {
       const next: CanNmSim = {
         ...prev,
         state: 'REPEAT_MESSAGE',
+        wakeupIndicated: false,
         activeWakeupBit: false,
         repeatMsgTimerMs: T_REPEAT_MSG,
         timeoutTimerMs: T_NM_TIMEOUT,
@@ -325,8 +331,20 @@ export const CanNmStudioView: React.FC = () => {
         'Nhận NM PDU từ ECU khác → Nạp lại CanNmTimeoutTime = 1500 ms.'
       );
 
-      if (prev.state === 'BUS_SLEEP' || prev.state === 'PREPARE_BUS_SLEEP') {
+      if (prev.state === 'BUS_SLEEP') {
+        // [SWS_CanNm_00127]: Trong BUS_SLEEP, nhận NM PDU chỉ báo Nm_NetworkStartIndication() lên ComM,
+        // KHÔNG tự nhảy sang REPEAT_MESSAGE cho tới khi upper layer gọi CanNm_PassiveStartUp() / CanNm_NetworkRequest().
+        next.wakeupIndicated = true;
+        logs = pushLog(
+          logs,
+          prev.simTimeMs,
+          'api',
+          'Nm_NetworkStartIndication() [Giữ nguyên NM_STATE_BUS_SLEEP · SWS_CanNm_00127]',
+          'Nhận NM PDU trong BUS_SLEEP: CanNm chỉ báo lên Nm/ComM; chờ ComM gọi CanNm_PassiveStartUp() hoặc CanNm_NetworkRequest() để vào Repeat Message.'
+        );
+      } else if (prev.state === 'PREPARE_BUS_SLEEP') {
         next.state = 'REPEAT_MESSAGE';
+        next.wakeupIndicated = false;
         next.activeWakeupBit = false;
         next.repeatMsgTimerMs = T_REPEAT_MSG;
         next.waitBusSleepTimerMs = 0;
@@ -335,8 +353,8 @@ export const CanNmStudioView: React.FC = () => {
           logs,
           prev.simTimeMs,
           'state',
-          `Nm_StateChangeNotification(${prev.state} → REPEAT_MESSAGE)`,
-          'Bus Wakeup do nhận NM PDU từ Node 0x22 → Nm_NetworkStartIndication() / Repeat Message!'
+          'Nm_StateChangeNotification(PREPARE_BUS_SLEEP → REPEAT_MESSAGE)',
+          'Trong Prepare Bus-Sleep nhận NM PDU từ Node 0x22 → chuyển thẳng vào Repeat Message [SWS_CanNm_00124]!'
         );
       } else if (withRmr && (prev.state === 'NORMAL_OPERATION' || prev.state === 'READY_SLEEP')) {
         next.state = 'REPEAT_MESSAGE';
@@ -380,7 +398,7 @@ export const CanNmStudioView: React.FC = () => {
               logs,
               t,
               'tx',
-              `CanIf_Transmit(0x501) [Immediate Burst, còn ${imm}]`,
+              `LSduR_CanNmTransmit(0x501) → CanIf [Immediate Burst, còn ${imm}]`,
               `Reset TimeoutTimer về ${T_NM_TIMEOUT} ms sau khi Tx thành công.`
             );
           } else if (cyc > 0 && deltaMs >= cyc) {
@@ -391,7 +409,7 @@ export const CanNmStudioView: React.FC = () => {
               logs,
               t,
               'tx',
-              `CanIf_Transmit(0x501) [Periodic RepeatMsg]`,
+              `LSduR_CanNmTransmit(0x501) → CanIf [Periodic RepeatMsg]`,
               `Reset TimeoutTimer về ${T_NM_TIMEOUT} ms.`
             );
           } else if (cyc > 0) {
@@ -435,7 +453,7 @@ export const CanNmStudioView: React.FC = () => {
             logs,
             t,
             'tx',
-            `CanIf_Transmit(0x501) [NormalOp Periodic]`,
+            `LSduR_CanNmTransmit(0x501) → CanIf [NormalOp Periodic]`,
             'Node tự phát NM PDU giữ cả cluster thức & nạp lại TimeoutTimer.'
           );
         } else {
@@ -499,8 +517,8 @@ export const CanNmStudioView: React.FC = () => {
           <div>
             <h1>CAN Network Management (`CanNm` · Generic `Nm`)</h1>
             <p>
-              <strong>Vị trí kiến trúc AUTOSAR (Doc ID 53 p.41 &amp; p.177):</strong> <code>CanNm</code> &amp; <code>Nm</code>{' '}
-              <strong>không phải Stack riêng</strong> mà thuộc <strong>Communication Services Layer trong ComStack</strong> (đứng cạnh <code>ComM</code>, <code>CanSM</code>, <code>PduR</code> và gọi trực tiếp xuống <code>CanIf</code> → <code>CanDrv</code>/<code>CanTrcv</code>).
+              <strong>Vị trí kiến trúc AUTOSAR (Doc ID 53 R24-11/R25-11 p.41 &amp; p.177):</strong> <code>CanNm</code> &amp; <code>Nm</code>{' '}
+              <strong>không phải Stack riêng</strong> mà thuộc <strong>Communication Services Layer trong ComStack</strong> (đứng cạnh <code>ComM</code>, <code>CanSM</code>, <code>PduR</code>; phát/nhận xuống <code>CanIf</code> qua <code>LSduR_CanNmTransmit()</code> ở R24-11/R25-11 — vẫn bỏ qua <code>PduR</code>).
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -557,6 +575,11 @@ export const CanNmStudioView: React.FC = () => {
                 <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 3 }}>
                   ComM: <code>NO_COM</code> · CanTrcv Sleep · Chỉ nghe HW Wakeup
                 </div>
+                {sim.state === 'BUS_SLEEP' && sim.wakeupIndicated ? (
+                  <div style={{ marginTop: 6, fontSize: '0.74rem', color: 'var(--amber)' }}>
+                    <strong>Nm_NetworkStartIndication() đã gửi ComM!</strong> Chờ <code>CanNm_PassiveStartUp()</code>.
+                  </div>
+                ) : null}
               </div>
 
               <div
@@ -815,6 +838,113 @@ export const CanNmStudioView: React.FC = () => {
                     <div className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>{l.summary}</div>
                     <div style={{ fontSize: '0.79rem', marginTop: 2 }}>{l.detail}</div>
                   </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* §2 Two-Node Cluster Timeline: Release ECU A while ECU B keeps requesting */}
+          <div className="card" style={{ borderLeft: '4px solid var(--teal)' }}>
+            <div className="card-header">
+              <div>
+                <span className="badge teal" style={{ marginBottom: 4 }}>Two-Node Cluster Timeline (§2)</span>
+                <h3 className="card-title">Timeline 2 Node (ECU_0x01 Local vs ECU_0x02 Peer): Giải phóng 1 Node không làm Cluster ngủ</h3>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {(
+                  [
+                    [0, 't=0ms: Cả hai Request'],
+                    [1, 't=1000ms: ECU_0x01 Release'],
+                    [2, 't=2000ms: Rx từ ECU_0x02 giữ A thức'],
+                    [3, 't=3500ms: ECU_0x02 mới Release → Ngủ'],
+                  ] as const
+                ).map(([stIdx, lbl]) => (
+                  <button
+                    key={stIdx}
+                    type="button"
+                    className={`btn ${clusterStep === stIdx ? 'primary' : ''}`}
+                    style={{ fontSize: '0.75rem', padding: '4px 9px' }}
+                    onClick={() => setClusterStep(stIdx)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="table-wrap" style={{ marginBottom: 10 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tầng Quan Sát (Row)</th>
+                    <th>ECU_0x01 (Local)</th>
+                    <th>ECU_0x02 (Peer trên CAN)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ComM NetworkRequest</strong></td>
+                    <td><code>{clusterStep === 0 ? 'TRUE (FULL_COM)' : 'FALSE (Released @ 1000ms)'}</code></td>
+                    <td><code>{clusterStep < 3 ? 'TRUE (Đang cần bus)' : 'FALSE (Released @ 2000ms)'}</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>CanNm State</strong></td>
+                    <td>
+                      <span className={`badge ${clusterStep === 3 ? 'crimson' : 'teal'}`}>
+                        {clusterStep === 0
+                          ? 'NORMAL_OPERATION'
+                          : clusterStep < 3
+                            ? 'READY_SLEEP (Vẫn FULL_COM!)'
+                            : 'PREPARE_BUS_SLEEP → BUS_SLEEP'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge ${clusterStep === 3 ? 'crimson' : 'teal'}`}>
+                        {clusterStep < 3 ? 'NORMAL_OPERATION' : 'READY_SLEEP → BUS_SLEEP'}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tx NM PDU (0x501 / 0x502)</strong></td>
+                    <td>{clusterStep === 0 ? 'ĐANG PHÁT mỗi 500ms (0x501)' : 'ĐÃ DỪNG phát 0x501'}</td>
+                    <td>{clusterStep < 3 ? 'VẪN PHÁT mỗi 500ms (0x502)!' : 'ĐÃ DỪNG phát 0x502'}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Rx NM PDU</strong></td>
+                    <td>{clusterStep < 3 ? 'Nhận 0x502 từ Node B → nạp lại TimeoutTimer' : 'Im lặng hoàn toàn'}</td>
+                    <td>{clusterStep === 0 ? 'Nhận 0x501 từ Node A' : 'Không nhận 0x501'}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Timeout / WaitBusSleep</strong></td>
+                    <td>{clusterStep === 0 ? 'Reset mỗi Tx/Rx' : clusterStep < 3 ? 'Timeout bị 0x502 reset về 1500ms liên tục!' : 'Hết Timeout + 1500ms WBS → Ngủ đồng bộ'}</td>
+                    <td>{clusterStep < 3 ? 'Reset mỗi Tx 0x502' : 'Hết Timeout + 1500ms WBS → Ngủ'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)', fontSize: '0.82rem' }}>
+              <strong>Dự đoán trước khi xem t=2000ms:</strong> Khi <code>ECU_0x01</code> gọi <code>CanNm_NetworkRelease()</code> lúc 1000ms trong khi <code>ECU_0x02</code> vẫn yêu cầu bus, điều gì giải thích việc cụm xe chưa thể vào Sleep dù ECU_0x01 đã ngừng phát NM?
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                {[
+                  'CanNm của ECU_0x01 bị lỗi treo ở Repeat Message.',
+                  'ECU_0x01 sang READY_SLEEP (dừng phát 0x501) nhưng vẫn nhận 0x502 từ ECU_0x02 làm CanNmTimeoutTime của ECU_0x01 bị reset liên tục → không bao giờ rơi sang Prepare Bus-Sleep một mình.',
+                  'WaitBusSleepTime chỉ chạy trên CAN FD.',
+                ].map((opt, idx) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    className="btn"
+                    style={{
+                      textAlign: 'left',
+                      fontSize: '0.78rem',
+                      borderColor: clusterAns === null ? undefined : idx === 1 ? '#16a34a' : clusterAns === idx ? '#dc2626' : undefined,
+                      background: clusterAns === null ? '#fff' : idx === 1 ? '#f0fdf4' : clusterAns === idx ? '#fef2f2' : '#fff',
+                    }}
+                    onClick={() => setClusterAns(idx)}
+                  >
+                    {String.fromCharCode(65 + idx)}. {opt}
+                  </button>
                 ))}
               </div>
             </div>

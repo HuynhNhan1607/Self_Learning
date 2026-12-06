@@ -83,7 +83,7 @@ export const CANIF_SPEC: CoreModuleSpec = {
         'CANIF_TX_OFFLINE: Chế độ lắng nghe (Silent) — cho phép nhận Rx bình thường, nhưng chặn mọi Tx.',
         'CANIF_TX_OFFLINE_ACTIVE: Cho phép nhận Rx, không gọi Can_Write() xuống bus thật nhưng vẫn giả lập TxConfirmation lên tầng trên.',
         'CANIF_ONLINE: Truyền và nhận đầy đủ.',
-        'Khi CanIf_SetControllerMode(CAN_CS_STOPPED) được gọi ([SWS_CANIF_00865]), CanIf tự động chuyển kênh về CANIF_OFFLINE.',
+        'Khi CanIf_SetControllerMode(CAN_CS_SLEEP) được gọi ([SWS_CANIF_00865]), CanIf đưa PDU channel về CANIF_OFFLINE. Khi chuyển sang CAN_CS_STOPPED hoặc có Bus-Off ([SWS_CANIF_00866]), CanIf đặt PDU mode về CANIF_TX_OFFLINE.',
       ],
       configTieIn: 'CanIfCtrlCfg → CanIfSetBaudrateApi, CanIfTxOfflineActiveSupport',
     },
@@ -95,7 +95,7 @@ export const CANIF_SPEC: CoreModuleSpec = {
       explanation:
         'Bản R25-11 bổ sung hỗ trợ đầy đủ cho CAN FD (padding DLC rời rạc), CAN XL (payload tới 2048B với CanIf_XLRxIndication), Selective Wake-up Partial Networking (WUF) và Hardware Timestamping CiA 603.',
       keyRules: [
-        'CAN FD: Nếu payload không trùng các mức DLC chuẩn (0..8, 12, 16, 20, 24, 32, 48, 64), CanIf thực hiện padding byte theo CanIfTxPduPadding.',
+        'CAN FD: Nếu payload không trùng các mức DLC chuẩn (0..8, 12, 16, 20, 24, 32, 48, 64), CanDrv (tại biên Can_Write [SWS_Can_00502]) thực hiện padding bằng CanFdPaddingValue [ECUC_Can_00485] — không cấu hình ở CanIf.',
         'CAN XL: Dùng CanIf_XLRxIndication(const CanXL_HwType* Mailbox, const PduInfoType* PduInfoPtr) [SWS_CANIF_00415].',
         'Partial Networking: Điều khiển cờ WUF của transceiver qua CanIf_ClearTrcvWufFlag / CanIf_CheckTrcvWakeFlag.',
       ],

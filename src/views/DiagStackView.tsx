@@ -16,18 +16,30 @@ interface DiagStackViewProps {
 
 interface IsoTpFrame {
   kind: 'SF' | 'FF' | 'FC' | 'CF';
-  dir: 'Tx/Tester' | 'Rx/ECU';
+  dir: 'Tx/Tester → ECU' | 'Rx/Tester → ECU' | 'Tx/ECU → Tester';
   pci: string;
   hexBytes: string;
   apiMapping: string;
 }
 
-const UDS_PRESETS = [
-  { label: '0x22 F1 90 (Read VIN - 3B)', hex: '22 F1 90' },
-  { label: '0x62 F1 90 + VIN 17B (20B Resp)', hex: '62 F1 90 57 56 57 5A 5A 5A 31 4B 5A 38 41 31 32 33 34 35 36' },
-  { label: '0x2E F1 90 + 10B Write (13B)', hex: '2E F1 90 41 42 43 44 45 46 47 48 49 4A' },
-  { label: '0x19 02 09 (Read DTC by Mask)', hex: '19 02 09' },
-  { label: '0x7F 31 78 (NRC ResponsePending)', hex: '7F 31 78' },
+type TransferDirection = 'tester-to-ecu' | 'ecu-to-tester';
+
+function detectUdsDirection(bytes: number[]): TransferDirection {
+  if (bytes.length === 0) return 'tester-to-ecu';
+  const sid = bytes[0];
+  // ISO 14229-1 Response SID: 0x7F (NRC) or Positive Response (0x40..0x7E, 0xC0..0xFE except 0x7F)
+  if (sid === 0x7f || (sid >= 0x40 && sid <= 0x7e) || sid >= 0xc3) {
+    return 'ecu-to-tester';
+  }
+  return 'tester-to-ecu';
+}
+
+const UDS_PRESETS: Array<{ label: string; hex: string; dir: TransferDirection }> = [
+  { label: '0x22 F1 90 (Read VIN - 3B)', hex: '22 F1 90', dir: 'tester-to-ecu' },
+  { label: '0x62 F1 90 + VIN 17B (20B Resp)', hex: '62 F1 90 57 56 57 5A 5A 5A 31 4B 5A 38 41 31 32 33 34 35 36', dir: 'ecu-to-tester' },
+  { label: '0x2E F1 90 + 10B Write (13B)', hex: '2E F1 90 41 42 43 44 45 46 47 48 49 4A', dir: 'tester-to-ecu' },
+  { label: '0x19 02 09 (Read DTC by Mask)', hex: '19 02 09', dir: 'tester-to-ecu' },
+  { label: '0x7F 31 78 (NRC ResponsePending)', hex: '7F 31 78', dir: 'ecu-to-tester' },
 ];
 
 function parseHexBytes(input: string): number[] {
@@ -39,19 +51,30 @@ function parseHexBytes(input: string): number[] {
     .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 255);
 }
 
-function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: number): IsoTpFrame[] {
+function segmentIsoTp(
+  bytes: number[],
+  frameMax: 8 | 64,
+  bs: number,
+  stMin: number,
+  direction: TransferDirection
+): IsoTpFrame[] {
   if (bytes.length === 0) return [];
   const hex = (b: number) => b.toString(16).toUpperCase().padStart(2, '0');
+  const isEcuTx = direction === 'ecu-to-tester';
+  const dataDir = isEcuTx ? 'Tx/ECU → Tester' : 'Tx/Tester → ECU';
+  const fcDir = isEcuTx ? 'Rx/Tester → ECU' : 'Tx/ECU → Tester';
 
   if (frameMax === 8 && bytes.length <= 7) {
     const pci = hex(bytes.length & 0x0f);
     return [
       {
         kind: 'SF',
-        dir: 'Tx/Tester',
+        dir: dataDir,
         pci: `SF (DL=${bytes.length})`,
         hexBytes: [pci, ...bytes.map(hex)].join(' '),
-        apiMapping: 'CanIf_RxIndication → CanTp → PduR_CanTpStartOfReception + CopyRxData + RxIndication',
+        apiMapping: isEcuTx
+          ? 'Dcm → PduR_DcmTransmit() → CanTp_Transmit() → PduR_CanTpCopyTxData() → CanIf_Transmit() → PduR_CanTpTxConfirmation()'
+          : 'CanIf_RxIndication → CanTp → PduR_CanTpStartOfReception + CopyRxData + RxIndication',
       },
     ];
   }
@@ -60,10 +83,12 @@ function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: numb
     return [
       {
         kind: 'SF',
-        dir: 'Tx/Tester',
+        dir: dataDir,
         pci: bytes.length <= 7 ? `SF Classic (${bytes.length}B)` : `SF CAN FD Escape 0x00 (${bytes.length}B)`,
         hexBytes: [...pci, ...bytes.map(hex)].join(' '),
-        apiMapping: 'Single Frame CAN FD → PduR_CanTpStartOfReception + CopyRxData + RxIndication',
+        apiMapping: isEcuTx
+          ? 'Single Frame CAN FD TX: Dcm → PduR_DcmTransmit() → CanTp_Transmit() → PduR_CanTpCopyTxData() → CanIf_Transmit()'
+          : 'Single Frame CAN FD RX → PduR_CanTpStartOfReception + CopyRxData + RxIndication',
       },
     ];
   }
@@ -77,18 +102,22 @@ function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: numb
 
   frames.push({
     kind: 'FF',
-    dir: 'Tx/Tester',
+    dir: dataDir,
     pci: `FF (Total=${totalLen}B)`,
     hexBytes: [ffPci0, ffPci1, ...ffData.map(hex)].join(' '),
-    apiMapping: `PduR_CanTpStartOfReception(TpSduLen=${totalLen}) + CopyRxData(${ffData.length}B)`,
+    apiMapping: isEcuTx
+      ? `Dcm → PduR_DcmTransmit(TpSduLen=${totalLen}) → CanTp_Transmit() → PduR_CanTpCopyTxData(${ffData.length}B) → CanIf_Transmit(FF)`
+      : `PduR_CanTpStartOfReception(TpSduLen=${totalLen}) + CopyRxData(${ffData.length}B)`,
   });
 
   frames.push({
     kind: 'FC',
-    dir: 'Rx/ECU',
+    dir: fcDir,
     pci: `FC (CTS, BS=${bs}, STmin=${stMin}ms)`,
     hexBytes: `30 ${hex(bs)} ${hex(stMin)}`,
-    apiMapping: 'CanTp tự phát Flow Control xuống CanIf_Transmit() sau khi Dcm cấp đủ buffer',
+    apiMapping: isEcuTx
+      ? 'Tester gửi Flow Control CTS → CanIf_RxIndication() → CanTp mở khóa phát tiếp CF'
+      : 'CanTp của ECU tự phát Flow Control xuống CanIf_Transmit() sau khi Dcm cấp đủ buffer',
   });
 
   let offset = ffDataCap;
@@ -99,14 +128,15 @@ function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: numb
   while (offset < totalLen) {
     const chunk = bytes.slice(offset, offset + cfCap);
     const pci = hex(0x20 | (sn & 0x0f));
+    const isLast = offset + chunk.length >= totalLen;
     frames.push({
       kind: 'CF',
-      dir: 'Tx/Tester',
+      dir: dataDir,
       pci: `CF (SN=${sn & 0x0f})`,
       hexBytes: [pci, ...chunk.map(hex)].join(' '),
-      apiMapping: `PduR_CanTpCopyRxData(${chunk.length}B)${
-        offset + chunk.length >= totalLen ? ' → PduR_CanTpRxIndication(E_OK)' : ''
-      }`,
+      apiMapping: isEcuTx
+        ? `PduR_CanTpCopyTxData(${chunk.length}B) → CanIf_Transmit(CF)${isLast ? ' → PduR_CanTpTxConfirmation(E_OK)' : ''}`
+        : `PduR_CanTpCopyRxData(${chunk.length}B)${isLast ? ' → PduR_CanTpRxIndication(E_OK)' : ''}`,
     });
     offset += chunk.length;
     sn = (sn + 1) & 0x0f;
@@ -114,10 +144,12 @@ function segmentIsoTp(bytes: number[], frameMax: 8 | 64, bs: number, stMin: numb
     if (bs > 0 && blockCount >= bs && offset < totalLen) {
       frames.push({
         kind: 'FC',
-        dir: 'Rx/ECU',
+        dir: fcDir,
         pci: `FC (CTS tiếp theo, BS=${bs})`,
         hexBytes: `30 ${hex(bs)} ${hex(stMin)}`,
-        apiMapping: 'CanTp phát tiếp FC sau khi nhận đủ 1 BlockSize',
+        apiMapping: isEcuTx
+          ? 'Tester gửi FC CTS tiếp theo → CanIf_RxIndication() → CanTp phát tiếp block CF'
+          : 'CanTp của ECU phát tiếp FC sau khi nhận đủ 1 BlockSize',
       });
       blockCount = 0;
     }
@@ -130,18 +162,26 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
   const { jumpToSpec } = useWorkbench();
   const tab = activeTab;
   const [selectedModId, setSelectedModId] = useState<string>('dcm');
+  const [archTraceMode, setArchTraceMode] = useState<'uds' | 'dem-fim'>('uds');
+  const [tpAddressing, setTpAddressing] = useState<'normal' | 'extended'>('normal');
+  const [errPicked, setErrPicked] = useState<Record<string, number>>({});
 
   // ISO-TP Lab state
   const [hexInput, setHexInput] = useState<string>(UDS_PRESETS[1].hex);
+  const [isoDirectionMode, setIsoDirectionMode] = useState<'auto' | TransferDirection>('auto');
   const [frameMax, setFrameMax] = useState<8 | 64>(8);
   const [blockSize, setBlockSize] = useState<number>(2);
   const [stMin, setStMin] = useState<number>(10);
 
   const selectedMod = DIAG_MODULES.find((m) => m.id === selectedModId) ?? DIAG_MODULES[0];
   const parsedBytes = useMemo(() => parseHexBytes(hexInput), [hexInput]);
+  const effectiveDirection: TransferDirection = useMemo(
+    () => (isoDirectionMode === 'auto' ? detectUdsDirection(parsedBytes) : isoDirectionMode),
+    [isoDirectionMode, parsedBytes]
+  );
   const isoFrames = useMemo(
-    () => segmentIsoTp(parsedBytes, frameMax, blockSize, stMin),
-    [parsedBytes, frameMax, blockSize, stMin]
+    () => segmentIsoTp(parsedBytes, frameMax, blockSize, stMin, effectiveDirection),
+    [parsedBytes, frameMax, blockSize, stMin, effectiveDirection]
   );
 
   const pageTitle =
@@ -169,12 +209,40 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
               <h2 className="card-title">Bản đồ 3 nhánh của Diagnostic Stack (Click module)</h2>
             </div>
 
-            <div className="callout" style={{ marginTop: 0 }}>
-              <strong>Luồng chẩn đoán UDS end-to-end (Physical / Functional)</strong>
-              <div className="mono" style={{ fontSize: '0.78rem', marginTop: 4 }}>
-                Tester ↔ CanDrv ↔ CanIf ↔ CanTp (ISO 15765-2) ↔ PduR (TP APIs) ↔ Dcm (DSL/DSD/DSP) ↔ SW-C / Dem
-              </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+              <button
+                type="button"
+                className={`btn ${archTraceMode === 'uds' ? 'primary' : ''}`}
+                style={{ fontSize: '0.77rem' }}
+                onClick={() => setArchTraceMode('uds')}
+              >
+                1. Luồng UDS Request Dispatch
+              </button>
+              <button
+                type="button"
+                className={`btn ${archTraceMode === 'dem-fim' ? 'primary' : ''}`}
+                style={{ fontSize: '0.77rem' }}
+                onClick={() => setArchTraceMode('dem-fim')}
+              >
+                2. Luồng Dem Monitor → FiM Permission
+              </button>
             </div>
+
+            {archTraceMode === 'uds' ? (
+              <div className="callout" style={{ marginTop: 0 }}>
+                <strong>Luồng UDS Request → Response (Phân tách Bus-Visible vs ECU-Internal)</strong>
+                <div className="mono" style={{ fontSize: '0.76rem', marginTop: 4 }}>
+                  [BUS VISIBLE] Tester Rx/Tx (CanDrv → CanIf ↔ CanTp SF/FF/FC/CF) ──► [ECU INTERNAL] PduR → Dcm (DSL/DSD/DSP) → Data Provider (SW-C / Dem)
+                </div>
+              </div>
+            ) : (
+              <div className="callout teal" style={{ marginTop: 0 }}>
+                <strong>Luồng Monitor Report → Dem → FiM (100% ECU-Internal cho tới khi Tester hỏi 0x19!)</strong>
+                <div className="mono" style={{ fontSize: '0.76rem', marginTop: 4 }}>
+                  [ECU INTERNAL] SW-C Monitor → Rte_Call_SetEventStatus() → Dem Debounce/Status → FiM FID Inhibition ──► [CHỈ THẤY TRÊN BUS] Khi Tester gửi 0x19 02
+                </div>
+              </div>
+            )}
 
             <div className="layer-stack">
               {(
@@ -283,7 +351,10 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
                   type="button"
                   className="btn"
                   style={{ fontSize: '0.78rem', padding: '5px 10px' }}
-                  onClick={() => setHexInput(p.hex)}
+                  onClick={() => {
+                    setHexInput(p.hex);
+                    setIsoDirectionMode('auto');
+                  }}
                 >
                   {p.label}
                 </button>
@@ -291,7 +362,7 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
             </div>
 
             <div className="grid-3" style={{ gap: 10, marginBottom: 14 }}>
-              <label style={{ gridColumn: 'span 2', fontSize: '0.82rem' }}>
+              <label style={{ fontSize: '0.82rem' }}>
                 <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
                   UDS Payload Bytes (Hex, {parsedBytes.length} bytes)
                 </span>
@@ -302,6 +373,22 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
                   value={hexInput}
                   onChange={(e) => setHexInput(e.target.value)}
                 />
+              </label>
+
+              <label style={{ fontSize: '0.8rem' }}>
+                <span style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
+                  Chiều truyền ({effectiveDirection === 'ecu-to-tester' ? 'ECU → Tester' : 'Tester → ECU'})
+                </span>
+                <select
+                  className="select"
+                  style={{ width: '100%' }}
+                  value={isoDirectionMode}
+                  onChange={(e) => setIsoDirectionMode(e.target.value as 'auto' | TransferDirection)}
+                >
+                  <option value="auto">Auto theo SID (0x40..0x7F = ECU Resp)</option>
+                  <option value="tester-to-ecu">Tester → ECU (UDS Request / RX ECU)</option>
+                  <option value="ecu-to-tester">ECU → Tester (UDS Response / TX ECU)</option>
+                </select>
               </label>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
@@ -356,7 +443,7 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
                 <tbody>
                   {isoFrames.map((fr, idx) => (
                     <tr key={idx}>
-                      <td className="mono">{idx + 1}</td>
+                      <td className="mono">{idx + 1} · +{(idx * (fr.kind === 'CF' ? stMin || 1 : 2)).toFixed(1)} ms</td>
                       <td>
                         <span
                           className={`badge ${
@@ -374,13 +461,35 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
                       </td>
                       <td style={{ whiteSpace: 'nowrap', fontSize: '0.82rem' }}>{fr.dir}</td>
                       <td>
-                        <code style={{ fontSize: '0.8rem' }}>{fr.hexBytes}</code>
+                        <code style={{ fontSize: '0.8rem' }}>
+                          {tpAddressing === 'extended' ? `AA ${fr.hexBytes}` : fr.hexBytes}
+                        </code>
                       </td>
                       <td style={{ fontSize: '0.82rem' }}>{fr.apiMapping}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+              <label style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <strong>Addressing Format:</strong>
+                <select
+                  className="select"
+                  value={tpAddressing}
+                  onChange={(e) => setTpAddressing(e.target.value as 'normal' | 'extended')}
+                >
+                  <option value="normal">Normal Fixed (Byte 0 = PCI)</option>
+                  <option value="extended">Extended (Byte 0 = TargetAddr 0xAA, Byte 1 = PCI)</option>
+                </select>
+              </label>
+              <span className="badge teal">
+                BS={blockSize} {blockSize === 0 ? '(Bắn liên tục không FC thêm)' : `(Chờ FC mỗi ${blockSize} CF — Owner N_Bs = Bên phát đang đợi FC)`}
+              </span>
+              <span className="badge amber">
+                Reassembled Service SDU ({parsedBytes.length}B): {parsedBytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')}
+              </span>
             </div>
           </div>
 
@@ -442,6 +551,68 @@ export const DiagStackView: React.FC<DiagStackViewProps> = ({ activeTab = 'arch'
 
       {tab === 'errors' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* §2 Evidence-Selection Exercise: Det vs Dem vs Dlt side-by-side */}
+          <div className="card" style={{ borderLeft: '4px solid var(--blue)' }}>
+            <div className="card-header">
+              <h2 className="card-title">Bài tập Chọn Nguồn Bằng chứng (Det Dev Error · Dem Production Event · Dlt App Log)</h2>
+            </div>
+            <div className="grid-3" style={{ gap: 10 }}>
+              {[
+                {
+                  id: 'case-det',
+                  title: 'Tình huống 1: Truyền con trỏ NULL vào Com_SendSignal()',
+                  opts: ['Dem Event Memory (0x19 02)', 'Det_ReportError() (Switch: DevErrorDetect=ON)', 'Dlt Log Channel'],
+                  right: 1,
+                  dep: 'Cần bật DetDevErrorDetect=TRUE lúc build và gắn Det Hook/Dlt Forwarder.',
+                },
+                {
+                  id: 'case-dem',
+                  title: 'Tình huống 2: Cảm biến ECT hở mạch ngoài thực tế (Production Fault)',
+                  opts: ['Det_ReportError()', 'Dem_SetEventStatus() + NvM Block (UDS 0x19)', 'CanDrv E_NOT_OK'],
+                  right: 1,
+                  dep: 'Cần DemOperationCycle active, DemDTCRef ≠ empty, và NvM_WriteAll tại shutdown.',
+                },
+                {
+                  id: 'case-dlt',
+                  title: 'Tình huống 3: SW-C muốn ghi chuổi telemetry debug dạng text/trace',
+                  opts: ['Dlt_SendLogMessage() (Switch: DltGeneral=ON)', 'Dem_ClearDTC()', 'FiM_GetFunctionPermission()'],
+                  right: 0,
+                  dep: 'Cần bật Dlt channel routing qua PduR/SoAd hoặc CAN/Ethernet tới DLT Viewer.',
+                },
+              ].map((c) => {
+                const p = errPicked[c.id];
+                return (
+                  <div key={c.id} style={{ padding: 10, borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)', fontSize: '0.8rem' }}>
+                    <strong style={{ display: 'block', marginBottom: 6 }}>{c.title}</strong>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {c.opts.map((o, i) => (
+                        <button
+                          key={o}
+                          type="button"
+                          className="btn"
+                          style={{
+                            textAlign: 'left',
+                            fontSize: '0.75rem',
+                            borderColor: p === undefined ? undefined : i === c.right ? '#16a34a' : p === i ? '#dc2626' : undefined,
+                            background: p === undefined ? '#fff' : i === c.right ? '#f0fdf4' : p === i ? '#fef2f2' : '#fff',
+                          }}
+                          onClick={() => setErrPicked((prev) => ({ ...prev, [c.id]: i }))}
+                        >
+                          {o}
+                        </button>
+                      ))}
+                    </div>
+                    {p !== undefined ? (
+                      <div style={{ marginTop: 6, color: 'var(--teal)', fontSize: '0.75rem' }}>
+                        ✓ Phụ thuộc quan sát: {c.dep}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="card">
             <div className="card-header">
               <h2 className="card-title">

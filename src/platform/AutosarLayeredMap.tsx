@@ -44,9 +44,56 @@ const TIER_META: {
   },
 ];
 
+type ArchViewPlane = 'runtime-data' | 'mode-control' | 'design-refs';
+
+const VIEW_PLANE_ARROWS: Record<
+  ArchViewPlane,
+  {
+    title: string;
+    subtitle: string;
+    specNote: string;
+    hops: { from: string; to: string; label: string; owner: string; kind: string }[];
+  }
+> = {
+  'runtime-data': {
+    title: '1. Runtime Data Flow (Chiều truyền & nhận tín hiệu / PDU khi ECU đang chạy)',
+    subtitle: 'Phân biệt mũi tên gọi hàm xuống (Downstream Tx) vs callback lên (Upstream Rx / Indication).',
+    specNote: 'Layered Architecture (R25-11 p.12–26) + COM (R24-11)',
+    hops: [
+      { from: 'SW-C RadarApp', to: 'RTE → COM', label: 'Rte_Write_PPort_Radar_speed() → Com_SendSignal()', owner: 'RTE / COM', kind: 'Runtime API' },
+      { from: 'COM', to: 'PduR → CanIf', label: 'PduR_ComTransmit(3) → CanIf_Transmit(12)', owner: 'PduR Static Routing', kind: 'I-PDU Pass' },
+      { from: 'CanIf', to: 'CanDrv (MCAL)', label: 'Can_Write(HTH=2, &CanPdu{0x321}) → CAN Bus', owner: 'CanIf / CanDrv', kind: 'L-PDU Tx' },
+      { from: 'CanDrv RX ISR', to: 'CanIf → PduR → COM', label: 'CanIf_RxIndication() → PduR_CanIfRxIndication() → Com_RxIndication()', owner: 'Bottom-Up Callback', kind: 'Rx Indication' },
+    ],
+  },
+  'mode-control': {
+    title: '2. Mode & Control Flow (Điều phối Thức/Ngủ, Bật/Tắt Kênh & Suy giảm FiM)',
+    subtitle: 'Luồng điều khiển tách hoàn toàn khỏi đường truyền data I-PDU.',
+    specNote: 'ComM · CanNm (LSduR R25-11) · CanSM · BswM · EcuM · FiM',
+    hops: [
+      { from: 'SW-C / Dcm', to: 'ComM → Nm → CanNm', label: 'ComM_RequestComMode(FULL_COM) → Nm_NetworkRequest() → CanNm_NetworkRequest()', owner: 'ComM (User Req)', kind: 'Mode Req' },
+      { from: 'CanNm', to: 'LSduR → CanIf', label: 'LSduR_CanNmTransmit() → CanIf (bypass PduR ở R24-11/R25-11)', owner: 'CanNm (NM PDU)', kind: 'NM Tx' },
+      { from: 'CanDrv BusOff', to: 'CanIf → CanSM → BswM', label: 'CanIf_ControllerBusOff() → CanSM_ControllerBusOff() → CanIf_SetPduMode(TX_OFFLINE)', owner: 'CanSM Recovery', kind: 'Error Control' },
+      { from: 'SW-C Monitor', to: 'Dem → FiM → SW-C', label: 'Dem_SetEventStatus() → FiM cập nhật FID Permission → Rte_Call_FiM_GetFunctionPermission()', owner: 'Dem / FiM', kind: 'Inhibition' },
+    ],
+  },
+  'design-refs': {
+    title: '3. Design-Time Configuration References (Chuỗi tham chiếu ARXML / ECUC lúc Generate)',
+    subtitle: 'Tham chiếu tĩnh trong công cụ cấu hình (DaVinci / EB tresos) quyết định handle & routing.',
+    specNote: 'TPS ECU Configuration (R25-11) + Classic Methodology (R24-11 p.319)',
+    hops: [
+      { from: 'ComSignal (Tx/Rx)', to: 'SystemTemplate Signal', label: 'ComSystemTemplateSystemSignalRef → /Signal/ISignal_RadarSpeed (LE bit0, 0.01)', owner: 'System Extract ARXML', kind: 'ARXML Ref' },
+      { from: 'PduRRoutingPath', to: 'Com ↔ CanIf Handles', label: 'PduRSourcePduHandleId (3) → PduRDestPduHandleId (12 = CanIfTxPduCfg)', owner: 'PduR_PBcfg', kind: 'Handle Bind' },
+      { from: 'CanIfTxPduCfg', to: 'CanHardwareObject', label: 'CanIfTxPduBufferRef → HTH_2 (Standard ID 0x321)', owner: 'CanIf / CanDrv', kind: 'HW Bind' },
+      { from: 'DemEventParameter', to: 'DemDTC & Attributes', label: 'DemDTCRef [0..1] → DemDTCValue → DemDTCAttributesRef (PrimaryMem, Aging)', owner: 'DEXT / Dem ECUC', kind: 'Diag Ref' },
+    ],
+  },
+};
+
 export const AutosarLayeredMap: React.FC<AutosarLayeredMapProps> = ({ initialLens = 'all' }) => {
   const { openStack, openComModule, jumpToSpec } = useWorkbench();
   const [lensId, setLensId] = useState<ArchFlowLens>(initialLens);
+  const [viewPlane, setViewPlane] = useState<ArchViewPlane>('runtime-data');
   const [selectedModId, setSelectedModId] = useState<string>('dcm');
 
   useEffect(() => {
@@ -163,6 +210,60 @@ export const AutosarLayeredMap: React.FC<AutosarLayeredMapProps> = ({ initialLen
         <button type="button" className="btn" onClick={() => jumpToSpec('layered-arch', 14)}>
           <BookOpen size={15} /> Mở PDF gốc p.14 (Detailed View)
         </button>
+      </div>
+
+      {/* 3 Selectable Views of One ECU (§1): Runtime Data vs Mode/Control vs Design-Time Config */}
+      <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-alt)', border: '1px solid var(--border)', marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {(
+              [
+                ['runtime-data', '1. Runtime Data Flow'],
+                ['mode-control', '2. Mode & Control Flow'],
+                ['design-refs', '3. Design-Time Config Refs'],
+              ] as const
+            ).map(([pid, lbl]) => (
+              <button
+                key={pid}
+                type="button"
+                className={`btn ${viewPlane === pid ? 'primary' : ''}`}
+                style={{ fontSize: '0.78rem', padding: '5px 10px' }}
+                onClick={() => setViewPlane(pid)}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
+            {VIEW_PLANE_ARROWS[viewPlane].specNote}
+          </span>
+        </div>
+        <strong style={{ fontSize: '0.86rem' }}>{VIEW_PLANE_ARROWS[viewPlane].title}</strong>
+        <div style={{ fontSize: '0.79rem', color: 'var(--ink-muted)', marginBottom: 8 }}>
+          {VIEW_PLANE_ARROWS[viewPlane].subtitle}
+        </div>
+        <div className="grid-2" style={{ gap: 8 }}>
+          {VIEW_PLANE_ARROWS[viewPlane].hops.map((h) => (
+            <div
+              key={h.label}
+              style={{
+                padding: '7px 10px',
+                borderRadius: 8,
+                background: '#fff',
+                border: '1px solid var(--border)',
+                fontSize: '0.78rem',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, marginBottom: 3 }}>
+                <strong>
+                  {h.from} → {h.to}
+                </strong>
+                <span className="badge blue">{h.kind} · {h.owner}</span>
+              </div>
+              <code>{h.label}</code>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Interactive Lens Selector */}

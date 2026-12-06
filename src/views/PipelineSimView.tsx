@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { COMSTACK_SCENARIOS } from '../data/comstack/scenarios';
+import { SCENARIO_VARIANT_LABS } from '../data/comstack/scenarioVariants';
 import { useWorkbench } from '../context/WorkbenchContext';
 import type { TraceStep } from '../data/comstack/types';
 
@@ -35,6 +36,8 @@ export const PipelineSimView: React.FC = () => {
   const [scenarioId, setScenarioId] = useState(COMSTACK_SCENARIOS[0].id);
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [simPass, setSimPass] = useState<'pass1' | 'pass2'>('pass1');
+  const [pickedVariantOpt, setPickedVariantOpt] = useState<Record<string, number>>({});
 
   const scenario =
     COMSTACK_SCENARIOS.find((s) => s.id === scenarioId) ?? COMSTACK_SCENARIOS[0];
@@ -142,12 +145,147 @@ export const PipelineSimView: React.FC = () => {
               <RotateCcw size={15} /> Reset
             </button>
           </div>
-          <div className="mono" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-            Bước {stepIndex + 1} / {scenario.steps.length}
+          <div className="mono" style={{ fontSize: '0.84rem', fontWeight: 600, display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button
+              type="button"
+              className={`tab-btn ${simPass === 'pass1' ? 'active' : ''}`}
+              style={{ fontSize: '0.78rem', padding: '4px 10px' }}
+              onClick={() => setSimPass('pass1')}
+            >
+              Pass 1 · Trace ({stepIndex + 1}/{scenario.steps.length})
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${simPass === 'pass2' ? 'active' : ''}`}
+              style={{ fontSize: '0.78rem', padding: '4px 10px' }}
+              onClick={() => {
+                setPlaying(false);
+                setSimPass('pass2');
+              }}
+            >
+              Pass 2 · Variant A/B &amp; Predict
+            </button>
           </div>
         </div>
       </div>
 
+      {simPass === 'pass2' && SCENARIO_VARIANT_LABS[scenario.id] ? (
+        (() => {
+          const vLab = SCENARIO_VARIANT_LABS[scenario.id];
+          const picked = pickedVariantOpt[scenario.id];
+          const isOk = picked === vLab.correctIndex;
+          return (
+            <div className="card" style={{ borderLeft: '4px solid var(--violet)' }}>
+              <div className="card-header">
+                <div>
+                  <span className="badge violet" style={{ marginBottom: 4 }}>Pass 2 · Biến thể Cấu hình &amp; Dự đoán Điểm rẽ</span>
+                  <h2 className="card-title">{vLab.variantTitle}</h2>
+                </div>
+              </div>
+
+              <div className="grid-2" style={{ gap: 10, marginBottom: 14 }}>
+                <div className="callout blue" style={{ margin: 0, fontSize: '0.83rem' }}>
+                  <strong>{vLab.configA}</strong>
+                </div>
+                <div className="callout amber" style={{ margin: 0, fontSize: '0.83rem' }}>
+                  <strong>{vLab.configB}</strong>
+                </div>
+              </div>
+
+              <div className="grid-2" style={{ gap: 12, marginBottom: 14 }}>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Quan sát trên Bus CAN</th>
+                        <th>Variant A</th>
+                        <th>Variant B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {vLab.busTimestampCompare.map((row) => (
+                        <tr key={row.event}>
+                          <td><strong>{row.event}</strong></td>
+                          <td className="mono" style={{ fontSize: '0.78rem' }}>{row.variantA}</td>
+                          <td className="mono" style={{ fontSize: '0.78rem' }}>{row.variantB}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Callback / State Nội bộ ECU</th>
+                        <th>Variant A</th>
+                        <th>Variant B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {vLab.internalTimestampCompare.map((row) => (
+                        <tr key={row.call}>
+                          <td><code>{row.call}</code></td>
+                          <td style={{ fontSize: '0.78rem' }}>{row.variantA}</td>
+                          <td style={{ fontSize: '0.78rem' }}>{row.variantB}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="callout teal" style={{ marginBottom: 14, fontSize: '0.84rem' }}>
+                <strong>First Divergent Boundary:</strong> {vLab.firstDivergentBoundary}
+              </div>
+
+              <div style={{ padding: 12, borderRadius: 10, background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
+                <strong style={{ display: 'block', marginBottom: 8, fontSize: '0.88rem' }}>
+                  Dự đoán Quan sát tiếp theo: {vLab.predictQuestion}
+                </strong>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {vLab.options.map((opt, idx) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      className="btn"
+                      style={{
+                        textAlign: 'left',
+                        justifyContent: 'flex-start',
+                        borderColor:
+                          picked === undefined
+                            ? undefined
+                            : idx === vLab.correctIndex
+                              ? '#16a34a'
+                              : picked === idx
+                                ? '#dc2626'
+                                : undefined,
+                        background:
+                          picked === undefined
+                            ? '#fff'
+                            : idx === vLab.correctIndex
+                              ? '#f0fdf4'
+                              : picked === idx
+                                ? '#fef2f2'
+                                : '#fff',
+                      }}
+                      onClick={() => setPickedVariantOpt((prev) => ({ ...prev, [scenario.id]: idx }))}
+                    >
+                      <span className="mono">{String.fromCharCode(65 + idx)}.</span> {opt}
+                    </button>
+                  ))}
+                </div>
+                {picked !== undefined ? (
+                  <div className={`callout ${isOk ? 'teal' : 'crimson'}`} style={{ marginTop: 10, marginBottom: 0, fontSize: '0.83rem' }}>
+                    <strong>{isOk ? 'Chính xác!' : 'Xem phân tích ranh giới phân nhánh:'}</strong> {vLab.explanation}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <div className="card">
           <div className="card-header">
@@ -288,6 +426,7 @@ export const PipelineSimView: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
