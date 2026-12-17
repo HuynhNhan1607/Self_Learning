@@ -1,0 +1,44 @@
+/teach
+
+I want to deeply understand this existing AUTOSAR
+Classic software component as an embedded software
+engineer taking over this module.
+
+My learning objective is to understand, remember
+and independently apply the knowledge when receiving
+future engineering tasks.
+
+I already understand C programming and can trace
+individual functions myself.
+
+Use the existing Graphify knowledge graph as an
+index and verify your understanding against the
+actual source code.
+
+Teaching requirements:
+
+1. Teach me the functional purpose of this SWC.
+2. Explain what engineering problems it solves.
+3. Explain the responsibilities of each source file.
+4. Group functions and runnables by functional
+   responsibility rather than declaration order.
+5. Explain how these responsibilities cooperate.
+6. Explain relevant interactions with generated
+   RTE, BSW and other SWCs.
+7. Explain important design decisions only when
+   supported by evidence.
+8. Teach concepts before implementation details.
+9. Use realistic engineering scenarios to test
+   my understanding and knowledge transfer.
+10. Include active recall and spaced review.
+
+Avoid exhaustive function lists, static code maps,
+line-by-line explanations and unnecessary diagrams.
+
+Create progressive, self-contained HTML lessons
+in Vietnamese, preserving English technical terms.
+
+Use only authorized local project resources.
+Do not modify source code or access external services.
+
+Start with one SWC at a time.
